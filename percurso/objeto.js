@@ -51,9 +51,10 @@ vec2 germinar(vec3 p) {
 vec2 broto(vec3 p) {
   if (dono < .1) return vec2(chao(p), 0.);
   if (dono < .68) return vec2(min(folha(p, vec3(-.72, .72, 0.), -.45, .82), folha(p, vec3(.8, .98, 0.), .5, .9)), 1.);
+  if (dono < .86) return vec2(oval(p - vec3(0., -1.82, 0.), vec3(.75, .18, .6)), 0.); // o montículo, cheio por dentro
   float d = ramo(p, vec3(0., -1.85, 0.), vec3(-.06, -.6, 0.), .17, .13);
   d = min(d, ramo(p, vec3(-.06, -.6, 0.), vec3(.05, .55, 0.), .13, .09));
-  return vec2(min(d, oval(p - vec3(0., -1.82, 0.), vec3(.75, .18, .6))), 0.);
+  return vec2(d, 0.);
 }
 vec2 muda(vec3 p) {
   if (dono < .1) return vec2(chao(p), 0.);
@@ -115,10 +116,11 @@ vec2 imbondeiro(vec3 p) {
 }
 // copas e frutos: grãos com lugar próprio dentro da peça
 bool fruto(int i) { return i == 5 && dono >= .42 && dono < .54; }
-bool folhagem(int i) { return (i == 4 && dono >= .09 && dono < .66) || (i == 5 && dono >= .08 && dono < .54); }
+bool folhagem(int i) { return (i == 2 && dono >= .68 && dono < .86) || (i == 4 && dono >= .09 && dono < .66) || (i == 5 && dono >= .08 && dono < .54); }
 vec3 lar(int i, vec4 casa) {
   if (!folhagem(i)) return casa.xyz;
   vec3 u = casa.xyz / vec3(2.5, 2.5, 1.75); // ponto ao acaso numa bola de raio 1
+  if (i == 2) return vec3(0., -1.82, 0.) + u * vec3(.75, .18, .6);
   if (i == 5 && dono >= .42) {
     int f = int(mod(floor(casa.w * 7919.), 9.));
     vec3 m = MUCUAS[int(mod(floor(casa.w * 3571.), 8.))];
@@ -236,7 +238,7 @@ export function criarObjeto(canvas, fases, lados) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.z = 12;
 
-  const LADO = innerWidth <= 900 ? 256 : 416; // 65 mil grãos no telemóvel, 173 mil no computador
+  const LADO = innerWidth <= 900 ? 320 : 544; // 100 mil grãos no telemóvel, 296 mil no computador
   const N = LADO * LADO;
   const gpu = new GPUComputationRenderer(LADO, LADO, renderer);
   const pos0 = gpu.createTexture(), vel0 = gpu.createTexture(), casa = gpu.createTexture();
@@ -320,7 +322,7 @@ export function criarObjeto(canvas, fases, lados) {
     const escala = estreito ? Math.min(0.62, meiaLargura / 2.7) : Math.min(1, meiaLargura / 5.2);
     grupo.position.set(x, (estreito ? meiaAltura * 0.4 + desce * 0.5 : 0.35 + desce) + Math.sin(t * 0.9) * 0.07, Math.abs(vai) * 0.7);
     grupo.scale.setScalar(escala);
-    material.uniforms.uTam.value = dpr * 2.2 * escala * Math.min(1.15, H / 750);
+    material.uniforms.uTam.value = dpr * 1.55 * escala * Math.min(1.15, H / 750);
 
     // a árvore só balança de leve, um pouco inclinada para se verem os anéis do chão
     rato.sx += (rato.x - rato.sx) * 0.05;
