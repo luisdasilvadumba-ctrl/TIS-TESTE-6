@@ -463,3 +463,13 @@ h1, h2, h3, p { margin: 0; }
    e entra na horizontal por cima da esteira */
 .programs--panel { position: absolute; top: 0; bottom: 0; left: 100%; width: 100%; z-index: 6; border-radius: 56px 0 0 56px; box-shadow: -28px 0 60px -20px rgba(10, 22, 48, .25); }
 .programs--panel.is-stage .programs__inner { height: 100%; }
+
+/* Esteira holográfica: fundo escuro e cartão em vidro com contorno ciano */
+.reveal.is-holo .reveal__frame, .reveal.is-holo.is-pinned .reveal__scene { background: #020814; }
+.reveal.is-holo.is-pinned .reveal__caption {
+  background: rgba(4, 16, 38, .78); border-color: rgba(80, 220, 255, .45); color: #e6f6ff;
+  box-shadow: 0 0 28px rgba(31, 184, 255, .22), inset 0 0 18px rgba(62, 232, 255, .06);
+}
+.reveal.is-holo .reveal__cap-n { color: #5fe9ff; }
+.reveal.is-holo .reveal__cap-title { color: #e6f6ff; }
+.reveal.is-holo .reveal__cap-text { color: #9dbfd8; }

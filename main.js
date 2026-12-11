@@ -17,7 +17,8 @@
   // Abertura do hero: surge uma linha fina no meio do título, que se torna um círculo
   // e depois uma cápsula com a foto, afastando "Construindo" e "Inovação" para os lados.
   // As medidas finais vêm do CSS (estado sem animação); aqui só se anima até lá.
-  // Depois, só com o scroll: o hero fica fixo e a foto abre-se até preencher o hero inteiro.
+  // Depois, sozinha: a foto abre-se com uma curva suave até preencher o hero e entram os textos.
+  // Com o scroll, o hero fica fixo e segue para a 2.ª fase (os cards).
   mm.add({ desktop: "(min-width: 701px)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
     if (ctx.conditions.reduce) return;
     const hero = document.querySelector(".hero");
@@ -29,7 +30,7 @@
     const R0 = parseFloat(getComputedStyle(pill).borderTopLeftRadius) || 0; // cantos ligeiramente arredondados (não uma pílula)
     hero.classList.add("is-anim");
 
-    // A foto ocupa o hero todo, recortada à forma da cápsula. p = quanto o scroll já abriu (0 → 1).
+    // A foto ocupa o hero todo, recortada à forma da cápsula. p = quanto já abriu (0 → 1).
     let p = 0;
     const zoom = { v: 1.35 }; // ligeiro zoom-out da foto durante a abertura
     const render = () => {
@@ -84,7 +85,12 @@
       .to(".site-header", { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }, 1.45);
     render();
 
-    // Nada acontece até o utilizador fazer scroll; depois a foto abre-se ao ritmo do scroll
+    // Abertura automática: depois da cápsula, a foto cresce até ao hero inteiro (arranca devagar,
+    // acelera e pousa devagar, para se acompanhar) e, quando está quase lá, entram os textos
+    const auto = { p: 0, copy: 0 };
+    const autoTl = gsap.timeline({ delay: 2.7 })
+      .to(auto, { p: 1, duration: 3, ease: "power2.inOut" })
+      .to(auto, { copy: 1, duration: 1.6, ease: "sine.out" }, "-=0.55");
     const header = document.querySelector(".site-header").offsetHeight;
     // ---- 2.ª fase (igual à página de referência): a foto roda 90° e encolhe até ser um card,
     // o card 1 entra a deslizar por dentro dela e depois os cards giram num prisma 3D ----
@@ -576,18 +582,18 @@ void main(){
 
     // Uma só linha de tempo, presa ao scroll: 1.ª fase (a foto abre-se) e 2.ª fase (cards).
     // A duração está em "ecrãs de scroll", com as mesmas proporções da referência (750vh para a fase toda).
-    // OPEN: a foto abre-se; HOLD: os textos de impacto entram e ficam a ler-se; PHASE2: cards
+    // HOLD: a foto aberta e os textos ficam a ler-se; PHASE2: cards (a abertura é automática, acima)
     // A parte do portal (a partir do fim da rotação) leva muito mais scroll, para a animação ser calma
     // e dar tempo de a assimilar: aqui, cerca de 2,4 vezes mais devagar do que o resto
     const SLOW_FROM = 0.83, SLOW = 3;
     const LEN_A = (SLOW_FROM - T.turn[0]) * 7.5, LEN_B = (T.end - SLOW_FROM) * 7.5 * SLOW;
-    const OPEN = 1.8, HOLD = 1.0, PHASE2 = LEN_A + LEN_B;
+    const HOLD = 0.5, PHASE2 = LEN_A + LEN_B;
     const tl2 = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: {
         trigger: hero,
         start: `top top+=${header}`,
-        end: () => "+=" + Math.round(window.innerHeight * (OPEN + HOLD + PHASE2)),
+        end: () => "+=" + Math.round(window.innerHeight * (HOLD + PHASE2)),
         pin: true,
         scrub: 0.5,
         anticipatePin: 1,
@@ -595,17 +601,17 @@ void main(){
         onRefresh: () => { if (q2 <= T.turn[0]) render(); render2(); },
       },
     });
-    tl2.to({}, { duration: OPEN + HOLD + PHASE2 }, 0); // só dá a duração; o desenho é feito em drive()
+    tl2.to({}, { duration: HOLD + PHASE2 }, 0); // só dá a duração; o desenho é feito em drive()
     render2();
     // Um só ciclo por frame: lê o tempo (já suavizado) da linha de tempo e desenha tudo a partir dele.
     // Assim nada fica preso depois de o ecrã mudar de tamanho ou de um salto de scroll.
-    const openEase = gsap.parseEase("sine.inOut");
     const drive = (time, dt) => {
       const tt = tl2.time();
-      pTarget = openEase(clamp(tt / OPEN));
-      const cI = clamp((tt - OPEN) / 0.55);
-      if (cI !== cIn) { cIn = cI; renderCopy(); }
-      const xs = clamp((tt - OPEN - HOLD) / PHASE2) * PHASE2;
+      // quem já está mais abaixo (scroll rápido ou página recarregada) encontra a abertura feita
+      if (q2 > T.turn[0] && autoTl.progress() < 1) autoTl.progress(1);
+      pTarget = auto.p;
+      if (auto.copy !== cIn) { cIn = auto.copy; renderCopy(); }
+      const xs = clamp((tt - HOLD) / PHASE2) * PHASE2;
       const q = xs < LEN_A ? T.turn[0] + (xs / LEN_A) * (SLOW_FROM - T.turn[0]) : SLOW_FROM + ((xs - LEN_A) / LEN_B) * (T.end - SLOW_FROM);
       if (q !== q2) { q2 = q; render2(); } // a inércia vem só do scroll suave (Lenis), como a da referência
       glide(time, dt);
@@ -621,7 +627,8 @@ void main(){
     gsap.ticker.add(drive);
 
     return () => {
-      tl2.scrollTrigger.kill();
+      autoTl.kill();
+      tl2.scrollTrigger?.kill();
       tl2.kill();
       gsap.ticker.remove(drive);
       ScrollTrigger.removeEventListener("refreshInit", measure);
@@ -758,7 +765,7 @@ void main(){
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       // a esteira só aceita rato/toque depois de o painel de texto ter saído
-      onUpdate: () => frame.classList.toggle("is-live", tl.time() > 4.25 && tl.time() < 7.3),
+      onUpdate: () => frame.classList.toggle("is-live", tl.time() > 4.25 && tl.time() < 10.9),
       scrollTrigger: {
         trigger: section,
         start: `top top+=${header}`,
@@ -802,45 +809,25 @@ void main(){
       .to(track, { xPercent: -207, duration: 1.24 }, 3.1) // 7% a mais para a sombra do painel também sair
       .fromTo(scene, { scale: 1.15, xPercent: 6 }, { scale: 1, xPercent: 0, duration: 1.2 }, 3.1);
 
-    // 4.3 → 7.1: com o ecrã todo da esteira, o scroll conduz a câmara por cada estação, com pausas
-    const caption = section.querySelector(".reveal__caption");
-    const stages = {
-      descoberta: ["01", "Descoberta", "A porta de entrada: definir o problema, quem o sente e o que validar primeiro."],
-      incubacao: ["02", "Incubação", "Mentoria e engenharia TIS validam o problema e o produto até um protótipo testável."],
-      validacao: ["03", "Validação com cliente", "Uma prova de conceito: um teste acordado com um cliente real, com critérios de sucesso."],
-      aceleracao: ["04", "Aceleração", "Com os resultados da PoC, preparamos a operação. Também a porta do Fast Track."],
-      escala: ["05", "Escala", "Novos contratos, parceiros e investimento, com resultados medidos no terreno."],
-    };
+    // 4.3 → 10.7: com o ecrã todo, o scroll leva o objeto pelas cinco fases (percurso/percurso.js)
     const tour = { t: 0 };
-    let lastStage;
-    tl.to(tour, {
-      t: 1, duration: 2.8, ease: "none",
-      onUpdate: () => {
-        const api = window.incubadora;
-        if (!api || !api.tour) return;
-        const stage = api.tour(tour.t);
-        if (stage === lastStage) return;
-        lastStage = stage;
-        api.highlight(stage);
-        const info = stages[stage];
-        if (info) {
-          caption.querySelector(".reveal__cap-n").textContent = `Etapa ${info[0]} / 05`;
-          caption.querySelector(".reveal__cap-title").textContent = info[1];
-          caption.querySelector(".reveal__cap-text").textContent = info[2];
-        }
-        caption.classList.toggle("is-on", Boolean(info));
-      },
-    }, 4.3);
+    tl.to(tour, { t: 1, duration: 6.4, ease: "none", onUpdate: () => window.percurso?.tour(tour.t) }, 4.3);
+    // para os botões do percurso: a posição de scroll de um dado avanço
+    if (window.percurso) window.percurso.posicao = (t) => {
+      const st = tl.scrollTrigger;
+      return st.start + ((4.3 + t * 6.4) / tl.duration()) * (st.end - st.start);
+    };
     tl.to({}, { duration: 0.1 });
 
-    // 7.3 → 8.6: depois da esteira, o painel "Programas" entra pela direita, na horizontal
-    // 8.7 → 11.1: as três vias correm na horizontal, uma a uma
-    tl.fromTo(progSec, { xPercent: 0 }, { xPercent: -100, duration: 1.3, immediateRender: false }, 7.3)
-      .to(swProg.parts, { backgroundPosition: "0% 50%", duration: 0.9, stagger: 0.2 }, 7.9)
-      .to(progState, { p: 1, duration: 2.4, onUpdate: () => prog.update(progState.p) }, 8.7)
+    // 10.9 → 12.2: depois do percurso, o painel "Programas" entra pela direita, na horizontal
+    // 12.3 → 14.7: as três vias correm na horizontal, uma a uma
+    tl.fromTo(progSec, { xPercent: 0 }, { xPercent: -100, duration: 1.3, immediateRender: false }, 10.9)
+      .to(swProg.parts, { backgroundPosition: "0% 50%", duration: 0.9, stagger: 0.2 }, 11.5)
+      .to(progState, { p: 1, duration: 2.4, onUpdate: () => prog.update(progState.p) }, 12.3)
       .to({}, { duration: 0.15 });
 
     return () => {
+      if (window.percurso) window.percurso.posicao = undefined;
       prog.destroy();
       swProg.undo();
       gsap.set(progSec, { clearProps: "all" });
