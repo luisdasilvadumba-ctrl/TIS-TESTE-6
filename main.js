@@ -77,18 +77,19 @@
     gsap.set(img, { opacity: 0 });
     gsap.set(".site-header", { opacity: 0, y: 16 });
 
-    tl.to(pill, { [along]: line, [across]: cross, duration: 0.45, ease: "power3.out" })       // a linha fina
-      .to(pill, { [along]: cross, duration: 0.6 }, 0.55)                                        // abre num círculo
-      .to(img, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.7)
-      .to(pill, { [along]: full, duration: 0.85 }, 1.15)                                        // estica até à cápsula
-      .to(zoom, { v: 1, duration: 1.4, ease: "power2.out" }, 0.7)
-      .to(".site-header", { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }, 1.45);
+    // tempos medidos no vídeo de referência: linha 0,2s · círculo até 0,75s · pausa · cápsula até 1,57s
+    tl.to(pill, { [along]: line, [across]: cross, duration: 0.2, ease: "power2.out" })        // a linha fina
+      .to(pill, { [along]: cross, duration: 0.6, ease: "power2.inOut" }, 0.15)                  // abre num círculo
+      .to(img, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.05)
+      .to(pill, { [along]: full, duration: 0.6, ease: "power2.inOut" }, 0.97)                   // estica até à cápsula
+      .to(zoom, { v: 1, duration: 1.45, ease: "power2.out" }, 0.12)
+      .to(".site-header", { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out" }, 0.85);
     render();
 
     // Abertura automática: depois da cápsula, a foto cresce até ao hero inteiro (arranca devagar,
     // acelera e pousa devagar, para se acompanhar) e, quando está quase lá, entram os textos
     const auto = { p: 0, copy: 0 };
-    const autoTl = gsap.timeline({ delay: 2.7 })
+    const autoTl = gsap.timeline({ delay: 2.3 })
       .to(auto, { p: 1, duration: 3, ease: "power2.inOut" })
       .to(auto, { copy: 1, duration: 1.6, ease: "sine.out" }, "-=0.55");
     const header = document.querySelector(".site-header").offsetHeight;

@@ -73,8 +73,12 @@ h1, h2, h3, p { margin: 0; }
 /* Hero */
 .hero { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: calc(100svh - var(--header-h)); background: var(--paper); color: var(--ink); overflow: hidden; isolation: isolate; }
 /* Título numa linha: [Construindo][cápsula][Inovação]. A cápsula cresce e empurra as duas metades para os lados. */
-.hero__title { align-self: center; display: flex; justify-content: center; align-items: center; padding: 0 2vw; font-weight: 600; font-size: min(5.2vw, 15svh); line-height: 1; letter-spacing: -.045em; text-transform: uppercase; white-space: nowrap; }
-.hero__pill { position: relative; flex: none; width: 2.6em; height: 1.08em; margin: 0 .02em 0 .14em; border-radius: .23em; overflow: hidden; background: var(--ink); }
+.hero__title { align-self: center; display: flex; justify-content: center; align-items: center; padding: 0 2vw; font-size: min(11.6vw, 22svh); line-height: 1; white-space: nowrap; }
+/* Logótipo TIS no lugar das palavras: símbolo de um lado, letras do outro */
+.hero__half svg { display: block; max-width: none; height: 1em; width: 1em; }
+.hero__half--b svg { height: .79em; width: 1.623em; }
+.hero__word { fill: #222; }
+.hero__pill { position: relative; flex: none; width: 2.6em; height: 1.08em; margin: 0 .22em; border-radius: .23em; overflow: hidden; background: var(--ink); }
 .hero__pill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 /* Com animação (classe posta pelo JS): a cápsula fica só como espaço e a foto vem da camada que cobre o hero */
 .hero__media { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
@@ -108,8 +112,8 @@ h1, h2, h3, p { margin: 0; }
 .hero__tag { position: absolute; left: 2.3rem; bottom: 1.2rem; font-family: var(--mono); font-size: .62rem; letter-spacing: .08em; color: #8790a3; }
 /* Telemóvel: as duas palavras ficam uma por cima da outra e a cápsula abre-se entre elas */
 @media (max-width: 700px) {
-  .hero__title { flex-direction: column; font-size: 13.5vw; }
-  .hero__pill { width: 5.2em; height: 1.5em; margin: .12em 0; }
+  .hero__title { flex-direction: column; font-size: 24vw; }
+  .hero__pill { width: 3em; height: .9em; margin: .2em 0; }
   .hero__foot { flex-direction: column; align-items: flex-start; padding: 0 1.25rem 3rem; gap: 1.4rem; }
 }
 
