@@ -41,18 +41,20 @@ if (host) {
     <p class="perc__forma" aria-hidden="true"></p>
     <div class="perc__textos">
       <article class="perc__bloco perc__bloco--abre">
-        <p class="perc__olho">Da ideia ao cliente</p>
+        <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt="">Da ideia ao cliente</p>
         <h3>Da primeira ideia ao primeiro cliente.</h3>
+        <p class="perc__gancho perc__gancho--min">Antes de passar para o papel</p>
         <p>Cinco fases para trocar suposições por provas. Não precisas de começar do zero: entras no ponto em que a tua solução está.</p>
-        <p class="perc__dica">Continua a descer ↓</p>
+        <a class="perc__mais" href="programas/">Saber mais<img src="assets/percurso-figma/seta.svg" alt=""></a>
       </article>
       ${FASES.slice(1).map((f, i) => `
       <article class="perc__bloco">
-        <p class="perc__olho">0${i + 1} · ${f.semanas}</p>
-        <h3>${f.nome}</h3>
+        <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt="">0${i + 1} · ${f.semanas}</p>
+        <h3>${f.nome.replace(" com ", " com<br>")}</h3>
         <p class="perc__gancho">${f.gancho}</p>
         <p>${f.texto}</p>
-        <p class="perc__troca"><span><small>Entra</small>${f.entra}</span><i>→</i><span><small>Sai</small>${f.forma}</span></p>
+        <p class="perc__troca"><span><small>Entra</small>${f.entra}</span><i></i><span><small>Sai</small>${f.forma}</span></p>
+        <a class="perc__mais" href="programas/">Saber mais<img src="assets/percurso-figma/seta.svg" alt=""></a>
       </article>`).join('')}
     </div>
     <nav class="perc__trilho" aria-label="Fases do percurso"><i></i>
@@ -111,6 +113,11 @@ if (host) {
     const tintaEm = (y) => FASES[Math.min(ULTIMA, Math.max(0, Math.floor((u * PASSO + y + 0.18) / PASSO)))].tinta;
     root.style.setProperty('--tinta-baixo', tintaEm(0.95));
     root.style.setProperty('--tinta-cima', tintaEm(0.08));
+    root.style.setProperty('--linha-trilho', tintaEm(0.95) === '#ffffff' ? '#ffffff' : '#308cff'); // a barra: azul principal em fundo claro, branca em fundo azul
+    // preenchimento da barra: avança com o scroll de um ponto para o seguinte
+    root.style.setProperty('--prog', clamp((u - 1) / (ULTIMA - 1)).toFixed(4));
+    root.style.setProperty('--fundo-trilho', FASES[Math.min(ULTIMA, Math.max(0, Math.floor((u * PASSO + 0.95 + 0.18) / PASSO)))].fundo);
+    botoes.forEach((b) => b.classList.toggle('is-chegou', u >= Number(b.dataset.fase) - 0.03));
     blocos.forEach((el, i) => {
       // o texto sobe com o scroll, como o resto de uma página
       const d = i - u;
@@ -164,7 +171,7 @@ if (host) {
     if (ver && !carregada) {
       carregada = true;
       try {
-        const { criarObjeto } = await import('./objeto.js?v=39');
+        const { criarObjeto } = await import('./objeto.js?v=42');
         desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
       } catch (erro) {
         console.error('[percurso] sem vista 3D:', erro);

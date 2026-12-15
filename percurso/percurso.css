@@ -45,3 +45,100 @@
 
 /* overflow: hidden no bloco dos percursos impedia a secção de ficar presa quando não há pin */
 .paths:not(:has(.reveal.is-pinned)) { overflow: clip; }
+
+/* Organização do Figma (quadro de 1920 px): texto na mesma coluna das outras secções e pontilhado no canto */
+@media (min-width: 901px) {
+  .perc::after { content: ""; position: absolute; z-index: 2; top: 0; right: 0; width: 25.7%; aspect-ratio: 493 / 835; transform: translateY(-18%); background: url(../assets/percurso-figma/pontos.svg) left center / auto 100% no-repeat; pointer-events: none; }
+  .perc__bloco { left: clamp(24px, 13.4vw, 260px); }
+  .perc__bloco:nth-child(2n) { left: auto; right: clamp(24px, 13.4vw, 260px); }
+  .perc__bloco--abre { width: min(620px, 42%, max(380px, 31.2vw)); }
+  .perc__bloco--abre .perc__olho { font-size: clamp(.72rem, .73vw, .875rem); margin-bottom: 20px; }
+  .perc__bloco--abre h3 { font-size: clamp(2rem, 3.45vw, 4.14rem); line-height: 1.02; margin-bottom: 24px; }
+  .perc__bloco--abre > p:not([class]) { font-size: clamp(1rem, 1.01vw, 1.21rem); line-height: 1.65; }
+  .perc__bloco--abre .perc__dica { margin-top: 36px; font-size: clamp(.75rem, .83vw, 1rem); }
+  .perc__trilho { left: clamp(24px, 13.4vw, 260px); right: clamp(24px, 13.4vw, 260px); }
+}
+
+/* Fases como no Figma: marca + etiqueta, título, gancho, texto, entra/sai e "Saber mais" (Archivo) */
+.perc__bloco { font-family: "Archivo", sans-serif; }
+.perc__olho { display: flex; align-items: center; gap: 1.6em; margin: 0 0 15px; font: 500 clamp(.8rem, .83vw, 1rem) "Archivo", sans-serif; letter-spacing: .075em; text-transform: uppercase; color: #939393; opacity: 1; }
+.perc__olho img { width: 50px; height: 11px; flex: none; }
+.perc__bloco h3 { margin: 0 0 12px; font-family: "Archivo", sans-serif; font-weight: 600; letter-spacing: -.012em; line-height: 1.05; color: #0b1f45; }
+.perc__gancho { margin: 0 0 16px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: clamp(1rem, 1.04vw, 1.25rem); letter-spacing: .06em; line-height: 1.3; }
+.perc__gancho--min { text-transform: lowercase; }
+.perc__bloco > p:not([class]) { max-width: 476px; font-family: "Archivo", sans-serif; font-weight: 300; font-size: clamp(.9rem, .83vw, 1rem); letter-spacing: .075em; line-height: 1.3; opacity: 1; color: rgba(11, 31, 69, .9); }
+.perc__troca { gap: 0; margin: 22px 0 0; font-weight: 600; letter-spacing: .075em; }
+.perc__troca span { position: relative; padding: 9px 16px 9px 18px; border: 1px solid #2f7bf0; border-radius: 3px; font-size: .875rem; line-height: 1.3; }
+.perc__troca small { font: 300 .75rem "Archivo", sans-serif; letter-spacing: .1em; color: rgba(0, 0, 0, .6); opacity: 1; }
+.perc__troca span:first-child::before, .perc__troca span:last-child::after { content: ""; position: absolute; width: 7px; height: 7px; background: #2f7bf0; transform: rotate(45deg); }
+.perc__troca span:first-child::before { left: -5px; top: 9px; }
+.perc__troca span:last-child::after { right: -5px; top: 21px; }
+.perc__troca i { position: relative; width: 36px; height: 1px; margin: 0 6px; background: #2f7bf0; opacity: 1; align-self: center; }
+.perc__troca i::after { content: ""; position: absolute; right: -3px; top: -3px; width: 7px; height: 7px; background: #2f7bf0; transform: rotate(45deg); }
+.perc__mais { display: inline-flex; align-items: center; gap: 16px; margin-top: 30px; font-weight: 300; font-size: clamp(1rem, 1.04vw, 1.25rem); letter-spacing: .074em; text-transform: uppercase; color: #0b1f45; text-decoration: none; }
+.perc__mais img { width: 17px; height: 17px; transition: transform .25s; }
+.perc__mais:hover img { transform: translateX(4px); }
+@media (min-width: 901px) {
+  .perc__bloco, .perc__bloco--abre { width: min(560px, 40%); }
+  .perc__bloco h3, .perc__bloco--abre h3 { font-size: clamp(2rem, 3.125vw, 4rem); line-height: 1.05; margin-bottom: 12px; }
+  .perc__bloco--abre > p:not([class]), .perc__bloco > p:not([class]) { font-size: clamp(.9rem, .83vw, 1rem); line-height: 1.3; }
+  .perc__bloco--abre .perc__olho { font-size: clamp(.8rem, .83vw, 1rem); margin-bottom: 15px; }
+}
+/* caixas Entra/Sai: contorno azul-marinho com aberturas, como no Figma */
+.perc__troca span { border: 0; border-radius: 0; padding: 11px 18px 10px; background: url("../assets/percurso-figma/caixa-a.svg") no-repeat center / 100% 100%; }
+.perc__troca span:last-child { background-image: url("../assets/percurso-figma/caixa-b.svg"); transform: none; }
+.perc__troca span:first-child::before, .perc__troca span:last-child::after { content: none; }
+.perc__troca i { width: 42px; height: 12px; margin: 0 4px; background: url("../assets/percurso-figma/liga.svg") no-repeat center / 100% 100%; }
+.perc__troca i::after { content: none; }
+.perc__troca small { color: rgba(11, 31, 69, .6); }
+/* as cores seguem a cor da fase (claro nas fases escuras, azul-marinho nas claras) */
+.perc__olho { color: inherit; opacity: .6; }
+.perc__olho img { display: none; }
+.perc__olho::before { content: ""; width: 50px; height: 11px; flex: none; background: currentColor; -webkit-mask: url("../assets/percurso-figma/marca.svg") no-repeat center / 100% 100%; mask: url("../assets/percurso-figma/marca.svg") no-repeat center / 100% 100%; }
+.perc__bloco h3, .perc__mais { color: inherit; }
+.perc__bloco > p:not([class]) { color: inherit; opacity: .9; }
+.perc__mais img { display: none; }
+.perc__mais::after { content: ""; width: 17px; height: 17px; background: currentColor; -webkit-mask: url("../assets/percurso-figma/seta.svg") no-repeat center / 100% 100%; mask: url("../assets/percurso-figma/seta.svg") no-repeat center / 100% 100%; transition: transform .25s; }
+.perc__mais:hover::after { transform: translateX(4px); }
+.perc__troca span { background: none; }
+.perc__troca span::before { content: ""; position: absolute; inset: 0; background: currentColor; -webkit-mask: url("../assets/percurso-figma/caixa-a.svg") no-repeat center / 100% 100%; mask: url("../assets/percurso-figma/caixa-a.svg") no-repeat center / 100% 100%; }
+.perc__troca span:last-child::before { -webkit-mask-image: url("../assets/percurso-figma/caixa-b.svg"); mask-image: url("../assets/percurso-figma/caixa-b.svg"); }
+.perc__troca span:first-child::before { left: 0; top: 0; width: auto; height: auto; transform: none; }
+.perc__troca small { color: inherit; opacity: .6; }
+.perc__troca i { background: currentColor; -webkit-mask: url("../assets/percurso-figma/liga.svg") no-repeat center / 100% 100%; mask: url("../assets/percurso-figma/liga.svg") no-repeat center / 100% 100%; }
+.perc__troca span:first-child::before, .perc__troca span:last-child::before { content: ""; }
+/* caixas Entra/Sai com as medidas do Figma (58px de altura, aberturas nos lados, losangos nas aberturas) */
+.perc__troca { align-items: center; }
+.perc__troca span, .perc__troca span:last-child { box-sizing: border-box; height: 58px; padding: 11px 18px 0; background-image: none; align-content: start; }
+.perc__troca span:first-child { min-width: 141px; }
+.perc__troca span:last-child { min-width: 170px; }
+.perc__troca span:first-child::after, .perc__troca span:last-child::after { content: ""; position: absolute; width: 9px; height: 9px; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transform: none; }
+.perc__troca span:first-child::after { left: -4px; top: 12px; right: auto; }
+.perc__troca span:last-child::after { right: -4px; left: auto; top: 26px; }
+.perc__troca i { width: 42px; height: 12px; margin: 0 3px 0 4px; }
+.perc__troca span:first-child::before, .perc__troca span:last-child::before { background: currentColor; }
+/* caixas Entra/Sai: aberturas só nas laterais e losangos só na ligação (como desenhado no Figma) */
+.perc__troca span:first-child::after, .perc__troca span:last-child::after { content: none; }
+.perc__troca i { width: 41px; height: 10px; margin: 14px 7px 0; align-self: flex-start; }
+.perc__troca { align-items: flex-start; }
+/* etiqueta "Da ideia ao cliente": #0B1F45 a 70% nas fases claras (e branco a 70% nas fases escuras, para se ler) */
+.perc__olho { color: inherit; opacity: .7; }
+
+/* Títulos das fases em maiúsculas — corpo reduzido para manter a mesma largura de linha */
+.perc__bloco h3, .perc__bloco--abre h3 { text-transform: uppercase; letter-spacing: -.02em; line-height: 1.08; overflow-wrap: break-word; }
+@media (min-width: 901px) { .perc__bloco h3, .perc__bloco--abre h3 { font-size: clamp(1.75rem, 2.6vw, 3.3rem); } }
+
+/* Barra do trilho: azul principal em fundo claro, branca em fundo azul; acaba no centro do último ponto */
+.perc__trilho > i { left: 5px; right: calc(20% - 5.5px); background: var(--linha-trilho, #308cff); opacity: 1; transition: background .25s; }
+
+/* Trilho como "stepper" com preenchimento: a barra enche-se do ponto anterior até ao seguinte.
+   Fundo claro → azul principal; fundo azul → branco. Pontos por chegar: tom claro com aro; chegados: cheios. */
+.perc__trilho { --cheio: var(--linha-trilho, #308cff); --vazio: color-mix(in srgb, var(--cheio) 34%, var(--fundo-trilho, #fff)); }
+.perc__trilho > i { background: color-mix(in srgb, var(--cheio) 28%, transparent); transition: background .25s; overflow: visible; }
+.perc__trilho > i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--prog, 0) * 100%); background: var(--cheio); transition: background .25s; }
+.perc__trilho > i { height: 2px; top: 4.5px; border-radius: 1px; }
+.perc__trilho b { position: relative; z-index: 1; background: var(--vazio); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cheio) 55%, var(--fundo-trilho, #fff)); transition: background .25s, box-shadow .25s, transform .25s; }
+.perc__trilho button.is-chegou b { background: var(--cheio); box-shadow: none; }
+.perc__trilho button.is-on b { transform: scale(1.25); box-shadow: 0 0 0 6px color-mix(in srgb, var(--cheio) 24%, transparent); }
+.perc__trilho button { opacity: 1; }
+.perc__trilho button:not(.is-chegou) small, .perc__trilho button:not(.is-chegou) span { opacity: .55; }
