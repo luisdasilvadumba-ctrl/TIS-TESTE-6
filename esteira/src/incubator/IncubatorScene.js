@@ -4,17 +4,19 @@
  * com a interface através de callbacks e de uma pequena API pública.
  */
 import * as THREE from 'three';
-import { CAMERA, LAYOUT, MOTION, QUALITY } from './config.js?v=24';
-import { STAGES } from './data/incubation-stages.js?v=24';
-import { createIncubatorMaterials } from './materials.js?v=24';
-import { createConveyorSystem, createPaths } from './ConveyorSystem.js?v=24';
-import { createStation, mergeStaticParts } from './ConveyorStation.js?v=24';
-import { createLighting } from './LightingSetup.js?v=24';
-import { CameraRig } from './CameraRig.js?v=24';
-import { createInteraction, sameTarget } from './interaction.js?v=24';
-import { createFlow } from './simulation.js?v=24';
-import { createFlowItems } from './FlowItems.js?v=24';
-import { createKiosk } from './Kiosk.js?v=24';
+import { CAMERA, LAYOUT, MOTION, PALETTE, QUALITY } from './config.js?v=30';
+import { applyHoloPalette } from './Hologram.js?v=30';
+import { createNight } from './Night.js?v=64';
+import { STAGES } from './data/incubation-stages.js?v=30';
+import { createIncubatorMaterials } from './materials.js?v=30';
+import { createConveyorSystem, createPaths } from './ConveyorSystem.js?v=30';
+import { createStation, mergeStaticParts } from './ConveyorStation.js?v=30';
+import { createLighting } from './LightingSetup.js?v=30';
+import { CameraRig } from './CameraRig.js?v=30';
+import { createInteraction, sameTarget } from './interaction.js?v=30';
+import { createFlow } from './simulation.js?v=30';
+import { createFlowItems } from './FlowItems.js?v=30';
+import { createKiosk } from './Kiosk.js?v=30';
 
 function detectQuality() {
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
@@ -26,9 +28,14 @@ export class IncubatorScene {
   constructor(container, options = {}) {
     const {
       quality = 'auto', speed = 1, reducedMotion = false, bottomInset = 0,
+      // holográfico por omissão; ?estilo=solida mostra a esteira clara original
+      holo = !/[?&]estilo=solida/.test(location.search),
+      light = false, // holograma sobre fundo branco
       onHover, onActivate, onRender, onContextLost, onContextRestored,
     } = options;
     this.container = container;
+    this.holoEnabled = holo || light;
+    this.light = light;
     this.quality = QUALITY[quality === 'auto' ? detectQuality() : quality] ?? QUALITY.high;
     this.speed = speed;
     this.bottomInset = bottomInset;
@@ -66,6 +73,7 @@ export class IncubatorScene {
 
     const scene = new THREE.Scene();
     this.scene = scene;
+    if (this.holoEnabled) applyHoloPalette(PALETTE);
     this.materials = createIncubatorMaterials();
     this.paths = createPaths();
     this.conveyor = createConveyorSystem(this.paths, this.materials, this.quality);
@@ -112,6 +120,9 @@ export class IncubatorScene {
 
     this.rig = new CameraRig(canvas, { reducedMotion, onChange: () => { this.dirty = true; } });
     this.camera = this.rig.camera;
+    this.holo = this.holoEnabled
+      ? createNight(scene, renderer, this.camera, { paths: this.paths, materials: this.materials, msaa: this.quality.shadowMap > 1024 ? 4 : 2, pale: this.light })
+      : null;
 
     this.interaction = createInteraction({
       element: canvas,
@@ -149,6 +160,7 @@ export class IncubatorScene {
 
     this.tick = this.tick.bind(this);
     this.items.update(this.flow.items(), 0);
+    this.holo?.update(0);
     this.resize();
     this.syncLoop();
   }
@@ -252,28 +264,19 @@ export class IncubatorScene {
   }
 
   /**
-   * Vista de frente, quase ao nível do módulo: a frente da estação à esquerda e,
-   * ao lado, o quiosque com o painel da fase. A lente longa mantém a leitura gráfica.
+   * Vista de frente, ligeiramente de cima, com a base no centro: é a vista usada enquanto
+   * o pop-up da fase está aberto (o desvio da imagem leva a base para a metade livre).
    */
   frontView(id) {
     const config = LAYOUT.stations.find((item) => item.stage === id);
-    const [kx, kz, kr, ks = 1, kh = 0.86] = config.kiosk ?? [1.95, 2.0, -0.3];
-    const [from, to] = config.frame ?? [-1.3, 3.05];
-    const left = config.x + from;
-    const right = config.x + to;
-    // um quiosque maior pede mais altura no enquadramento
-    const target = new THREE.Vector3((left + right) / 2, 1.12 + (ks - 1) * 0.5, 1.0);
-    const az = THREE.MathUtils.degToRad(config.azimuth ?? -11);
-    const el = THREE.MathUtils.degToRad(config.elevation ?? 11);
-    const direction = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-    const tanV = Math.tan(THREE.MathUtils.degToRad(CAMERA.fov / 2));
-    const tanH = tanV * this.camera.aspect;
-    const distance = Math.max((right - left) / 2 / (tanH * 0.92), (1.42 + (ks - 1) * 1.1) / (tanV * 0.9));
-    return {
-      position: direction.multiplyScalar(distance).add(target),
-      target,
-      kiosk: [config.x + kx, kz, kr, ks, kh],
-    };
+    const span = config.pillars ? config.pillars[1] - config.pillars[0] + config.width : config.width;
+    // a base normal ocupa cerca de um sexto da largura; a ponte, mais larga, até dois quintos
+    const visible = Math.max(11.9, span / 0.4);
+    const el = THREE.MathUtils.degToRad(20);
+    const direction = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
+    const tanH = Math.tan(THREE.MathUtils.degToRad(CAMERA.fov / 2)) * this.camera.aspect;
+    const target = new THREE.Vector3(config.x, 0.47, config.z);
+    return { position: direction.multiplyScalar(visible / 2 / tanH).add(target), target };
   }
 
   /**
@@ -287,7 +290,6 @@ export class IncubatorScene {
     this.rig.calm = true;
     if (front) {
       const view = this.frontView(id);
-      this.kiosk.show(...view.kiosk);
       this.rig.free(true);
       this.rig.moveTo(view.position, view.target, immediate);
     } else {
@@ -366,6 +368,7 @@ export class IncubatorScene {
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(width, height, false);
     this.rig.resize(width, height, { bottomInset: this.bottomInset });
+    this.holo?.resize(width, height, this.pixelRatio);
     if (this.focus) this.focusStation(this.focus, this.front, true);
     this.rig.update(0, false);
     this.renderFrame();
@@ -388,6 +391,7 @@ export class IncubatorScene {
       this.flow.step(scaled);
       this.items.update(this.flow.items(), this.time);
       this.conveyor.update(this.time);
+      this.holo?.update(this.time);
       changed = true;
     }
     for (const [stage, left] of this.pulses) {
@@ -410,7 +414,8 @@ export class IncubatorScene {
 
   draw() {
     this.renderer.info.reset();
-    this.renderer.render(this.scene, this.camera);
+    if (this.holo) this.holo.render();
+    else this.renderer.render(this.scene, this.camera);
   }
 
   renderFrame() {
@@ -487,6 +492,7 @@ export class IncubatorScene {
     });
     [...geometries, ...materials, ...textures].forEach((resource) => resource.dispose());
     this.lighting.dispose();
+    this.holo?.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     canvas.remove();

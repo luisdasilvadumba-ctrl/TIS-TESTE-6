@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flatProfile, sweep } from '../geometry/sweep.js';
-import { BELT, LAYOUT, PALETTE } from './config.js?v=24';
-import { Path } from './path.js?v=24';
-import { plan, prism } from './shapes.js?v=24';
+import { BELT, LAYOUT, PALETTE } from './config.js?v=30';
+import { Path } from './path.js?v=30';
+import { plan, prism } from './shapes.js?v=30';
 
 const AZUL = 'vec3(.001, .156, .888)'; // #036ef2 em linear
 const INDIGO = 'vec3(.001, .008, .11)'; // #04165d em linear
@@ -41,7 +41,7 @@ function createBelts(paths, materials) {
   for (const [material, profiles] of groups) {
     const parts = [];
     for (const path of Object.values(paths)) {
-      for (const points of profiles) parts.push(sweep(path, flatProfile(points), { step: 0.12 }));
+      for (const points of profiles) parts.push(sweep(path, flatProfile(points), { step: 0.12, vPeriod: 1 }));
     }
     const mesh = new THREE.Mesh(mergeGeometries(parts), material);
     parts.forEach((part) => part.dispose());

@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { PALETTE, STATION } from './config.js?v=24';
-import { createCoreMaterial, createLidTexture } from './materials.js?v=24';
-import { plan, prism } from './shapes.js?v=24';
+import { PALETTE, STATION } from './config.js?v=30';
+import { createCoreMaterial, createLidTexture } from './materials.js?v=30';
+import { plan, prism } from './shapes.js?v=30';
 
 function roundedRect(width, depth, radius) {
   const shape = new THREE.Shape();

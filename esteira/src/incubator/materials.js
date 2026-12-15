@@ -1,9 +1,9 @@
 /** Materiais partilhados e texturas geradas por código para a incubadora. */
 import * as THREE from 'three';
-import { PALETTE } from './config.js?v=24';
+import { PALETTE } from './config.js?v=30';
 import { createGlowTexture } from '../textures.js';
-import { createBeltTextures } from './surfaces.js?v=24';
-import { TIS_LOGO, TIS_LOGO_BOX } from './logo.js?v=24';
+import { createBeltTextures } from './surfaces.js?v=30';
+import { TIS_LOGO, TIS_LOGO_BOX } from './logo.js?v=30';
 
 export const FONT = '"Manrope", "Helvetica Neue", Helvetica, Arial, sans-serif';
 const NAVY = '#04165d';
@@ -23,7 +23,7 @@ export function canvasTexture(width, height, draw, anisotropy = 8) {
 
 /** Mancha escura macia usada como sombra de contacto das peças móveis. */
 function shadowTexture() {
-  return canvasTexture(128, 128, (ctx, w) => {
+  const texture = canvasTexture(128, 128, (ctx, w) => {
     const g = ctx.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
     g.addColorStop(0, 'rgba(0,0,0,0.85)');
     g.addColorStop(0.55, 'rgba(0,0,0,0.5)');
@@ -31,6 +31,8 @@ function shadowTexture() {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, w);
   });
+  texture.userData.holoHide = true; // no tema holográfico não há sombras de contacto
+  return texture;
 }
 
 /** Pontas dos percursos: dissolvem-se na cor do fundo (atributo aFade). */
@@ -212,11 +214,18 @@ export function createIncubatorMaterials() {
   const swept = (r, g, b) => fadeToBackground(new THREE.MeshLambertMaterial({ color: new THREE.Color().setRGB(r, g, b) }));
   const cube = canvasTexture(64, 64, drawGlassFace);
   const glow = createGlowTexture();
+  const belt = swept(0.33, 0.47, 0.78);
+  const rail = swept(0.78, 0.88, 1);
+  const skirt = swept(0.28, 0.4, 0.66);
+  // o tema holográfico trata cada parte da calha à sua maneira
+  belt.userData.holoKind = 1;
+  rail.userData.holoKind = 2;
+  skirt.userData.holoKind = 3;
   return {
     textures: { glow, shadow: shadowTexture(), cube, slats: createBeltTextures({ anisotropy: 8 }).map } /* ripas: interiores */,
-    belt: swept(0.33, 0.47, 0.78),
-    rail: swept(0.78, 0.88, 1),
-    skirt: swept(0.28, 0.4, 0.66),
+    belt,
+    rail,
+    skirt,
     body: rise(new THREE.MeshStandardMaterial({ color: 0xf3f6fb, roughness: 0.58 }), [0.56, 0.69, 0.93], -0.3, 1.4),
     // moldura do arco: azul em cima, dissolve-se para baixo
     arch: rise(new THREE.MeshBasicMaterial({ color: PALETTE.accent, toneMapped: false }), [300, 2.92, 0.96], 0.55, 1.05),

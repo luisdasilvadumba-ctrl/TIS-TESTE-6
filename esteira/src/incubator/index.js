@@ -5,16 +5,16 @@
  *   incubadora.open({ type: 'project', id: 'IB-2026-001' });
  *   incubadora.pause(); incubadora.refresh(); incubadora.dispose();
  */
-import { createProjectRepository } from './data/repository.js?v=24';
-import { FORMS, STAGES, getStage } from './data/incubation-stages.js?v=24';
-import { button, el } from './ui/dom.js?v=24';
-import { createPanel } from './ui/Panel.js?v=24';
-import { createTooltip } from './ui/ProjectTooltip.js?v=24';
-import { createStationLabels } from './ui/StationLabels.js?v=24';
-import { createToolbar } from './ui/Toolbar.js?v=24';
-import { renderProjectDetails } from './ui/ProjectDetailsPanel.js?v=24';
-import { renderProjectIndex, renderStationPanel } from './ui/StationPanel.js?v=24';
-import { sound } from './ui/sound.js?v=24';
+import { createProjectRepository } from './data/repository.js?v=30';
+import { FORMS, STAGES, getStage } from './data/incubation-stages.js?v=30';
+import { button, el } from './ui/dom.js?v=30';
+import { createPanel } from './ui/Panel.js?v=30';
+import { createTooltip } from './ui/ProjectTooltip.js?v=30';
+import { createStationLabels } from './ui/StationLabels.js?v=30';
+import { createToolbar } from './ui/Toolbar.js?v=30';
+import { renderProjectDetails } from './ui/ProjectDetailsPanel.js?v=30';
+import { renderProjectIndex, renderStationPanel } from './ui/StationPanel.js?v=30';
+import { sound } from './ui/sound.js?v=30';
 
 const stageOrder = (id) => STAGES.findIndex((stage) => stage.id === id);
 
@@ -32,7 +32,7 @@ function hasWebGL2() {
 }
 
 function loadStyles() {
-  const href = new URL('./ui/incubator.css?v=24', import.meta.url).href;
+  const href = new URL('./ui/incubator.css?v=65', import.meta.url).href;
   let link = document.querySelector(`link[href="${href}"]`);
   if (link?.sheet) return Promise.resolve();
   if (!link) {
@@ -65,6 +65,7 @@ export async function mountIncubator(container, options = {}) {
     forceFallback = false,
     respectReducedMotion = true,
     onVisitChange,
+    light = false,
   } = options;
 
   await loadStyles();
@@ -170,19 +171,15 @@ export async function mountIncubator(container, options = {}) {
     if (changed) onVisitChange?.(id);
   }
 
-  /* ---------------- Quiosque: painel da fase no ecrã 3D ---------------- */
+  /* ---------------- Pop-up da fase, no canto ---------------- */
 
   let focusMode = null;
-  /** Ecrã largo com uma fase aberta: câmara de frente e painel no quiosque 3D. */
+  /** Ecrã largo com uma fase aberta: a informação vai num pop-up no canto. */
   function kioskMode() {
     return Boolean(scene) && selection?.type === 'station' && root.clientWidth >= NARROW;
   }
 
-  const KIOSK_W = 560;
-  const KIOSK_H = Math.round((KIOSK_W * 1.15) / 1.8);
   const kiosk = el('section', { class: 'inc-kiosk', role: 'dialog', 'aria-label': 'Painel da fase', hidden: true });
-  kiosk.style.width = `${KIOSK_W}px`;
-  kiosk.style.height = `${KIOSK_H}px`;
   root.append(kiosk);
   let kioskTab = 0;
   let kioskStage = null;
@@ -230,38 +227,9 @@ export async function mountIncubator(container, options = {}) {
     kioskStage = null;
   }
 
-  /** Transformação projetiva que leva o retângulo src (4 pontos) aos 4 pontos dst. */
-  function projection(src, dst) {
-    const adj = (m) => [
-      m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4],
-      m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5],
-      m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3],
-    ];
-    const mul = (a, b) => {
-      const c = [];
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 3; j++) c[3 * i + j] = a[3 * i] * b[j] + a[3 * i + 1] * b[3 + j] + a[3 * i + 2] * b[6 + j];
-      }
-      return c;
-    };
-    const mulv = (m, v) => [0, 1, 2].map((i) => m[3 * i] * v[0] + m[3 * i + 1] * v[1] + m[3 * i + 2] * v[2]);
-    const basis = (p) => {
-      const m = [p[0], p[2], p[4], p[1], p[3], p[5], 1, 1, 1];
-      const v = mulv(adj(m), [p[6], p[7], 1]);
-      return mul(m, [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]]);
-    };
-    return mul(basis(dst), adj(basis(src)));
-  }
-
-  /** Aplica ao painel a perspetiva do ecrã do quiosque. */
+  /** Mostra o pop-up um instante depois de entrar na página, para a transição correr. */
   function fitKiosk() {
-    const state = !kiosk.hidden && scene?.getKioskQuad();
-    if (!state) return;
-    const [[x1, y1], [x2, y2], [x3, y3], [x4, y4]] = state.quad;
-    const t = projection([0, 0, KIOSK_W, 0, KIOSK_W, KIOSK_H, 0, KIOSK_H], [x1, y1, x2, y2, x3, y3, x4, y4]);
-    const m = [t[0], t[3], 0, t[6], t[1], t[4], 0, t[7], 0, 0, 1, 0, t[2], t[5], 0, t[8]].map((v) => v / t[8]);
-    kiosk.style.transform = `matrix3d(${m.join(',')})`;
-    kiosk.classList.toggle('is-on', state.ready);
+    if (!kiosk.hidden) kiosk.classList.add('is-on');
   }
 
   const bounds = () => {
@@ -388,7 +356,9 @@ export async function mountIncubator(container, options = {}) {
   function shiftCamera() {
     if (!scene) return;
     const width = root.clientWidth;
-    if (!panel.isOpen) scene.rig.setViewShift(0, 0, 1);
+    // o pop-up ocupa a metade direita: a base passa para o meio da metade livre
+    if (!kiosk.hidden) scene.rig.setViewShift(kiosk.offsetWidth / 2, 0, 1);
+    else if (!panel.isOpen) scene.rig.setViewShift(0, 0, 1);
     else if (width >= NARROW) {
       const taken = panel.element.offsetWidth;
       scene.rig.setViewShift(taken / 2, 0, Math.max(0.7, 1 - (taken / width) * 0.8));
@@ -559,10 +529,11 @@ export async function mountIncubator(container, options = {}) {
   } else {
     notice.textContent = 'A preparar a cena…';
     try {
-      const { IncubatorScene } = await import('./IncubatorScene.js?v=24');
+      const { IncubatorScene } = await import('./IncubatorScene.js?v=71');
       scene = new IncubatorScene(stage, {
         quality,
         speed,
+        light,
         reducedMotion: respectReducedMotion && motion.matches,
         bottomInset: TOOLBAR_SPACE,
         onHover,
@@ -579,6 +550,8 @@ export async function mountIncubator(container, options = {}) {
         },
       });
       notice.textContent = '';
+      // sobre branco usam-se os estilos claros da interface
+      root.classList.toggle('is-holo', scene.holoEnabled && !light);
       toolbar.setPlaying(scene.playing);
     } catch (error) {
       console.error('[incubadora] não foi possível iniciar a cena 3D', error);

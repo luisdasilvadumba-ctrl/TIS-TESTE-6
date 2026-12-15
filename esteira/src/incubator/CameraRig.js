@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { CAMERA } from './config.js?v=24';
+import { CAMERA } from './config.js?v=30';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const rad = THREE.MathUtils.degToRad;

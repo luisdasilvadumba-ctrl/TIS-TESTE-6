@@ -11,8 +11,8 @@
  */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BELT, PALETTE } from './config.js?v=24';
-import { canvasTexture } from './materials.js?v=24';
+import { BELT, PALETTE } from './config.js?v=30';
+import { canvasTexture } from './materials.js?v=30';
 
 /** escala dos objetos: legíveis à distância da vista geral */
 const SIZE = 1.55;
@@ -106,6 +106,8 @@ export function createFlowAssets(materials) {
     }),
     mine: new THREE.MeshBasicMaterial({ color: PALETTE.indigo, depthTest: false, depthWrite: false, transparent: true }),
   };
+  // no tema holográfico os objetos em movimento brilham mais do que o resto
+  for (const key of ['idea', 'paper', 'core', 'white', 'blue', 'navy', 'sky', 'wire']) mats[key].userData.holoItem = true;
   const textures = [check, arrow, notes];
   return {
     geometry: assets,

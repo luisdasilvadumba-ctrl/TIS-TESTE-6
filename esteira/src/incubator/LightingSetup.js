@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PALETTE } from './config.js?v=24';
+import { PALETTE } from './config.js?v=30';
 
 /** Estúdio usado só pelos interiores das estações. */
 export function createInteriorEnvironment(renderer) {
