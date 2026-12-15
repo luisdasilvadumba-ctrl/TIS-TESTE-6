@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="310.499" height="274.365" viewBox="0 0 310.499 274.365" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Mask group">
+<mask id="mask0_0_13" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="311" height="275">
+<path id="Rectangle 5" d="M28.3404 15.2963L56.9503 0.000101207L310.499 1.80962V274.365H2.3643e-05L1.7434 30.1067L28.3404 15.2963Z" fill="url(#paint0_linear_0_13)"/>
+</mask>
+<g mask="url(#mask0_0_13)">
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_13" x1="49.3256" y1="47.025" x2="245.149" y2="253.04" gradientUnits="userSpaceOnUse">
+<stop stop-color="#1E1E1E"/>
+<stop offset="0.518634" stop-color="#1E1E1E" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>
