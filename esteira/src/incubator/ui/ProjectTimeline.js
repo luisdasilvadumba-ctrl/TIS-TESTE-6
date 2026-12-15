@@ -1,5 +1,5 @@
-import { STAGES, getStage } from '../data/incubation-stages.js?v=24';
-import { el } from './dom.js?v=24';
+import { STAGES, getStage } from '../data/incubation-stages.js?v=30';
+import { el } from './dom.js?v=30';
 
 const LABELS = { done: 'Concluída', current: 'Etapa atual', next: 'Por iniciar' };
 

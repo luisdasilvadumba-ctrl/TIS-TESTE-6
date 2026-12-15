@@ -363,15 +363,20 @@ p.inc-try__result { padding: 10px 12px; border-radius: 10px; background: #fff; b
 .inc-steps { display: flex; justify-content: space-between; gap: 8px; padding-top: 14px; }
 .inc-step:disabled { opacity: 0.4; cursor: default; }
 
-/* ---------- quiosque: painel da fase projetado no ecrã 3D ---------- */
+/* ---------- pop-up da fase, no canto inferior direito ---------- */
 .inc-kiosk {
-  position: absolute; left: 0; top: 0; z-index: 5; transform-origin: 0 0;
+  position: absolute; right: 16px; bottom: 76px; z-index: 6;
+  width: min(380px, calc(100% - 32px)); max-height: min(460px, calc(100% - 96px));
   display: flex; flex-direction: column; overflow: hidden;
   background: linear-gradient(180deg, #ffffff 0%, #f1f6ff 100%); color: var(--inc-ink);
-  border-top: 4px solid var(--inc-accent);
-  opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+  border: 1px solid var(--inc-line); border-top: 3px solid var(--inc-accent); border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 8, 24, 0.35);
+  opacity: 0; transform: translateY(12px) scale(0.97); transform-origin: 100% 100%; pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s var(--inc-ease);
 }
-.inc-kiosk.is-on { opacity: 1; pointer-events: auto; }
+.inc-kiosk[hidden] { display: none; }
+.inc-kiosk.is-on { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .inc-kiosk { transform: none; } }
 .inc-kiosk__head { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px 8px 18px; }
 .inc-kiosk__head > div { flex: 1; min-width: 0; }
 .inc-kiosk__head h2 { font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
@@ -390,5 +395,78 @@ p.inc-try__result { padding: 10px 12px; border-radius: 10px; background: #fff; b
 .inc-kiosk__body .inc-lead { margin-bottom: 10px !important; }
 .inc-kiosk .inc-steps { padding: 7px 14px 9px; border-top: 1px solid var(--inc-line); }
 .inc-kiosk .inc-steps .inc-button { min-height: 32px; padding: 5px 12px; font-size: 13px; }
-/* com o quiosque aberto, só fica a etiqueta da ideia do utilizador */
-.inc-root.is-kiosk .inc-pin, .inc-root.is-kiosk .inc-dock, .inc-root.is-kiosk .inc-tooltip { visibility: hidden; }
+/* com o pop-up aberto os "+" continuam à mão, para saltar de base em base */
+.inc-root.is-kiosk .inc-dock, .inc-root.is-kiosk .inc-tooltip { visibility: hidden; }
+
+/* ---------- tema holográfico: vidro escuro, linhas ciano ---------- */
+.inc-root.is-holo {
+  --inc-bg: #020814;
+  --inc-ink: #e6f6ff;
+  --inc-muted: #8fb4cf;
+  --inc-accent-text: #5fe9ff;
+  --inc-blue-text: #5fe9ff;
+  --inc-surface: rgba(4, 16, 38, 0.82);
+  --inc-line: rgba(80, 220, 255, 0.28);
+  --inc-accent: #1fb8ff;
+  --inc-blue: #3ee8ff;
+}
+.is-holo .inc-button, .is-holo .inc-icon, .is-holo .inc-chip {
+  background: rgba(10, 36, 72, 0.55); color: var(--inc-ink);
+  border-color: rgba(80, 220, 255, 0.32);
+}
+.is-holo .inc-button:hover, .is-holo .inc-icon:hover, .is-holo .inc-chip:hover {
+  border-color: #3ee8ff; box-shadow: 0 0 14px rgba(62, 232, 255, 0.35);
+}
+.is-holo .inc-button[aria-pressed="true"] { background: rgba(62, 232, 255, 0.2); border-color: #3ee8ff; }
+.is-holo .inc-button--primary { background: #1fb8ff; border-color: #3ee8ff; color: #02142e; }
+.is-holo .inc-button--primary:hover { background: #3ee8ff; border-color: #3ee8ff; }
+.is-holo .inc-toolbar {
+  background: rgba(4, 16, 38, 0.7); border-color: rgba(80, 220, 255, 0.35);
+  box-shadow: 0 0 28px rgba(31, 184, 255, 0.18), inset 0 0 18px rgba(62, 232, 255, 0.06);
+}
+.is-holo .inc-pin__plus {
+  background: rgba(4, 22, 52, 0.85); border: 1.5px solid #3ee8ff;
+  box-shadow: 0 0 14px rgba(62, 232, 255, 0.6), inset 0 0 8px rgba(62, 232, 255, 0.35);
+}
+.is-holo .inc-pin__plus::before, .is-holo .inc-pin__plus::after { background: #3ee8ff; }
+.is-holo .inc-pin__text {
+  background: rgba(4, 16, 38, 0.88); border: 1px solid rgba(80, 220, 255, 0.55); color: var(--inc-ink);
+  box-shadow: 0 0 22px rgba(31, 184, 255, 0.3);
+}
+.is-holo .inc-pin__state::before { background: #4a6a85; }
+.is-holo .inc-tooltip, .is-holo .inc-panel {
+  box-shadow: 0 0 34px rgba(31, 184, 255, 0.22), inset 0 0 24px rgba(62, 232, 255, 0.05);
+}
+.is-holo .inc-progress__track { background: rgba(80, 220, 255, 0.16); }
+.is-holo .inc-status::before, .is-holo .inc-state::before { box-shadow: 0 0 0 1px rgba(80, 220, 255, 0.4); }
+.is-holo .inc-canvas:focus-visible { outline-color: rgba(62, 232, 255, 0.6) !important; }
+.is-holo .inc-dock, .is-holo .inc-mine {
+  background: rgba(4, 16, 38, 0.82); border-color: rgba(80, 220, 255, 0.5); color: var(--inc-ink);
+  box-shadow: 0 0 20px rgba(31, 184, 255, 0.28);
+}
+.is-holo .inc-kiosk { background: #061426; color: var(--inc-ink); }
+.is-holo .inc-io, .is-holo p.inc-try__result, .is-holo .inc-try, .is-holo .inc-kiosk input, .is-holo .inc-kiosk textarea, .is-holo .inc-kiosk select {
+  background: rgba(62, 232, 255, 0.07); border-color: rgba(80, 220, 255, 0.28); color: var(--inc-ink);
+}
+.is-holo .inc-kiosk__body .inc-try { background: none; }
+/* em telemóvel a barra passa a duas linhas em vez de esmagar os botões */
+@media (max-width: 600px) {
+  .inc-root .inc-toolbar { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 16px); width: max-content; }
+  .inc-root .inc-toolbar > * { flex: 0 0 auto; }
+}
+.inc-kiosk .inc-kiosk__tabs { flex-wrap: wrap; padding: 0 8px; }
+.inc-kiosk .inc-kiosk__tab { padding-left: 7px; padding-right: 7px; }
+.inc-kiosk { width: min(420px, calc(100% - 32px)); }
+.inc-kiosk .inc-kiosk__tab { padding-left: 6px; padding-right: 6px; font-size: 13px; }
+
+/* pop-up grande: de cima a baixo, até perto do meio do ecrã; a barra passa para a metade livre */
+.inc-root .inc-kiosk { top: 16px; right: 16px; bottom: 16px; width: calc(50% - 24px); max-height: none; border-radius: 20px; }
+.inc-kiosk .inc-kiosk__head { padding: 22px 24px 12px 28px; }
+.inc-kiosk .inc-kiosk__head h2 { font-size: 30px; }
+.inc-kiosk .inc-kiosk__tabs { padding: 0 20px; }
+.inc-kiosk .inc-kiosk__tab { font-size: 15px; padding: 10px 10px; }
+.inc-kiosk .inc-kiosk__body { padding: 10px 28px 16px; font-size: 17px; line-height: 1.55; }
+.inc-kiosk .inc-kiosk__body :is(p, li, label, .inc-try__intro, .inc-outcome) { font-size: 16px !important; }
+.inc-kiosk .inc-steps { padding: 14px 24px 18px; }
+.inc-kiosk .inc-steps .inc-button { min-height: 40px; font-size: 15px; }
+.inc-root.is-kiosk .inc-toolbar { left: 25%; max-width: calc(50% - 24px); width: max-content; flex-wrap: wrap; justify-content: center; }

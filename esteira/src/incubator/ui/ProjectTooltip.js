@@ -1,7 +1,7 @@
 /** Tooltip HTML que acompanha a caixa (ou estação) e fica sempre dentro da área visível. */
-import { getStage } from '../data/incubation-stages.js?v=24';
-import { button, el, plural, progressBar, stageName, statusBadge } from './dom.js?v=24';
-import { STATION_STATES } from './StationPanel.js?v=24';
+import { getStage } from '../data/incubation-stages.js?v=30';
+import { button, el, plural, progressBar, stageName, statusBadge } from './dom.js?v=30';
+import { STATION_STATES } from './StationPanel.js?v=30';
 
 const MARGIN = 8;
 

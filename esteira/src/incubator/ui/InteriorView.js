@@ -1,7 +1,7 @@
 /** Interface por cima do interior de uma estação: cartão com tópicos, navegação e saída. */
-import { STAGES, getStage } from '../data/incubation-stages.js?v=24';
-import { INTERIORS } from '../data/interiors.js?v=24';
-import { button, el } from './dom.js?v=24';
+import { STAGES, getStage } from '../data/incubation-stages.js?v=30';
+import { INTERIORS } from '../data/interiors.js?v=30';
+import { button, el } from './dom.js?v=30';
 
 export function createInteriorView(root, { onExit, onTopic, onStage, onProjects, onPointer }) {
   const veil = el('div', { class: 'inc-veil', 'aria-hidden': 'true' });

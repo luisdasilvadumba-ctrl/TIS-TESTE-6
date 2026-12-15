@@ -1,5 +1,5 @@
 /** Painel HTML sobreposto à cena (lateral no desktop, folha inferior no telemóvel). */
-import { button, el } from './dom.js?v=24';
+import { button, el } from './dom.js?v=30';
 
 let nextId = 0;
 

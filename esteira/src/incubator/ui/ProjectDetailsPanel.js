@@ -1,6 +1,6 @@
-import { el, formatDate, progressBar, stageName, statusBadge } from './dom.js?v=24';
-import { renderContributors } from './ProjectContributors.js?v=24';
-import { renderTimeline } from './ProjectTimeline.js?v=24';
+import { el, formatDate, progressBar, stageName, statusBadge } from './dom.js?v=30';
+import { renderContributors } from './ProjectContributors.js?v=30';
+import { renderTimeline } from './ProjectTimeline.js?v=30';
 
 const fact = (term, value) => el('div', null, el('dt', { text: term }), el('dd', null, value));
 

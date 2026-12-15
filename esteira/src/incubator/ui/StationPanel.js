@@ -1,6 +1,6 @@
-import { FORMS, STAGES, STAGE_GUIDE } from '../data/incubation-stages.js?v=24';
-import { button, el, plural } from './dom.js?v=24';
-import { sound } from './sound.js?v=24';
+import { FORMS, STAGES, STAGE_GUIDE } from '../data/incubation-stages.js?v=30';
+import { button, el, plural } from './dom.js?v=30';
+import { sound } from './sound.js?v=30';
 
 export const STATION_STATES = {
   processing: 'A trabalhar',

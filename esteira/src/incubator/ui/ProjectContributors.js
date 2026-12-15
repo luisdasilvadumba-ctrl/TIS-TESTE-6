@@ -1,4 +1,4 @@
-import { el } from './dom.js?v=24';
+import { el } from './dom.js?v=30';
 
 const initials = (name) => {
   const parts = name.split(/\s+/).filter(Boolean);

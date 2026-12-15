@@ -1,5 +1,5 @@
 /** Pequenas ajudas de DOM. Os textos entram sempre como texto, nunca como HTML. */
-import { getStage, getStatus } from '../data/incubation-stages.js?v=24';
+import { getStage, getStatus } from '../data/incubation-stages.js?v=30';
 
 /**
  * @param {string} tag

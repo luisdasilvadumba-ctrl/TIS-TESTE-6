@@ -1,6 +1,6 @@
 /** Controlos da cena: animação, câmara, lista de projetos e destaque ativo. */
-import { getStage } from '../data/incubation-stages.js?v=24';
-import { button, el } from './dom.js?v=24';
+import { getStage } from '../data/incubation-stages.js?v=30';
+import { button, el } from './dom.js?v=30';
 
 export function createToolbar(root, actions) {
   const { sound } = actions;

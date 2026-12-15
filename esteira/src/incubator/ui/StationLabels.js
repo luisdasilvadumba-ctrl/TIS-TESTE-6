@@ -1,7 +1,7 @@
 /** Botões “+” sobre cada estação, com nome, número de projetos e estado. */
-import { STAGES } from '../data/incubation-stages.js?v=24';
-import { button, el, plural } from './dom.js?v=24';
-import { STATION_STATES } from './StationPanel.js?v=24';
+import { STAGES } from '../data/incubation-stages.js?v=30';
+import { button, el, plural } from './dom.js?v=30';
+import { STATION_STATES } from './StationPanel.js?v=30';
 
 export function createStationLabels(root, { onSelect, onHover }) {
   const layer = el('div', { class: 'inc-labels' });
