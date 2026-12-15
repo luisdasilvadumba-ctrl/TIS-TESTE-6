@@ -5,8 +5,8 @@
  * @typedef {import('../types').Project} Project
  * @typedef {import('../types').ProjectSource} ProjectSource
  */
-import { PROJECTS } from './projects.js?v=24';
-import { getStage } from './incubation-stages.js?v=24';
+import { PROJECTS } from './projects.js?v=30';
+import { getStage } from './incubation-stages.js?v=30';
 
 const text = (value, fallback = '') => (typeof value === 'string' ? value.trim() : fallback);
 
