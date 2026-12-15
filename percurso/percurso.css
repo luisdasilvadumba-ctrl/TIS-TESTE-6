@@ -142,3 +142,8 @@
 .perc__trilho button.is-on b { transform: scale(1.25); box-shadow: 0 0 0 6px color-mix(in srgb, var(--cheio) 24%, transparent); }
 .perc__trilho button { opacity: 1; }
 .perc__trilho button:not(.is-chegou) small, .perc__trilho button:not(.is-chegou) span { opacity: .55; }
+
+/* Trilho das fases: grupo compacto, centrado no ecrã e junto ao fundo */
+@media (min-width: 901px) {
+  .perc__trilho { left: 50%; right: auto; width: min(980px, 62vw); transform: translateX(calc(-50% + var(--desloc-trilho, 0px))); bottom: 26px; }
+}

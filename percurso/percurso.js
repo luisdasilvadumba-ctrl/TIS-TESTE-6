@@ -62,6 +62,18 @@ if (host) {
     </nav>`;
   host.appendChild(root);
 
+  // centra o grupo visível do trilho (do 1.º ponto ao fim do último nome) no meio do ecrã
+  const trilhoEl = root.querySelector('.perc__trilho');
+  const centraTrilho = () => {
+    // medidas de layout (offset*) para não depender das transformações da secção
+    const ult = trilhoEl.querySelector('button:last-of-type');
+    const visivel = ult.offsetLeft + Math.max(...[...ult.children].map((c) => c.offsetLeft + c.offsetWidth));
+    trilhoEl.style.setProperty('--desloc-trilho', `${((trilhoEl.offsetWidth - visivel) / 2).toFixed(1)}px`);
+  };
+  requestAnimationFrame(centraTrilho);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(centraTrilho);
+  window.addEventListener('resize', centraTrilho);
+
   // o fundo é uma faixa contínua que sobe com o scroll: cada fase tem a sua cor, ligadas em degradê
   const PASSO = 1.35; // quantos ecrãs sobe o fundo por fase
   const fundo = root.querySelector('.perc__fundo');
@@ -171,7 +183,7 @@ if (host) {
     if (ver && !carregada) {
       carregada = true;
       try {
-        const { criarObjeto } = await import('./objeto.js?v=42');
+        const { criarObjeto } = await import('./objeto.js?v=43');
         desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
       } catch (erro) {
         console.error('[percurso] sem vista 3D:', erro);

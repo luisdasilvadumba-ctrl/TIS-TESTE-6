@@ -317,7 +317,7 @@ export function criarObjeto(canvas, fases, lados) {
     const estreito = W <= 900; // o mesmo limite do CSS, com o texto em baixo
     // um só movimento contínuo: um vaivém em curva, direita nas fases pares e esquerda nas ímpares
     const onda = Math.cos(Math.PI * u), vai = Math.sin(Math.PI * u);
-    const x = 0; // objecto sempre ao centro do ecrã
+    const x = estreito ? onda * meiaLargura * 0.12 : onda * meiaLargura * 0.46;
     const desce = -Math.abs(vai) * (estreito ? 0.55 : 0.15); // mergulha um pouco a meio da travessia
     const escala = estreito ? Math.min(0.62, meiaLargura / 2.7) : Math.min(1, meiaLargura / 5.2);
     grupo.position.set(x, (estreito ? meiaAltura * 0.4 + desce * 0.5 : 1.0 - 0.65 * clamp((u - 2.5) / 2.5) + desce) + Math.sin(t * 0.9) * 0.07, Math.abs(vai) * 0.7);
