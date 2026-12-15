@@ -1,0 +1,103 @@
+/* Secção "Cada fase, uma evolução": palco preso ao ecrã enquanto o scroll percorre as fases. */
+.fio { position: relative; height: 640svh; background: #031226; color: #e8f6ff; }
+.fio__stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); overflow: hidden; }
+.fio canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fio__stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(60% 45% at 50% -6%, rgba(60, 170, 255, .38), transparent 70%),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(1, 8, 20, .72));
+}
+
+.fio__titulo { position: absolute; z-index: 2; top: 28px; left: 0; width: 100%; text-align: center; padding: 0 16px; transition: width .5s ease; }
+.fio__titulo h2 {
+  display: inline-block; position: relative; margin: 0; padding: .15em 1.1em;
+  font-size: clamp(1.4rem, 2.8vw, 2.4rem); letter-spacing: .01em; color: #cdeeff;
+  text-shadow: 0 0 22px rgba(80, 190, 255, .7);
+}
+.fio__titulo h2::before, .fio__titulo h2::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 34px; border: 2px solid #3bb4ff;
+  filter: drop-shadow(0 0 6px #3bb4ff);
+}
+.fio__titulo h2::before { right: 100%; border-right: 0; transform: skewX(-24deg); }
+.fio__titulo h2::after { left: 100%; border-left: 0; transform: skewX(24deg); }
+.fio.has-popup .fio__titulo { width: 55%; }
+
+.fio__nomes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.fio__nome {
+  position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 700; font-size: 1rem;
+  color: #bfe6ff; text-shadow: 0 0 12px #031226, 0 0 8px #031226;
+}
+.fio__nome.is-on { font-size: 1.35rem; color: #fff; }
+.fio__nome[hidden] { display: none; }
+
+.fio__pontos { position: absolute; z-index: 3; left: 0; bottom: 18px; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 12px; transition: width .5s ease; }
+.fio.has-popup .fio__pontos { width: 55%; }
+.fio__pontos button {
+  min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(90, 200, 255, .35);
+  background: rgba(4, 22, 48, .75); color: #cdeeff; font: inherit; font-size: 13px; cursor: pointer;
+}
+.fio__pontos button:hover { border-color: #7fd8ff; }
+.fio__pontos button[aria-current="step"] { background: #1fb8ff; border-color: #7fd8ff; color: #02142e; font-weight: 700; }
+
+.fio .fio__popup {
+  position: absolute; z-index: 4; top: 16px; right: 16px; bottom: 16px; width: calc(45% - 24px);
+  height: auto; min-height: 0; overflow: visible; background: none;
+  opacity: 0; visibility: hidden; transform: translateX(28px);
+  transition: opacity .3s ease, transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s .45s;
+}
+.fio.has-popup .fio__popup { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.fio .fio__popup .inc-kiosk {
+  position: static; width: 100%; height: 100%; max-height: none; opacity: 1; transform: none; pointer-events: auto;
+}
+.fio .fio__popup .inc-kiosk__body { overscroll-behavior: auto; animation: fio-entra .35s ease; }
+.fio .fio__popup .fio__nome-fase { margin: 0; font-size: 30px; line-height: 1.2; }
+@keyframes fio-entra { from { opacity: 0; transform: translateY(10px); } }
+.fio__nome--ponta { font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; color: #8fe4ff; }
+
+.fio.is-plain { height: auto; }
+.fio.is-plain .fio__stage { position: static; height: auto; padding: 100px 24px 40px; }
+.fio.is-plain :is(canvas, .fio__popup, .fio__pontos, .fio__nomes) { display: none; }
+.fio__lista { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; }
+
+@media (max-width: 800px) {
+  .fio__titulo { top: 14px; }
+  .fio.has-popup .fio__titulo, .fio.has-popup .fio__pontos { width: 100%; }
+  .fio .fio__popup { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 52%; transform: translateY(24px); }
+  .fio .fio__popup .fio__nome-fase { font-size: 22px; }
+  .fio.has-popup .fio__pontos { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fio .fio__popup, .fio__titulo, .fio__pontos { transition: none; }
+  .fio .fio__popup .inc-kiosk__body { animation: none; }
+}
+
+/* o pop-up só abre com clique: cada base é um botão */
+.fio__dica { margin: 8px 0 0; font-size: .95rem; color: #9fd8ff; }
+.fio__nomes .fio__base {
+  position: absolute; left: 0; top: 0; padding: 0; background: none; border: 0; border-radius: 24px;
+  color: inherit; font: inherit; cursor: pointer; pointer-events: auto;
+}
+.fio__nomes .fio__base[hidden] { display: none; }
+.fio__base .fio__nome { left: 50%; transform: translate(-50%, -50%); }
+.fio__mais {
+  position: absolute; left: 50%; top: 38%; width: 40px; height: 40px; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%; font-size: 22px; line-height: 1; color: #bfefff;
+  border: 1.5px solid #5fd6ff; background: rgba(3, 22, 52, .8); box-shadow: 0 0 16px rgba(80, 200, 255, .65);
+  transition: transform .2s ease;
+}
+.fio__base:hover .fio__mais { transform: translate(-50%, -50%) scale(1.15); }
+.fio__base:focus-visible { outline: 2px solid #7fd8ff; outline-offset: 2px; }
+.fio__base.is-open .fio__mais { visibility: hidden; }
+
+/* ---------------- a mesma esteira em fundo branco ---------------- */
+.fio--clara { background: #f5f8fd; color: #0f2244; }
+.fio--clara .fio__stage::before { background: radial-gradient(60% 45% at 50% -6%, rgba(70, 150, 255, .14), transparent 70%); }
+.fio--clara .fio__titulo h2 { color: #0f2a55; text-shadow: none; }
+.fio--clara .fio__titulo h2::before, .fio--clara .fio__titulo h2::after { border-color: #2583ea; filter: none; }
+.fio--clara .fio__dica { color: #4a6283; }
+.fio--clara .fio__nome { color: #1d3a66; text-shadow: 0 0 10px #fff, 0 0 8px #fff, 0 0 4px #fff; }
+.fio--clara .fio__nome.is-on { color: #0a2250; }
+.fio--clara .fio__nome--ponta { color: #1666d0; }
+.fio--clara .fio__mais { color: #fff; border-color: #fff; background: #1f74e0; box-shadow: 0 4px 16px rgba(20, 90, 200, .4); }
+.fio--clara .fio__pontos button { background: #fff; color: #1d3a66; border-color: rgba(31, 116, 224, .3); }
+.fio--clara .fio__pontos button[aria-current="step"] { background: #1f74e0; border-color: #1f74e0; color: #fff; }
