@@ -1,0 +1,107 @@
+/* Secção "Cada fase, uma evolução": palco preso ao ecrã enquanto o scroll percorre as fases. */
+.nuc { position: relative; height: 720svh; background: #030a18; color: #e8f6ff; }
+.nuc__stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); overflow: hidden; }
+.nuc canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nuc__stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(60% 45% at 50% -6%, rgba(60, 170, 255, .38), transparent 70%),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(1, 8, 20, .72));
+}
+
+.nuc__titulo { position: absolute; z-index: 2; top: 28px; left: 0; width: 100%; text-align: center; padding: 0 16px; transition: width .5s ease; }
+.nuc__titulo h2 {
+  display: inline-block; position: relative; margin: 0; padding: .15em 1.1em;
+  font-size: clamp(1.4rem, 2.8vw, 2.4rem); letter-spacing: .01em; color: #cdeeff;
+  text-shadow: 0 0 22px rgba(80, 190, 255, .7);
+}
+.nuc__titulo h2::before, .nuc__titulo h2::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 34px; border: 2px solid #3bb4ff;
+  filter: drop-shadow(0 0 6px #3bb4ff);
+}
+.nuc__titulo h2::before { right: 100%; border-right: 0; transform: skewX(-24deg); }
+.nuc__titulo h2::after { left: 100%; border-left: 0; transform: skewX(24deg); }
+.nuc.has-popup .nuc__titulo { width: 55%; }
+
+.nuc__nomes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.nuc__nome {
+  position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 700; font-size: 1rem;
+  color: #bfe6ff; text-shadow: 0 0 12px #030a18, 0 0 8px #030a18;
+}
+.nuc__nome.is-on { font-size: 1.35rem; color: #fff; }
+.nuc__nome[hidden] { display: none; }
+
+.nuc__pontos { position: absolute; z-index: 3; left: 0; bottom: 18px; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 12px; transition: width .5s ease; }
+.nuc.has-popup .nuc__pontos { width: 55%; }
+.nuc__pontos button {
+  min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(90, 200, 255, .35);
+  background: rgba(4, 22, 48, .75); color: #cdeeff; font: inherit; font-size: 13px; cursor: pointer;
+}
+.nuc__pontos button:hover { border-color: #7fd8ff; }
+.nuc__pontos button[aria-current="step"] { background: #1fb8ff; border-color: #7fd8ff; color: #02142e; font-weight: 700; }
+
+.nuc .nuc__popup {
+  position: absolute; z-index: 4; top: 16px; right: 16px; bottom: 16px; width: calc(45% - 24px);
+  height: auto; min-height: 0; overflow: visible; background: none;
+  opacity: 0; visibility: hidden; transform: translateX(28px);
+  transition: opacity .3s ease, transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s .45s;
+}
+.nuc.has-popup .nuc__popup { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.nuc .nuc__popup .inc-kiosk {
+  position: static; width: 100%; height: 100%; max-height: none; opacity: 1; transform: none; pointer-events: auto;
+}
+.nuc .nuc__popup .inc-kiosk__body { overscroll-behavior: auto; animation: nuc-entra .35s ease; }
+.nuc .nuc__popup .nuc__nome-fase { margin: 0; font-size: 30px; line-height: 1.2; }
+@keyframes nuc-entra { from { opacity: 0; transform: translateY(10px); } }
+.nuc__nome--ponta { font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; color: #8fe4ff; }
+
+.nuc.is-plain { height: auto; }
+.nuc.is-plain .nuc__stage { position: static; height: auto; padding: 100px 24px 40px; }
+.nuc.is-plain :is(canvas, .nuc__popup, .nuc__pontos, .nuc__nomes) { display: none; }
+.nuc__lista { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; }
+
+@media (max-width: 800px) {
+  .nuc__titulo { top: 14px; }
+  .nuc.has-popup .nuc__titulo, .nuc.has-popup .nuc__pontos { width: 100%; }
+  .nuc .nuc__popup { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 52%; transform: translateY(24px); }
+  .nuc .nuc__popup .nuc__nome-fase { font-size: 22px; }
+  .nuc.has-popup .nuc__pontos { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nuc .nuc__popup, .nuc__titulo, .nuc__pontos { transition: none; }
+  .nuc .nuc__popup .inc-kiosk__body { animation: none; }
+}
+
+/* o pop-up só abre com clique: cada base é um botão */
+.nuc__dica { margin: 8px 0 0; font-size: .95rem; color: #9fd8ff; }
+.nuc__nomes .nuc__base {
+  position: absolute; left: 0; top: 0; padding: 0; background: none; border: 0; border-radius: 24px;
+  color: inherit; font: inherit; cursor: pointer; pointer-events: auto;
+}
+.nuc__nomes .nuc__base[hidden] { display: none; }
+.nuc__base .nuc__nome { left: 50%; transform: translate(-50%, -50%); }
+.nuc__mais {
+  position: absolute; left: 50%; top: 38%; width: 40px; height: 40px; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%; font-size: 22px; line-height: 1; color: #bfefff;
+  border: 1.5px solid #5fd6ff; background: rgba(3, 22, 52, .8); box-shadow: 0 0 16px rgba(80, 200, 255, .65);
+  transition: transform .2s ease;
+}
+.nuc__base:hover .nuc__mais { transform: translate(-50%, -50%) scale(1.15); }
+.nuc__base:focus-visible { outline: 2px solid #7fd8ff; outline-offset: 2px; }
+.nuc__base.is-open .nuc__mais { visibility: hidden; }
+
+.nuc__base .nuc__nome { transform: translate(-50%, -50%); left: auto; }
+.nuc__mais { top: 0; width: 32px; height: 32px; font-size: 18px; }
+
+/* moldura de leitura: réguas dos lados e cantos, como num visor */
+.nuc__nomes::before,
+.nuc__nomes::after {
+  content: ''; position: absolute; z-index: 1; pointer-events: none; top: 50%; width: 16%; height: 18px; translate: 0 -50%;
+  background:
+    linear-gradient(rgb(77 255 200 / .55), rgb(77 255 200 / .55)) left center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgb(159 232 255 / .5) 0 1px, transparent 1px 11px) left center / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, rgb(159 232 255 / .7) 0 1px, transparent 1px 55px) left center / 100% 18px no-repeat;
+}
+.nuc__nomes::before { left: 18px; mask-image: linear-gradient(90deg, #000, transparent); }
+.nuc__nomes::after { right: 18px; scale: -1 1; mask-image: linear-gradient(90deg, #000, transparent); }
+@media (max-width: 800px) { .nuc__nomes::before, .nuc__nomes::after { display: none; } }
+.nuc.has-popup .nuc__nomes::after { display: none; }
