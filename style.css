@@ -18,9 +18,9 @@
   /* azul escuro com luz azul a entrar pelos cantos */
   --grad-navy: radial-gradient(110% 70% at 0% 0%, rgba(48,140,255,.26), rgba(48,140,255,0) 55%), radial-gradient(80% 60% at 100% 100%, rgba(48,140,255,.14), rgba(48,140,255,0) 60%), var(--navy-950);
   --header-h: 80px;
-  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font: "Archivo", "Manrope", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --mono: "Archivo", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --serif: "Archivo", "Instrument Serif", Georgia, "Times New Roman", serif;
   --wrap: 1160px;
 }
 
@@ -86,23 +86,25 @@ h1, h2, h3, p { margin: 0; }
 .hero.is-anim .hero__media { display: block; }
 /* Textos de impacto por cima da foto aberta (escondidos até a foto preencher o hero; o JS revela-os) */
 .hero__impact { position: absolute; inset: 0; z-index: 1; padding: clamp(24px, 3.2vw, 52px); color: #fff; visibility: hidden; }
-.hero__impact::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6,20,46,.55) 0%, rgba(6,20,46,0) 38%, rgba(6,20,46,0) 52%, rgba(6,20,46,.78) 100%); opacity: var(--shade, 0); }
+/* Hero do Figma ("IMITAR"): foto escurecida, degradê azul, luz no canto e conteúdo à esquerda */
+.hero__impact::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--shade, 0);
+  background: linear-gradient(242deg, rgba(30,44,64,0) 3.83%, rgba(29,45,69,.254) 51.85%, rgba(19,37,70,.328) 57.56%, rgba(8,28,70,.4) 91.74%), rgba(0,0,0,.36); }
+.hero__impact::after { content: ""; position: absolute; z-index: -1; left: -12.9%; top: -25%; width: 53.5%; height: 92.5%; background: url(assets/hero-figma/luz.svg) center / 100% 100% no-repeat; opacity: var(--shade, 0); pointer-events: none; }
+.hero__impact { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; overflow: hidden; padding: 24px 24px clamp(32px, 9vh, 92px) clamp(20px, 13.5vw, 260px); font-family: "Archivo", sans-serif; }
 .hero__impact > * { opacity: 0; will-change: opacity, transform, filter; }
-.hero__impact-title { display: block; max-width: 13em; font-weight: 300; font-size: clamp(34px, 5vw, 84px); line-height: .98; letter-spacing: -.045em; opacity: 1; }
 .hero__impact-title span { display: block; will-change: opacity, transform, filter; opacity: 0; }
-.hero__impact-title span + span { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--sky); letter-spacing: -.02em; }
-.hero__impact-lead { position: absolute; left: clamp(24px, 3.2vw, 52px); bottom: clamp(24px, 3.2vw, 52px); width: min(30vw, 410px); }
-.hero__impact-lead p { font-size: 16px; line-height: 1.5; }
-.hero__impact-lead .actions { margin-top: 20px; }
-.hero__impact-lead .btn { font-size: .9rem; padding: .9rem 1.1rem; }
-.hero__impact-note { position: absolute; right: clamp(24px, 3.2vw, 52px); bottom: clamp(24px, 3.2vw, 52px); width: min(22vw, 300px); text-align: right; font-size: 16px; line-height: 1.5; }
-.hero__impact-note strong { display: block; color: var(--sky); font-weight: 600; }
 .hero__impact.is-live { pointer-events: auto; }
-@media (max-width: 760px) {
-  .hero__impact { padding-top: 32px; }
-  .hero__impact-lead { right: clamp(24px, 3.2vw, 52px); width: auto; }
-  .hero__impact-note { display: none; }
-}
+.hero__impact-note { display: flex; align-items: center; gap: 9px; padding: 4px 16px 4px 6px; border-radius: 22px; background: rgba(255,255,255,.04); font-size: 12px; font-weight: 500; }
+.hero__faces { display: flex; }
+.hero__faces img { width: 40px; height: 40px; margin-right: -7px; }
+.hero__faces img:last-child { margin-right: 0; }
+.hero__impact-title { margin-top: 17px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: clamp(34px, 4.78vw, 92px); line-height: 1.11; letter-spacing: 0; color: rgba(255,255,255,.91); opacity: 1; }
+.hero__impact-title em { font-family: "Archivo", sans-serif; font-weight: 700; font-style: normal; color: #308cff; }
+.hero__impact-lead { margin-top: 18px; }
+.hero__impact-lead p { max-width: 461px; font-size: 16px; line-height: 1.25; }
+.btn.hero__cta { display: inline-flex; align-items: center; gap: 9.6px; margin-top: 25px; padding: 16.8px 16px; border-radius: 4px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: 12.8px; line-height: 19.84px; color: #fff;
+  background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 17px rgba(48,140,255,.7); }
+.hero__cta img { width: 14px; height: 14px; }
 .hero.is-anim .hero__pill { background: none; }
 .hero.is-anim .hero__pill img { visibility: hidden; }
 .hero__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; padding: 0 2.3rem 3.2rem; }
@@ -143,11 +145,11 @@ h1, h2, h3, p { margin: 0; }
 .spin__ring { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .card { position: relative; min-height: 420px; overflow: hidden; border-radius: 20px; background: var(--navy-950); color: #fff; }
 .card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; background: url(assets/hero-equipa-limpa.jpg) no-repeat; background-size: cover; }
-.card--1 .card__img { background-image: url(assets/hero-equipa-limpa.jpg); background-size: cover; background-position: 50% 30%; object-position: 50% 30%; }
+.card--1 .card__img { background-image: url(assets/hero-figma/foto.jpg); background-size: cover; background-position: 50% 40%; object-position: 50% 40%; }
 .card--2 .card__img { background-size: 230%; background-position: 92% 18%; }
 /* Cards 3 e 4: foto própria (assets/card-mentoria.jpg e assets/card-validacao.jpg); enquanto o ficheiro não existir, vê-se o recorte antigo por baixo */
 .card--3 .card__img { background-image: url(assets/card-mentoria.jpg), url(assets/hero-equipa-limpa.jpg); background-size: cover, 200%; background-position: 50% 38%, 10% 45%; }
-.card--4 .card__img { background-image: url(assets/card-validacao.jpg), url(assets/hero-equipa-limpa.jpg); background-size: cover, 220%; background-position: 50% 30%, 88% 88%; }
+.card--4 .card__img { background-image: url(assets/hero-equipa-limpa.jpg); background-size: cover; background-position: 50% 30%; }
 .card__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,20,46,.92) 0%, rgba(6,20,46,.62) 38%, rgba(6,20,46,0) 72%), linear-gradient(0deg, rgba(6,20,46,.55), rgba(6,20,46,0) 45%); }
 .card__body { position: absolute; left: 0; bottom: 0; display: grid; gap: .7em; justify-items: start; width: min(30em, 78%); padding: 2.2em; font-size: clamp(11px, 1.05vw, 16px); }
 .card__n { font-family: var(--mono); font-size: .78em; letter-spacing: .1em; text-transform: uppercase; color: var(--sky); }
@@ -477,3 +479,57 @@ h1, h2, h3, p { margin: 0; }
 .reveal.is-holo .reveal__cap-n { color: #5fe9ff; }
 .reveal.is-holo .reveal__cap-title { color: #e6f6ff; }
 .reveal.is-holo .reveal__cap-text { color: #9dbfd8; }
+
+/* Cards que rodam: desenho do Figma (grupo "Como a TIS funciona?", 927×509) */
+.card, .hero__photo-face { border-radius: 0; }
+.card:not(.card--5) .card__shade { background: linear-gradient(180deg, rgba(30,44,64,0) 37.6%, rgba(29,45,69,.634) 61.4%, #081c46 94.75%); }
+.card--5 .card__shade { display: none; }
+.card__deco, .deco { position: absolute; display: block; pointer-events: none; }
+.card__deco { inset: 0; overflow: hidden; }
+.deco > img { display: block; width: 100%; height: 100%; }
+.deco--pe { left: 0; top: 14.54%; width: 72.82%; height: 85.45%; }
+.deco--pe > img { transform: scaleX(-1); }
+.deco--pd { left: 31.07%; top: 19.25%; width: 68.77%; height: 80.7%; }
+.deco--a { left: 4.42%; top: 32.6%; width: 29.83%; height: 61.38%; }
+.deco--b { left: 78.96%; top: 1.96%; width: 19.53%; height: 40.18%; }
+.deco--c { left: 76.81%; top: 6.48%; width: 19.53%; height: 40.18%; }
+.deco--a > img, .deco--b > img, .deco--c > img { position: absolute; left: 50%; top: 50%; width: 112.27%; height: 87.81%; }
+.deco--a > img { transform: translate(-50%,-50%) rotate(-90.41deg); }
+.deco--b > img, .deco--c > img { transform: translate(-50%,-50%) rotate(89.59deg); }
+.card__body { width: 100%; gap: 0; padding: 0 1.5em 6.5em 14.7%; font-family: "Archivo", sans-serif; font-size: clamp(13px, calc(var(--cw, 900px) * .01726), 16px); }
+.card__n { display: flex; align-items: center; gap: 1.95em; font-family: "Archivo", sans-serif; font-weight: 400; font-size: .78em; line-height: 1.55; letter-spacing: .1em; color: #fff; }
+.card__n::before { content: ""; width: 5.45em; height: .96em; background: radial-gradient(circle closest-side, #006ffd 96%, transparent) left / .96em .96em no-repeat, radial-gradient(circle closest-side, #006ffd 96%, transparent) right / .96em .96em no-repeat, linear-gradient(#006ffd, #006ffd) center / 80% .34em no-repeat; }
+.card h3 { margin-top: .2em; font-family: "Archivo", sans-serif; font-weight: 800; font-size: 2.5em; line-height: 1.05; letter-spacing: -.04em; }
+.card p { max-width: 26em; margin-top: .7em; line-height: 1.22; color: rgba(255,255,255,.9); }
+@media (max-width: 700px) { .card__body { padding: 0 1.4em 2.6em 1.6em; } .card h3 { font-size: 2em; } }
+
+/* "Qual é o seu próximo passo?": fonte, tamanhos e disposição do Figma (quadro de 1920 px) */
+.paths__head { gap: 0; font-family: "Archivo", sans-serif; }
+.paths__head > div { display: flex; flex-direction: column; align-items: flex-start; }
+.paths__head .eyebrow { display: flex; align-items: center; gap: 1.1em; margin: 0 0 .9em; font-family: "Archivo", sans-serif; font-weight: 300; font-size: clamp(14px, 1.33vw, 25.6px); letter-spacing: .037em; text-transform: lowercase; }
+.paths__head .eyebrow::before { content: ""; flex: none; width: 1.6em; height: .44em; background: radial-gradient(circle closest-side, #006ffd 96%, transparent) left / .44em .44em no-repeat, radial-gradient(circle closest-side, #006ffd 96%, transparent) right / .44em .44em no-repeat, linear-gradient(#006ffd, #006ffd) center / 80% .2em no-repeat; }
+.paths__head h2 { font-family: "Archivo", sans-serif; font-weight: 600; font-size: clamp(52px, 8.1vw, 116px); line-height: .95; letter-spacing: -.035em; text-transform: uppercase; }
+.paths__head .paths__intro { align-self: flex-start; margin: auto 0 0 54.8%; max-width: 22.5em; font-weight: 300; font-size: clamp(16px, 1.46vw, 28px); line-height: 1.302; letter-spacing: .043em; text-transform: lowercase; }
+.paths__rolar { display: flex; align-items: center; gap: .45em; margin-top: -1.45em; font-weight: 300; font-size: clamp(12px, .94vw, 18px); line-height: 1.302; letter-spacing: .067em; }
+.paths__rolar img { width: .9em; height: 1.3em; }
+@media (max-width: 900px) {
+  .paths__head .paths__intro { margin: 1.6rem 0 0; }
+  .paths__rolar { margin-top: 1.2rem; }
+}
+
+/* a mesma coluna do Figma (260 px em 1920) na secção "Qual é o seu próximo passo?" */
+@media (min-width: 901px) { .paths__inner { padding-inline: clamp(24px, 13.4vw, 260px); } }
+
+/* Títulos "A primeira chamada vem aí" e "Do envio à implementação" na tipografia da TIS (Archivo) */
+.soon__title, #reveal-title { font-family: "Archivo", sans-serif; font-weight: 600; letter-spacing: -.035em; text-transform: uppercase; }
+
+/* Os três títulos grandes: 116px em ecrãs de computador (menor em telemóvel) */
+.soon__title, #reveal-title, .paths__head h2 { font-size: clamp(52px, 8.1vw, 116px); }
+@media (min-width: 600px) { .soon__title, #reveal-title, .paths__head h2 { font-size: 112px; } }
+.soon__title, #reveal-title, .paths__head h2 { text-transform: uppercase; }
+
+/* Programas: títulos em maiúsculas, corpo reduzido para não distorcer; sem texto de apoio no topo */
+.programs__head { grid-template-columns: 1fr; }
+.programs h2#programs-title, .programs.is-stage .programs__head h2 { text-transform: uppercase; letter-spacing: -.03em; line-height: 1.08; max-width: 16em; }
+.programs.is-stage .programs__head h2 { font-size: clamp(1.6rem, 2.6vw, 2.5rem); }
+.programs.is-stage .program h3 { text-transform: uppercase; letter-spacing: -.03em; line-height: 1.05; font-size: clamp(1.7rem, 2.7vw, 2.6rem); }

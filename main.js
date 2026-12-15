@@ -86,12 +86,12 @@
       .to(".site-header", { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out" }, 0.85);
     render();
 
-    // Abertura automática: depois da cápsula, a foto cresce até ao hero inteiro (arranca devagar,
-    // acelera e pousa devagar, para se acompanhar) e, quando está quase lá, entram os textos
+    // Abertura automática: depois da cápsula, uma pausa curta e a foto enche o hero com o mesmo ritmo
+    // das primeiras fases (sem a inércia do scroll, que arrastava o fim); depois entram os textos
     const auto = { p: 0, copy: 0 };
-    const autoTl = gsap.timeline({ delay: 2.3 })
-      .to(auto, { p: 1, duration: 3, ease: "power2.inOut" })
-      .to(auto, { copy: 1, duration: 1.6, ease: "sine.out" }, "-=0.55");
+    const autoTl = gsap.timeline({ delay: 2.07 })
+      .to(auto, { p: 1, duration: 1.4, ease: "sine.inOut", onUpdate: () => { p = pTarget = auto.p; render(); } })
+      .to(auto, { copy: 1, duration: 1.2, ease: "sine.out" }, "-=0.2");
     const header = document.querySelector(".site-header").offsetHeight;
     // ---- 2.ª fase (igual à página de referência): a foto roda 90° e encolhe até ser um card,
     // o card 1 entra a deslizar por dentro dela e depois os cards giram num prisma 3D ----
@@ -468,6 +468,8 @@ void main(){
       M.ch = Math.min(window.innerHeight * 0.66, M.W * 0.98, 680, M.H * 0.86);
       // largura dos cards: 900px (ou o que couber no ecrã)
       M.cw = Math.min(900, M.W - 40);
+      // proporção do card do Figma (927×509); no telemóvel fica mais alto, para o texto caber
+      M.ch = Math.min(M.ch, Math.max(M.cw * (509 / 927), 420));
       // perspetiva proporcional à largura do card: o prisma mantém a profundidade do vídeo de
       // referência e os cards do lado veem-se de frente enquanto rodam
       M.P = 1500; // perspetiva da referência
@@ -517,7 +519,7 @@ void main(){
       if (t > 0 && on) {
         faded = true;
         const x0 = (M.W - M.cw) / 2, y0 = (M.H - M.ch) / 2;
-        media.style.clipPath = `inset(${y0 * e}px ${x0 * e}px round ${20 * e}px)`;
+        media.style.clipPath = `inset(${y0 * e}px ${x0 * e}px round 0px)`;
         // a imagem reduz-se ao mesmo tempo, para chegar ao card com o mesmo enquadramento que ele tem
         const nw = img.naturalWidth || 16, nh = img.naturalHeight || 9;
         const k = Math.max(Math.max(M.cw / nw, M.ch / nh) / Math.max(M.W / nw, M.H / nh), M.cw / M.W, M.ch / M.H);
@@ -716,7 +718,8 @@ void main(){
     const clamp01 = (v) => Math.min(1, Math.max(0, v));
     let maxShift = 0;
     return {
-      layout() { maxShift = Math.max(0, grid.offsetWidth - (sec.clientWidth - stage.offsetLeft)); },
+      // no fim, o conteúdo da última via alinha-se com a margem do título (a primeira via já está nela)
+      layout() { const last = cards[cards.length - 1]; maxShift = Math.max(0, last.offsetLeft + (parseFloat(getComputedStyle(last).paddingLeft) || 0)); },
       update(p) {
         const s = clamp01(p);
         gsap.set(grid, { x: -maxShift * s });
@@ -763,10 +766,13 @@ void main(){
     const swOutro = sweepPrep(document.getElementById("reveal-title"));
 
     const progState = { p: 0 };
+    // Os painéis só entram quando a luz acabar de preencher o título (a luz termina em 0,54):
+    // tudo o que vem depois do título é adiado este tempo na linha de tempo
+    const ESPERA = 0.8; // inclui uma pausa para ler depois da luz (cerca de um ecrã de scroll)
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       // a esteira só aceita rato/toque depois de o painel de texto ter saído
-      onUpdate: () => frame.classList.toggle("is-live", tl.time() > 4.25 && tl.time() < 10.9),
+      onUpdate: () => frame.classList.toggle("is-live", tl.time() > 4.25 + ESPERA && tl.time() < 10.9 + ESPERA),
       scrollTrigger: {
         trigger: section,
         start: `top top+=${header}`,
@@ -791,7 +797,7 @@ void main(){
     tl.to(lines, { yPercent: 0, duration: 0.25, stagger: 0.05, ease: "power3.out" }, 0)
       .to(".paths__head .eyebrow", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, 0)
       .to(".paths__intro", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, 0.08)
-      .to(swHead.parts, { backgroundPosition: "0% 50%", duration: 0.8, stagger: 0.2 }, 0.06);
+      .to(swHead.parts, { backgroundPosition: "0% 50%", duration: 0.4, stagger: 0.1 }, 0.04);
 
     // 0.45 → 1.65: os 3 painéis atravessam o ecrã até o preencherem;
     // 1.65 → 2.85: sem parar e à mesma velocidade, a faixa continua até os painéis saírem todos e ficar só o texto "O processo"
@@ -816,19 +822,36 @@ void main(){
     // para os botões do percurso: a posição de scroll de um dado avanço
     if (window.percurso) window.percurso.posicao = (t) => {
       const st = tl.scrollTrigger;
-      return st.start + ((4.3 + t * 6.4) / tl.duration()) * (st.end - st.start);
+      return st.start + ((4.3 + ESPERA + t * 6.4) / tl.duration()) * (st.end - st.start);
     };
     tl.to({}, { duration: 0.1 });
 
     // 10.9 → 12.2: depois do percurso, o painel "Programas" entra pela direita, na horizontal
     // 12.3 → 14.7: as três vias correm na horizontal, uma a uma
     tl.fromTo(progSec, { xPercent: 0 }, { xPercent: -100, duration: 1.3, immediateRender: false }, 10.9)
+      .to(progSec, { borderTopLeftRadius: 0, borderBottomLeftRadius: 0, boxShadow: "0 0 0 rgba(10,22,48,0)", duration: 0.5, immediateRender: false }, 11.7) // ao chegar, o painel assenta sem cantos nem sombra
       .to(swProg.parts, { backgroundPosition: "0% 50%", duration: 0.9, stagger: 0.2 }, 11.5)
-      .to(progState, { p: 1, duration: 2.4, onUpdate: () => prog.update(progState.p) }, 12.3)
+      .to(progState, { p: 1, duration: 1.2, onUpdate: () => prog.update(progState.p) }, 12.3)
       .to({}, { duration: 0.15 });
+    tl.shiftChildren(ESPERA, false, 0.44); // adia tudo a partir da entrada dos painéis (0,45)
+
+    // Quando a secção deixa de estar fixa e começa a subir, o conteúdo esbate-se e desfoca-se
+    // à medida que sobe, para não se misturar com a secção que chega por baixo
+    const progInner = progSec.querySelector(".programs__inner");
+    const saida = gsap.fromTo(progInner, { opacity: 1, filter: "blur(0px)" }, {
+      opacity: 0, filter: "blur(10px)", ease: "none", immediateRender: false,
+      scrollTrigger: {
+        start: () => tl.scrollTrigger.end,
+        end: () => tl.scrollTrigger.end + window.innerHeight * 0.7,
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    });
 
     return () => {
       if (window.percurso) window.percurso.posicao = undefined;
+      saida.scrollTrigger && saida.scrollTrigger.kill(); saida.kill();
+      gsap.set(progInner, { clearProps: "opacity,filter" });
       prog.destroy();
       swProg.undo();
       gsap.set(progSec, { clearProps: "all" });
