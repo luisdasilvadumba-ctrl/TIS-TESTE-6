@@ -1,0 +1,112 @@
+/* Esteira holográfica: base à esquerda, painel da fase à direita. Parte de holograma.css. */
+.est .tec__head { right: auto; width: 660px; top: 76px; }
+.est .tec__title { font-size: 42px; }
+.est .tec__line { width: 420px; }
+.est .tec__tree { top: 150px; }
+.est .tec__foot { right: auto; width: 660px; bottom: 26px; }
+
+.est__panel {
+  position: absolute; right: 12px; top: 70px; width: 392px; max-height: 736px; overflow-y: auto; z-index: 4; padding: 18px 18px 16px;
+  border-radius: 22px; border: 1.5px solid rgba(160, 225, 255, .55);
+  background: linear-gradient(165deg, rgba(60, 120, 210, .26), rgba(10, 22, 54, .82) 40%, rgba(10, 20, 50, .88));
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 34px rgba(80, 180, 255, .35), inset 0 0 30px rgba(120, 200, 255, .16);
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2, 1.1, .4, 1), clip-path .55s ease;
+  clip-path: inset(-40px round 22px);
+}
+.est__panel .tec__code { position: static; width: auto; transform: none; }
+.est__panel .tec__code h4 { margin: 12px 0 7px; }
+.est__panel .tec__code h4:first-child { margin-top: 0; }
+.est__panel .tec__code label, .est__panel .tec__code li { margin-bottom: 5px; padding-top: 5px; padding-bottom: 5px; }
+.est__what { font-family: var(--font); font-size: 13.5px; line-height: 1.5; color: #e3f2ff; text-shadow: none; }
+.est__out { margin-top: 10px !important; padding: 10px 12px !important; border-radius: 12px; font-size: 13.5px; font-weight: 600; line-height: 1.45; background: rgba(120, 215, 255, .16); border: 1px solid rgba(160, 230, 255, .5); }
+.est__out small { display: block; margin-bottom: 3px; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #8fe0ff; }
+
+/* durante a viagem entre bases o painel fecha-se */
+.tec__stage.is-moving .est__panel { opacity: 0; transform: translateX(40px) scale(.97); clip-path: inset(46% 0 round 22px); pointer-events: none; }
+
+.est.is-fluid .tec__head, .est.is-fluid .tec__foot { width: auto; }
+.est.is-fluid .tec__tree { top: auto; position: relative; }
+.est.is-fluid .tec__tree canvas { aspect-ratio: auto; height: auto; width: 166.7%; margin-left: -33.35%; }
+.est.is-fluid .tec__tree { overflow: hidden; width: calc(100% + 28px); margin-inline: -14px; }
+.est.is-fluid .est__panel { position: static; width: 100%; max-height: none; overflow: visible; }
+.est.is-fluid .tec__stage.is-moving .est__panel { opacity: .25; transform: none; clip-path: none; }
+
+
+/* botão "+" da base */
+.est__plus { position: absolute; translate: -50% -50%; width: 34px; height: 34px; padding: 0 0 3px; border-radius: 50%; border: 2px solid #e6f8ff; background: #06204a; font-size: 22px; line-height: 1; pointer-events: auto; box-shadow: 0 0 18px rgba(120, 215, 255, .9); transition: opacity .3s ease, rotate .3s ease; }
+.est__plus[aria-expanded="true"] { rotate: 45deg; }
+.tec__stage.is-moving .est__plus { opacity: 0; pointer-events: none; }
+.tec__stage.is-closed .est__panel { opacity: 0; transform: translateX(40px) scale(.97); pointer-events: none; visibility: hidden; }
+.est.is-fluid .tec__stage.is-closed .est__panel { display: none; }
+/* em ecrã estreito o "+" acompanha o recorte do desenho */
+.est.is-fluid .est__plus { margin-top: 0; }
+
+/* ---------- ambiente holográfico: vazio escuro, chão em grelha e anéis de projeção ---------- */
+.est.tec { background: radial-gradient(90% 55% at 50% 58%, #0a2a52 0%, #051231 42%, #020717 74%, #01030b 100%); }
+.est__space { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --hz: 56%; --cx: calc(50% - 200px * var(--fit, 1)); }
+.est__space > div { position: absolute; }
+.est__wall {
+  inset: 0 0 calc(100% - var(--hz)) 0;
+  background:
+    linear-gradient(rgba(90, 190, 255, .09) 1px, transparent 1px) 0 100% / 100% 44px,
+    linear-gradient(90deg, rgba(90, 190, 255, .09) 1px, transparent 1px) 50% 0 / 44px 100%;
+  -webkit-mask-image: radial-gradient(70% 85% at 50% 100%, #000, transparent 80%); mask-image: radial-gradient(70% 85% at 50% 100%, #000, transparent 80%);
+}
+.est__floor { left: 0; right: 0; top: var(--hz); bottom: 0; overflow: hidden; perspective: 600px; perspective-origin: 50% 0; -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+.est__floor i {
+  position: absolute; left: -100%; width: 300%; top: 0; height: 560px; transform-origin: 50% 0; transform: rotateX(74deg);
+  background:
+    linear-gradient(rgba(80, 200, 255, .5) 2px, transparent 2px) 0 0 / 100% 60px,
+    linear-gradient(90deg, rgba(80, 200, 255, .38) 2px, transparent 2px) 50% 0 / 90px 100%;
+  animation: est-floor 3s linear infinite;
+}
+.est__horizon { left: 0; right: 0; top: var(--hz); height: 2px; background: linear-gradient(90deg, transparent, #7fe3ff 30%, #e6faff 50%, #7fe3ff 70%, transparent); box-shadow: 0 0 26px 6px rgba(70, 180, 255, .45); opacity: .7; }
+.est__hud { left: var(--cx); top: 52%; width: 0; height: 0; }
+.est__hud i { position: absolute; border-radius: 50%; translate: -50% -50%; border: 1px solid rgba(110, 205, 255, .26); }
+.est__hud i:nth-child(1) { width: calc(560px * var(--fit, 1)); aspect-ratio: 1; border-style: dashed; animation: est-turn 60s linear infinite; }
+.est__hud i:nth-child(2) { width: calc(660px * var(--fit, 1)); aspect-ratio: 1; border-width: 2px; border-color: rgba(110, 205, 255, .5) transparent transparent; animation: est-turn 18s linear infinite reverse; }
+.est__hud i:nth-child(3) { width: calc(760px * var(--fit, 1)); aspect-ratio: 1; border-color: transparent rgba(150, 120, 255, .3); animation: est-turn 30s linear infinite; }
+.est__rays { inset: 0; }
+.est__rays i { position: absolute; left: var(--x); bottom: -20%; width: 1px; height: 90px; background: linear-gradient(transparent, rgba(130, 220, 255, .8), transparent); opacity: 0; animation: est-ray var(--t) var(--d) linear infinite; }
+.est.is-fluid .est__space { --hz: 420px; --cx: 50%; }
+.est.is-fluid .est__hud { top: 360px; }
+.est.is-fluid .est__floor { bottom: auto; height: 300px; }
+
+@keyframes est-floor { to { background-position: 0 60px, 50% 0; } }
+@keyframes est-turn { to { rotate: 360deg; } }
+@keyframes est-ray { 0% { translate: 0 0; opacity: 0; } 20% { opacity: .7; } 100% { translate: 0 -110vh; opacity: 0; } }
+
+/* ---------- fundo claro, em harmonia com a secção das partículas (?fundo=escuro volta ao anterior) ---------- */
+.est.is-light.tec { background: radial-gradient(90% 70% at 38% 55%, #f6f9ff 0%, #e9f1fd 55%, #e4eefc 100%); color: #0b1b3a; }
+.est.is-light .est__hud, .est.is-light .est__horizon, .est.is-light .est__wall, .est.is-light .est__rays { display: none; }
+/* chão de pontos em perspetiva */
+.est.is-light .est__floor i { background: radial-gradient(circle, rgba(47, 139, 255, .55) 2.2px, transparent 2.8px) 50% 0 / 30px 30px; }
+.est.is-light .est__floor { -webkit-mask-image: linear-gradient(transparent 8%, rgba(0,0,0,.75)); mask-image: linear-gradient(transparent 8%, rgba(0,0,0,.75)); }
+.is-light .est__floor i { animation-name: est-dots; }
+@keyframes est-dots { to { background-position: 50% 30px; } }
+
+.est.is-light .tec__title { color: #06204a; text-shadow: none; font-weight: 500; }
+.est.is-light .tec__line { background: linear-gradient(90deg, transparent, #2f8bff 55%, transparent); box-shadow: none; }
+.est.is-light .tec__eyebrow { color: #0d5fd6; }
+.est.is-light .tec__steps button { background: rgba(255, 255, 255, .85); border-color: rgba(47, 139, 255, .25); color: #0b1b3a; }
+.est.is-light .tec__steps b { background: rgba(47, 139, 255, .13); }
+.est.is-light .tec__steps .is-active { background: #1670ee; border-color: #1670ee; color: #fff; box-shadow: 0 8px 22px rgba(22, 112, 238, .3); }
+.est.is-light .tec__steps .is-active b { background: #fff; color: #06204a; }
+.est.is-light .tec__steps .is-ready b { background: #12b886; color: #fff; }
+.est.is-light .est__panel { background: rgba(255, 255, 255, .88); border: 1px solid rgba(47, 139, 255, .28); box-shadow: 0 24px 60px rgba(30, 80, 170, .16), inset 0 1px 0 #fff; }
+.est.is-light .tec__code { color: #1d2b4a; text-shadow: none; }
+.est.is-light .tec__code h4 { color: #0d5fd6; }
+.est.is-light .tec__code label, .est.is-light .tec__code li { background: linear-gradient(90deg, #edf4ff, rgba(237, 244, 255, .45)); border-left-color: #2f8bff; }
+.est.is-light .tec__code input { border-color: #1670ee; background: #fff; }
+.est.is-light .tec__code input:checked { background: #12b886; border-color: #12b886; }
+.est.is-light .tec__code input:checked::after { color: #fff; }
+.est.is-light .tec__code label:has(:checked) { color: #0a6b4b; border-left-color: #12b886; }
+.est.is-light .tec__code li::before { color: #1670ee; }
+.est.is-light .est__what { color: #33415c; }
+.est.is-light .est__out { background: #1670ee; border-color: #1670ee; color: #fff; }
+.est.is-light .est__out small { color: #d4e6ff; }
+.est.is-light .tec__nav button { background: #fff; border-color: rgba(47, 139, 255, .35); color: #0b1b3a; }
+.est.is-light .tec__nav .is-main { background: #1670ee; border-color: #1670ee; color: #fff; box-shadow: 0 10px 26px rgba(22, 112, 238, .35); }
+.est.is-light .est__plus { background: #06204a; border-color: #fff; color: #fff; box-shadow: 0 6px 16px rgba(10, 50, 120, .35); }
+.reveal.is-holograma:has(.is-light) .reveal__frame, .reveal.is-holograma.is-pinned:has(.is-light) .reveal__scene { background: #e9f1fd; }

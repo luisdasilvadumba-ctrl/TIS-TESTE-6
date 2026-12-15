@@ -1,0 +1,97 @@
+/* Holograma das fases: sala escura desfocada, vidro luminoso, rastos quentes. */
+.tec {
+  position: absolute; inset: 0; overflow: hidden; color: #e9f6ff; font-family: var(--font);
+  background: radial-gradient(70% 50% at 50% 38%, #3b5f96 0%, #1c2a52 46%, #0b0f26 78%, #070817 100%);
+}
+.tec *, .tec *::before, .tec *::after { box-sizing: border-box; }
+.tec h3, .tec h4, .tec p, .tec ol { margin: 0; padding: 0; }
+.tec button { font: inherit; color: inherit; cursor: pointer; }
+.tec :focus-visible { outline: 2px solid #7fe3ff; outline-offset: 2px; }
+
+/* a sala por trás: monitor e luzes fora de foco */
+.tec__room { position: absolute; inset: 0; pointer-events: none; }
+.tec__room i { position: absolute; display: block; filter: blur(22px); }
+.tec__room i:nth-child(1) { left: 14%; top: 6%; width: 72%; height: 42%; border-radius: 18px; background: linear-gradient(180deg, rgba(120, 185, 240, .42), rgba(70, 110, 190, .18)); }
+.tec__room i:nth-child(2) { right: 9%; top: 8%; width: 150px; height: 150px; border-radius: 50%; background: rgba(20, 10, 45, .75); box-shadow: 0 0 40px 18px rgba(150, 90, 220, .35); }
+.tec__room i:nth-child(3) { left: -4%; top: 40%; width: 220px; height: 120px; border-radius: 50%; background: rgba(160, 70, 220, .35); }
+.tec__room i:nth-child(4) { right: -5%; bottom: 12%; width: 260px; height: 140px; border-radius: 50%; background: rgba(255, 140, 70, .22); }
+
+.tec__stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 820px; margin: -410px 0 0 -540px; transform: scale(var(--fit, 1)); }
+
+/* ---------- passos ---------- */
+.tec__steps { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; z-index: 5; }
+.tec__steps button { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 7px; border-radius: 99px; border: 1px solid rgba(140, 215, 255, .22); background: rgba(10, 18, 44, .55); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; }
+.tec__steps b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(140, 215, 255, .16); font-size: 12px; }
+.tec__steps .is-active { border-color: #8fe6ff; background: rgba(80, 190, 255, .22); box-shadow: 0 0 22px rgba(90, 200, 255, .55); }
+.tec__steps .is-active b { background: #bff1ff; color: #08204a; }
+.tec__steps .is-ready b { background: #3ddc97; color: #04281a; }
+
+/* ---------- título flutuante ---------- */
+.tec__head { position: absolute; top: 66px; left: 0; right: 0; text-align: center; z-index: 3; }
+.tec__title { font-size: 52px; font-weight: 400; letter-spacing: -.02em; line-height: 1.15; text-shadow: 0 0 18px rgba(150, 220, 255, .75), 0 0 3px rgba(255, 255, 255, .6); }
+.tec__line { display: block; width: 520px; height: 2px; margin: 6px auto 10px; background: linear-gradient(90deg, transparent, #bff1ff 55%, transparent); box-shadow: 0 0 14px 2px rgba(120, 210, 255, .8); }
+.tec__eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #8fe0ff; }
+.tec__desc { max-width: 600px; margin: 6px auto 0 !important; font-size: 14px; line-height: 1.55; color: #c4d8f4; }
+
+/* ---------- a árvore ---------- */
+.tec__tree { position: absolute; left: 0; top: 196px; width: 1080px; height: 540px; z-index: 2; pointer-events: none; }
+.tec__tree canvas { display: block; width: 100%; height: 100%; }
+.tec__growth { display: grid; justify-items: center; white-space: nowrap; text-shadow: 0 1px 6px #050a1e; }
+.tec__growth b { font-size: 20px; font-weight: 600; letter-spacing: .02em; color: #bff1ff; }
+.tec__growth span { font-family: var(--mono); font-size: 11px; color: #a9c8ea; }
+
+/* ---------- texto "código" a flutuar ---------- */
+.tec__code { position: absolute; top: 268px; width: 300px; z-index: 4; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: #d7ecff; text-shadow: 0 0 8px rgba(90, 190, 255, .65), 0 1px 3px #050a1e; }
+.tec__code--left { left: 24px; transform: perspective(800px) rotateY(14deg); }
+.tec__code--right { right: 24px; transform: perspective(800px) rotateY(-14deg); }
+.tec__code h4 { margin-bottom: 10px; font-size: 12px; font-weight: 500; color: #7fcfff; letter-spacing: .04em; }
+.tec__code label, .tec__code li { margin-bottom: 8px; padding: 7px 10px; border-left: 2px solid rgba(130, 215, 255, .6); background: linear-gradient(90deg, rgba(12, 30, 70, .72), rgba(12, 30, 70, .28)); border-radius: 0 8px 8px 0; }
+.tec__code label { display: flex; gap: 9px; cursor: pointer; }
+.tec__code input { appearance: none; flex: none; width: 14px; height: 14px; margin: 2px 0 0; border: 1.5px solid #8fe0ff; border-radius: 4px; display: grid; place-content: center; cursor: pointer; }
+.tec__code input:checked { background: #3ddc97; border-color: #3ddc97; }
+.tec__code input:checked::after { content: "✓"; color: #04281a; font-size: 11px; font-weight: 700; text-shadow: none; }
+.tec__code label:has(:checked) { border-left-color: #3ddc97; color: #bff7dd; }
+.tec__code ol { list-style: none; counter-reset: n; }
+.tec__code li { counter-increment: n; position: relative; padding-left: 32px; }
+.tec__code li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 8px; color: #ffb877; }
+
+/* ---------- resultado e navegação ---------- */
+.tec__foot { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 5; display: grid; justify-items: center; gap: 10px; }
+.tec__out { max-width: 640px; padding: 10px 20px; border-radius: 99px; text-align: center; font-size: 14px; font-weight: 600; background: rgba(8, 16, 40, .78); border: 1px solid rgba(140, 215, 255, .45); backdrop-filter: blur(10px); box-shadow: 0 0 24px rgba(70, 170, 255, .3); }
+.tec__out small { margin-right: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #8fe0ff; }
+.tec__nav { display: flex; gap: 10px; }
+.tec__nav button { min-height: 42px; padding: 9px 20px; border-radius: 99px; font-size: 14px; font-weight: 600; border: 1px solid rgba(160, 220, 255, .45); background: rgba(8, 16, 40, .75); }
+.tec__nav button:disabled { opacity: .35; cursor: default; }
+.tec__nav .is-main { background: #bff1ff; border-color: #fff; color: #06204a; box-shadow: 0 0 26px rgba(120, 215, 255, .75); }
+
+/* ---------- cada fase materializa-se ---------- */
+.tec__stage.is-in .tec__head { animation: tec-rise .5s ease-out both; }
+.tec__stage.is-in .tec__growth { animation: tec-rise .6s ease-out both; }
+.tec__stage.is-in .tec__code label, .tec__stage.is-in .tec__code li { animation: tec-type .5s calc(.15s + var(--n) * .12s) steps(14) both; }
+
+@keyframes tec-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes tec-type { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- ecrãs estreitos ---------- */
+.tec.is-fluid { position: relative; inset: auto; }
+.tec.is-fluid .tec__stage { position: relative; left: auto; top: auto; width: 100%; height: auto; margin: 0; transform: none; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 14px 14px 22px; }
+.is-fluid .tec__steps, .is-fluid .tec__head, .is-fluid .tec__foot { position: static; }
+.is-fluid .tec__steps button { padding: 6px; }
+.is-fluid .tec__steps span { display: none; }
+.is-fluid .tec__title { font-size: 32px; }
+.is-fluid .tec__line { width: 80%; }
+.is-fluid .tec__tree { position: relative; left: auto; top: auto; width: 100%; height: auto; flex: none; }
+.is-fluid .tec__tree canvas { height: auto; aspect-ratio: 6 / 5; object-fit: cover; }
+.is-fluid .tec__growth { white-space: normal; text-align: center; }
+.is-fluid .tec__code { position: static; width: 100%; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tec *, .tec *::before, .tec *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- encaixe na secção ---------- */
+.reveal.is-holograma .reveal__frame, .reveal.is-holograma.is-pinned .reveal__scene { background: #070817; }
+.reveal.is-holograma.is-pinned .reveal__caption { display: none; }
+.reveal.is-holograma:not(.is-pinned) .reveal__frame { height: auto; min-height: 0; }
+.reveal.is-holograma:not(.is-pinned) .reveal__scene { position: relative; }
+.reveal.is-holograma:not(.is-pinned) .tec:not(.is-fluid) { position: relative; height: 720px; }
