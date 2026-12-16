@@ -75,15 +75,14 @@
     const tl = gsap.timeline({ delay: 0.25, defaults: { ease: "power3.inOut" }, onUpdate: render });
     gsap.set(pill, { [along]: 0, [across]: 0 });
     gsap.set(img, { opacity: 0 });
-    gsap.set(".site-header", { opacity: 0, y: 16 });
+    gsap.set(".site-header", { autoAlpha: 0, y: -16 }); // a barra só se revela quando a foto da Hero abre
 
     // tempos medidos no vídeo de referência: linha 0,2s · círculo até 0,75s · pausa · cápsula até 1,57s
     tl.to(pill, { [along]: line, [across]: cross, duration: 0.2, ease: "power2.out" })        // a linha fina
       .to(pill, { [along]: cross, duration: 0.6, ease: "power2.inOut" }, 0.15)                  // abre num círculo
       .to(img, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.05)
       .to(pill, { [along]: full, duration: 0.6, ease: "power2.inOut" }, 0.97)                   // estica até à cápsula
-      .to(zoom, { v: 1, duration: 1.45, ease: "power2.out" }, 0.12)
-      .to(".site-header", { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out" }, 0.85);
+      .to(zoom, { v: 1, duration: 1.45, ease: "power2.out" }, 0.12);
     render();
 
     // Abertura automática: depois da cápsula, uma pausa curta e a foto enche o hero com o mesmo ritmo
@@ -91,7 +90,8 @@
     const auto = { p: 0, copy: 0 };
     const autoTl = gsap.timeline({ delay: 2.07 })
       .to(auto, { p: 1, duration: 1.4, ease: "sine.inOut", onUpdate: () => { p = pTarget = auto.p; render(); } })
-      .to(auto, { copy: 1, duration: 1.2, ease: "sine.out" }, "-=0.2");
+      .to(auto, { copy: 1, duration: 1.2, ease: "sine.out" }, "-=0.2")
+      .to(".site-header", { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.25); // a foto já quase cheia
     const header = document.querySelector(".site-header").offsetHeight;
     // ---- 2.ª fase (igual à página de referência): a foto roda 90° e encolhe até ser um card,
     // o card 1 entra a deslizar por dentro dela e depois os cards giram num prisma 3D ----
