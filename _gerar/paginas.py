@@ -58,7 +58,6 @@ def cabecalho(r, activo):
     <div class="site-header__bar">
       <a class="brand" href="{r}./" aria-label="Incubadora TIS — início">
         {LOGO}
-        <span class="brand__text">Incubadora</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><svg class="ico ico--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <nav class="nav" id="menu" aria-label="Principal">
