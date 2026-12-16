@@ -1,8 +1,0 @@
-.esc { height: calc(100svh - var(--header-h)); min-height: 520px; display: flex; flex-direction: column; background: #f5f8fd; }
-.esc__titulo { text-align: center; padding: 24px 16px 4px; }
-.esc__titulo h2 { margin: 0; font-size: clamp(1.4rem, 2.8vw, 2.4rem); color: #0f2a55; }
-.esc__titulo p { margin: 8px 0 0; font-size: .95rem; color: #4a6283; }
-.esc__palco { position: relative; flex: 1; min-height: 0; }
-.esc__palco > .inc-root { position: absolute; inset: 0; }
-/* no telemóvel, arrastar na vertical continua a fazer scroll à página */
-.esc .inc-canvas { touch-action: pan-y; }
