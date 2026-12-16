@@ -19,12 +19,26 @@
   // As medidas finais vêm do CSS (estado sem animação); aqui só se anima até lá.
   // Depois, sozinha: a foto abre-se com uma curva suave até preencher o hero e entram os textos.
   // Com o scroll, o hero fica fixo e segue para a 2.ª fase (os cards).
+  mm.add("(max-width: 700px) and (prefers-reduced-motion: no-preference)", () => {
+    const foto = document.querySelector(".hero__pill img");
+    const v = document.createElement("video");
+    Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, src: document.querySelector(".hero__media video").dataset.src, poster: foto.getAttribute("src") });
+    v.setAttribute("aria-label", foto.alt);
+    foto.hidden = true;
+    foto.after(v);
+    v.play().catch(() => {});
+    return () => { v.remove(); foto.hidden = false; };
+  });
+
   mm.add({ desktop: "(min-width: 701px)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
     if (ctx.conditions.reduce) return;
     const hero = document.querySelector(".hero");
     const pill = hero.querySelector(".hero__pill");
     const media = hero.querySelector(".hero__media");
-    const img = media.querySelector("img");
+    const img = media.querySelector("video"); // o vídeo principal da Hero
+    img.muted = true;
+    if (!img.src) img.src = img.dataset.src;
+    img.play().catch(() => {});
     const halves = hero.querySelectorAll(".hero__half");
     const W = pill.offsetWidth, H = pill.offsetHeight;
     const R0 = parseFloat(getComputedStyle(pill).borderTopLeftRadius) || 0; // cantos ligeiramente arredondados (não uma pílula)
@@ -128,10 +142,20 @@
     const photoFace = document.createElement("div");
     photoFace.className = "hero__photo-face";
     photoFace.setAttribute("aria-hidden", "true");
-    const photoImg = img.cloneNode();
-    photoImg.alt = "";
-    photoImg.removeAttribute("style");
+    // a face mostra o mesmo fotograma do vídeo (uma tela copiada a cada frame, sem um 2.º vídeo)
+    const photoImg = document.createElement("canvas");
+    photoImg.width = 1920; // passa a ter o tamanho real do vídeo (ver copiarFotograma)
+    photoImg.height = 944;
     photoImg.style.transformOrigin = "50% 50%";
+    const photoCtx = photoImg.getContext("2d");
+    const copiarFotograma = () => {
+      const semImagem = img.readyState < 2;
+      photoImg.style.background = semImagem ? `url("${img.poster}") 50% 40% / cover` : "";
+      if (semImagem) return;
+      // a tela tem sempre as proporções do vídeo: se fossem outras, a imagem saía esticada
+      if (photoImg.width !== img.videoWidth || photoImg.height !== img.videoHeight) { photoImg.width = img.videoWidth; photoImg.height = img.videoHeight; }
+      photoCtx.drawImage(img, 0, 0, photoImg.width, photoImg.height);
+    };
     photoFace.appendChild(photoImg);
     ring.appendChild(photoFace);
     // Como na referência: faces finas, sem sombreamento; pelas aberturas entre elas vê-se o
@@ -291,7 +315,7 @@ void main(){
  vec2 dd=length(disp)>.01?normalize(disp):vec2(0.);
  vec2 d=abs(f-ctr-(dd*.14+jit*.16)*sp*sc_);
  float half_=sp*mix(.13,.21,m);
- float a=(1.-smoothstep(half_-.6*px,half_+.6*px,max(d.x,d.y)))*m*.36*A;                 // discreto: as partículas são apoio, não protagonistas
+ float a=(1.-smoothstep(half_-.6*px,half_+.6*px,max(d.x,d.y)))*m*.26*A;                 // discreto: as partículas são apoio, não protagonistas
  // cor: azul-céu nas margens; no corpo alterna devagar entre #308CFF e violeta-azul #7C6CFF
  float k=smoothstep(.35,.65,fbm(q*.8+w*1.5+vec2(T*.04,-T*.03)));
  vec3 deep=mix(vec3(.19,.55,1.),vec3(.49,.42,1.),k);
@@ -347,7 +371,7 @@ void main(){
       stepMouse(Math.min(dt, 0.1));
       rimCanvas.style.visibility = A > 0.001 ? "visible" : "hidden";
       if (!rgl || A <= 0.001) return;
-      const hb = hero.getBoundingClientRect();
+      const hb = rimCanvas.getBoundingClientRect(); // o canvas cobre a tela toda, por trás da barra
       const base = Math.min(hb.width, hb.height) * 0.11 + 40;
       trail.forEach((p, i) => {
         trData.set([(p.x - hb.left) * dpr, (p.y - hb.top) * dpr, p.s, base * (0.7 + 0.55 * p.R) * dpr], i * 4);
@@ -371,8 +395,8 @@ void main(){
       portal.width = Math.round(M.W * dpr);
       portal.height = Math.round(M.H * dpr);
       if (gl) gl.viewport(0, 0, portal.width, portal.height);
-      rimCanvas.width = portal.width;
-      rimCanvas.height = portal.height;
+      rimCanvas.width = Math.round(rimCanvas.clientWidth * dpr);
+      rimCanvas.height = Math.round(rimCanvas.clientHeight * dpr);
       if (rgl) rgl.viewport(0, 0, rimCanvas.width, rimCanvas.height);
     };
     // centro do portal = centro do símbolo do card 5 (a 40% da altura do card)
@@ -459,6 +483,18 @@ void main(){
       finaleTxt.style.transform = tv < 1 ? `translate3d(0,${((1 - tv) * 20).toFixed(1)}px,0)` : "";
     };
 
+    // a barra acompanha os cards: marca o link da página que está no card da frente
+    const navLinks = [...document.querySelectorAll(".site-header .nav a:not(.btn)")];
+    let marcado = "./";
+    const marcar = (href) => {
+      if (href === marcado) return;
+      marcado = href;
+      navLinks.forEach((l) => {
+        if (l.getAttribute("href") === href) l.setAttribute("aria-current", href === "./" ? "page" : "true");
+        else l.removeAttribute("aria-current");
+      });
+    };
+
     const STEP = 90; // prisma de 4 faces, como na referência
     const GAP = 0.085; // afastamento entre as faces (fração da largura do card), igual à referência
     const M = {};
@@ -492,7 +528,7 @@ void main(){
     let faded = false; // a foto do hero já começou a desaparecer (2.ª fase)
     // Textos de impacto por cima da foto: entram um a um (sobem e ganham nitidez) quando a foto acaba de abrir
     const impact = media.querySelector(".hero__impact");
-    const impactParts = [...impact.querySelectorAll(".hero__impact-title span"), impact.querySelector(".hero__impact-lead"), impact.querySelector(".hero__impact-note")];
+    const impactParts = [...impact.querySelectorAll(".hero__impact-title span"), impact.querySelector(".hero__impact-lead")];
     let cIn = 0, cOut = 0;
     const renderCopy = () => {
       impact.style.visibility = cIn > 0 && cOut < 1 ? "visible" : "hidden";
@@ -521,7 +557,7 @@ void main(){
         const x0 = (M.W - M.cw) / 2, y0 = (M.H - M.ch) / 2;
         media.style.clipPath = `inset(${y0 * e}px ${x0 * e}px round 0px)`;
         // a imagem reduz-se ao mesmo tempo, para chegar ao card com o mesmo enquadramento que ele tem
-        const nw = img.naturalWidth || 16, nh = img.naturalHeight || 9;
+        const nw = img.videoWidth || 1920, nh = img.videoHeight || 944;
         const k = Math.max(Math.max(M.cw / nw, M.ch / nh) / Math.max(M.W / nw, M.H / nh), M.cw / M.W, M.ch / M.H);
         img.style.transformOrigin = "50% 50%";
         img.style.transform = `scale(${mix(1, k, e)})`;
@@ -531,6 +567,7 @@ void main(){
         media.style.visibility = u > 0 ? "hidden" : "";
         photoFace.style.visibility = u > 0 ? "visible" : "hidden";
         photoImg.style.transform = `scale(${k})`;
+        if (u > 0) copiarFotograma();
         photoFace.style.opacity = (1 - ss(seg(u, 0.62, 1))).toFixed(3);
       } else photoFace.style.visibility = "hidden";
       if (t === 0) {
@@ -558,6 +595,7 @@ void main(){
       // no início e depois giram. O 5.º card ocupa a face do 1.º, que nessa altura está escondida atrás
       const show = (!on || u > 0) && q < T.open[1]; // o portal acaba por cobrir os cards
       stage.style.visibility = show ? "visible" : "hidden";
+      if (!show || (on && u < 0.6) || q >= T.open[0] + 0.05) marcar("./");
       if (show) {
         const r = M.cw / 2 + M.cw * GAP; // separação constante, a foto incluída
         const k = seg(q, ...T.spin) * (cards.length - 1), i = Math.floor(k);
@@ -565,19 +603,20 @@ void main(){
         const a = on ? u - 1 : i + spinEase(k - i);
         ring.style.transform = `translateZ(${-r}px) rotateY(${-a * STEP}deg)`;
         photoFace.style.transform = `rotateY(${3 * STEP}deg) translateZ(${r}px)`;
+        const frente = Math.round(Math.max(0, a));
+        if (!(on && u < 0.6) && q < T.open[0] + 0.05) marcar(cards[frente].querySelector(".card__link").getAttribute("href"));
         cards.forEach((c, n) => {
           c.inert = n !== Math.round(Math.max(0, a));
           c.style.transform = `rotateY(${n * STEP}deg) translateZ(${r}px)`;
-          // a mesma face serve o card 1 e o card 5: troca-se quando ela está virada para trás
-          let vis = n === 0 ? a < 2 : n === cards.length - 1 ? a >= 2 : true;
           let th = ((n - a) * STEP) % 360; if (th > 180) th -= 360; if (th < -180) th += 360;
-          c.style.visibility = vis ? "" : "hidden";
           let op = "";
           // o card 4 só aparece quando a foto, que está no lugar dele, se desvanece
           if (on && n === 3) op = ss(seg(u, 0.62, 1)).toFixed(3);
           // a foto ainda parada fica sozinha: as faces do lado entram suaves logo que ela começa a rodar
           if (on && n !== 3 && Math.abs(th) > 60) op = ss(seg(u, 0, 0.3)).toFixed(3);
           c.style.opacity = op;
+          // na face de trás o texto ver-se-ia ao espelho
+          c.querySelector(".card__body").style.visibility = Math.abs(th) > 120 ? "hidden" : "";
         });
       }
       renderFinale(q);
@@ -608,6 +647,35 @@ void main(){
     render2();
     // Um só ciclo por frame: lê o tempo (já suavizado) da linha de tempo e desenha tudo a partir dele.
     // Assim nada fica preso depois de o ecrã mudar de tamanho ou de um salto de scroll.
+    // Clique nos cards: o teste de toque do navegador falha com o prisma 3D parado de frente (o card
+    // fica no mesmo plano das caixas que o seguram); por isso decide-se pela área do card da frente
+    const cardEm = (e) => {
+      if (marcado === "./" || e.target.closest("a, button")) return null;
+      const c = cards.find((k) => !k.inert);
+      if (!c) return null;
+      const r = c.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? c : null;
+    };
+    // ao clicar num card corre a mesma abertura do portal (a do último card), agora no tempo, e só
+    // depois se muda para a página da subsecção
+    const ABRIR = 2.2; // segundos: a forma abre e as partículas dispersam-se
+    let abrindo = null;
+    const aoClicar = (e) => {
+      const ligacao = e.target.closest(".card a.card__link");
+      const c = ligacao ? ligacao.closest(".card") : cardEm(e);
+      if (!c || c.inert) return;
+      const { href } = c.querySelector(".card__link");
+      if (e.metaKey || e.ctrlKey || e.shiftKey) { if (!ligacao) window.open(href, "_blank", "noopener"); return; }
+      e.preventDefault();
+      if (!abrindo) { abrindo = { href, t0: gsap.ticker.time, foi: false }; hero.classList.add("is-abrindo"); }
+    };
+    // quem volta atrás no navegador encontra a Hero sem o portal aberto
+    const aoVoltar = () => { abrindo = null; hero.classList.remove("is-abrindo"); portal.style.visibility = "hidden"; };
+    window.addEventListener("pageshow", aoVoltar);
+    const aoMover = (e) => { hero.style.cursor = cardEm(e) ? "pointer" : ""; };
+    hero.addEventListener("click", aoClicar);
+    hero.addEventListener("pointermove", aoMover);
+
     const drive = (time, dt) => {
       const tt = tl2.time();
       // quem já está mais abaixo (scroll rápido ou página recarregada) encontra a abertura feita
@@ -620,12 +688,22 @@ void main(){
       glide(time, dt);
       // o portal mexe-se sozinho (partículas), por isso desenha-se a cada frame enquanto se vê
       const st = tl2.scrollTrigger;
-      if (q2 > T.open[0] && st && window.scrollY < st.end + window.innerHeight) drawPortal(q2, time);
+      if (abrindo) {
+        const v = clamp((time - abrindo.t0) / ABRIR);
+        drawPortal(mix(T.open[0] + 0.001, T.burst[1], v), time);
+        if (v >= 1 && !abrindo.foi) { abrindo.foi = true; window.location.href = abrindo.href; }
+      } else if (q2 > T.open[0] && st && window.scrollY < st.end + window.innerHeight) drawPortal(q2, time);
       else if (q2 <= T.open[0]) portal.style.visibility = "hidden";
       // pontos de meio-tom: entram com a foto na abertura e só existem na 1.ª parte da Hero
       // (a foto aberta tapa-os; quando ela começa a encolher até virar card, já não estão lá)
       const rimA = q2 > T.turn[0] ? 0 : (+gsap.getProperty(img, "opacity") || 0) * (1 - seg(p, 0.85, 1));
       drawRim(rimA, time, dt / 1000);
+      // o vídeo só corre enquanto se vê (nele próprio ou na face do prisma)
+      const naFace = photoFace.style.visibility === "visible";
+      const visto = (media.style.visibility !== "hidden" || naFace) && !(st && window.scrollY > st.end + window.innerHeight);
+      if (visto && img.paused) img.play().catch(() => {});
+      else if (!visto && !img.paused) img.pause();
+      if (naFace) copiarFotograma();
     };
     gsap.ticker.add(drive);
 
@@ -634,6 +712,7 @@ void main(){
       tl2.scrollTrigger?.kill();
       tl2.kill();
       gsap.ticker.remove(drive);
+      window.removeEventListener("pageshow", aoVoltar);
       ScrollTrigger.removeEventListener("refreshInit", measure);
       spin.appendChild(ring);
       spin.classList.remove("is-moved");
@@ -643,12 +722,17 @@ void main(){
       [media, ticker, stage, impact, ...impactParts, ...covered, ...firstText, portal, finale, finaleTxt, lastMark, hero, ...letters].forEach((el) => { el.style.cssText = ""; });
       star.remove();
       photoFace.remove();
+      img.pause();
       view.style.perspective = "";
       floor.remove();
       rimCanvas.remove();
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerout", onOut);
       impact.classList.remove("is-live");
+      marcar("./");
+      hero.removeEventListener("click", aoClicar);
+      hero.removeEventListener("pointermove", aoMover);
+      hero.style.cursor = "";
       gsap.set([pill, img, ...halves, ".site-header"], { clearProps: "all" });
     };
   });
@@ -694,7 +778,7 @@ void main(){
   };
   mm.add("(prefers-reduced-motion: no-preference)", () => {
     const undo = [
-      sweepOnScroll(document.getElementById("call-title")),
+      sweepOnScroll(document.getElementById("call-title"), true),
       sweepOnScroll(document.getElementById("impact-title")),
       sweepOnScroll(document.getElementById("partners-title")),
       sweepOnScroll(document.getElementById("footer-title"), true),

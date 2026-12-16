@@ -41,7 +41,7 @@ h1, h2, h3, p { margin: 0; }
 .ico--lg { width: 1.5rem; height: 1.5rem; }
 
 /* Header */
-.site-header { position: sticky; top: 0; z-index: 50; height: var(--header-h); background: var(--paper); border-bottom: 1px solid #e2e7f0; }
+.site-header { position: sticky; top: 0; z-index: 50; height: var(--header-h); background: color-mix(in srgb, var(--paper) 70%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid #e2e7f0; }
 .site-header__bar { max-width: calc(var(--wrap) + 240px); height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 .brand { display: inline-flex; align-items: center; gap: .75rem; }
 /* Logótipo oficial TIS (vetor do TIS Toolkit) + nome do programa */
@@ -50,9 +50,9 @@ h1, h2, h3, p { margin: 0; }
 .brand__word { fill: var(--ink); }
 .brand__text { padding-left: .75rem; border-left: 1px solid var(--line); font-size: .9rem; font-weight: 500; letter-spacing: -.01em; color: var(--muted); line-height: 1.2; }
 .nav { display: flex; align-items: center; gap: 1.6rem; font-size: .8rem; font-weight: 500; }
-.nav a:not(.btn) { position: relative; padding: 1.75rem 0; }
+.nav a:not(.btn) { position: relative; padding: 1.75rem 0; transition: color .2s cubic-bezier(.44,0,.56,1); }
 .nav a[aria-current] ::after, .nav a[aria-current]::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -1px; height: 3px; background: var(--blue); }
-.nav a:not(.btn):hover { color: var(--blue-ink); }
+.nav a:not(.btn):hover { color: var(--muted); }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; white-space: nowrap; gap: .6rem; font-weight: 600; font-size: .8rem; padding: .85rem 1rem; border: 1px solid transparent; transition: transform .25s ease, background .25s ease, color .25s ease; }
@@ -79,18 +79,19 @@ h1, h2, h3, p { margin: 0; }
 .hero__half--b svg { height: .79em; width: 1.623em; }
 .hero__word { fill: #222; }
 .hero__pill { position: relative; flex: none; width: 2.6em; height: 1.08em; margin: 0 .22em; border-radius: .23em; overflow: hidden; background: var(--ink); }
-.hero__pill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero__pill img, .hero__pill video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 /* Com animação (classe posta pelo JS): a cápsula fica só como espaço e a foto vem da camada que cobre o hero */
 .hero__media { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hero__media > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; will-change: transform; }
+.hero__media > video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; will-change: transform; }
 .hero.is-anim .hero__media { display: block; }
+/* os pontos sobem até ao topo da tela: o recorte da Hero abre só por cima */
+.hero.is-anim { overflow-x: clip; overflow-y: visible; clip-path: inset(calc(-1 * var(--header-h)) 0 0 0); }
 /* Textos de impacto por cima da foto aberta (escondidos até a foto preencher o hero; o JS revela-os) */
 .hero__impact { position: absolute; inset: 0; z-index: 1; padding: clamp(24px, 3.2vw, 52px); color: #fff; visibility: hidden; }
-/* Hero do Figma ("IMITAR"): foto escurecida, degradê azul, luz no canto e conteúdo à esquerda */
-.hero__impact::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--shade, 0);
-  background: linear-gradient(242deg, rgba(30,44,64,0) 3.83%, rgba(29,45,69,.254) 51.85%, rgba(19,37,70,.328) 57.56%, rgba(8,28,70,.4) 91.74%), rgba(0,0,0,.36); }
-.hero__impact::after { content: ""; position: absolute; z-index: -1; left: -12.9%; top: -25%; width: 53.5%; height: 92.5%; background: url(assets/hero-figma/luz.svg) center / 100% 100% no-repeat; opacity: var(--shade, 0); pointer-events: none; }
-.hero__impact { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; overflow: hidden; padding: 24px 24px clamp(32px, 9vh, 92px) clamp(20px, 13.5vw, 260px); font-family: "Archivo", sans-serif; }
+/* Hero do Figma ("IMITAR"): só um degradê azul a 40%, mais forte em baixo à esquerda (sem camada preta) */
+.hero__impact::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: calc(var(--shade, 0) * .4);
+  background: linear-gradient(242deg, rgba(30,44,64,0) 3.8%, rgba(29,45,69,.634) 51.85%, #132546 57.56%, rgba(13,32,70,.917) 67.23%, #081c46 91.74%); }
+.hero__impact { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; overflow: hidden; padding: 24px 24px clamp(32px, 6.4vh, 72px) clamp(20px, 13.5vw, 260px); font-family: "Archivo", sans-serif; }
 .hero__impact > * { opacity: 0; will-change: opacity, transform, filter; }
 .hero__impact-title span { display: block; will-change: opacity, transform, filter; opacity: 0; }
 .hero__impact.is-live { pointer-events: auto; }
@@ -98,7 +99,7 @@ h1, h2, h3, p { margin: 0; }
 .hero__faces { display: flex; }
 .hero__faces img { width: 40px; height: 40px; margin-right: -7px; }
 .hero__faces img:last-child { margin-right: 0; }
-.hero__impact-title { margin-top: 17px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: clamp(34px, 4.78vw, 92px); line-height: 1.11; letter-spacing: 0; color: rgba(255,255,255,.91); opacity: 1; }
+.hero__impact-title { margin-top: 17px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: clamp(34px, 3.9vw, 82px); line-height: 1.11; letter-spacing: 0; color: rgba(255,255,255,.91); opacity: 1; }
 .hero__impact-title em { font-family: "Archivo", sans-serif; font-weight: 700; font-style: normal; color: #308cff; }
 .hero__impact-lead { margin-top: 18px; }
 .hero__impact-lead p { max-width: 461px; font-size: 16px; line-height: 1.25; }
@@ -133,7 +134,7 @@ h1, h2, h3, p { margin: 0; }
 /* portal: abre a partir do símbolo TIS do card 5 e enche o ecrã com a cor da secção seguinte (--mist) */
 .hero__portal { display: none; }
 /* partículas nas bordas do fundo da Hero (por trás da foto e dos cards) */
-.hero__rim { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+.hero__rim { position: absolute; top: calc(-1 * var(--header-h)); left: 0; z-index: 1; width: 100%; height: calc(100% + var(--header-h)); pointer-events: none; visibility: hidden; }
 /* o título e os textos de baixo ficam à frente das partículas (a foto, que vem depois no HTML, continua por cima deles) */
 .hero.is-anim .hero__title, .hero.is-anim .hero__foot { position: relative; z-index: 2; }
 .hero.is-anim .hero__tag { z-index: 2; }
@@ -145,10 +146,18 @@ h1, h2, h3, p { margin: 0; }
 .spin__ring { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .card { position: relative; min-height: 420px; overflow: hidden; border-radius: 20px; background: var(--navy-950); color: #fff; }
 .card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; background: url(assets/hero-equipa-limpa.jpg) no-repeat; background-size: cover; }
-.card--1 .card__img { background-image: url(assets/hero-figma/foto.jpg); background-size: cover; background-position: 50% 40%; object-position: 50% 40%; }
-.card--2 .card__img { background-size: 230%; background-position: 92% 18%; }
+.card--1 .card__img { background-image: url(assets/card-figma/incubadora.jpg); background-size: cover; background-position: 50% 50%; }
+.card.card--1:not(.card--5) .card__shade { background: linear-gradient(180deg, rgba(30,44,64,0) 43.3%, rgba(29,45,69,.634) 69.3%, #081c46 94.75%), linear-gradient(180deg, rgba(30,44,64,0) 50.7%, rgba(30,44,64,.634) 69.7%, #446da7 94.75%); }
+.card--2 .card__img { background-image: url(assets/card-figma/programas.jpg?v=2); background-size: cover; background-position: 50% 100%; }
+/* desfoque suave só na parte de baixo, como no Figma (a fotografia em cima fica nítida) */
+:is(.card--1, .card--2, .card--3) .card__img::after { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(2px); -webkit-mask-image: linear-gradient(180deg, transparent 37%, #000 70%); mask-image: linear-gradient(180deg, transparent 37%, #000 70%); }
+.card--1 .card__img::after { -webkit-mask-image: linear-gradient(180deg, transparent 51%, #000 74%); mask-image: linear-gradient(180deg, transparent 51%, #000 74%); }
+@media (max-width: 700px) { :is(.card--1, .card--2, .card--3) p br { display: none; } }
+/* Figma: dois gradientes sobrepostos (azul médio por baixo, azul-noite por cima) */
+.card.card--2:not(.card--5) .card__shade { background: linear-gradient(180deg, rgba(30,44,64,0) 37.6%, rgba(29,45,69,.634) 61.4%, #081c46 94.75%), linear-gradient(180deg, rgba(30,44,64,0) 57.2%, rgba(30,44,64,.634) 74.8%, #446da7 94.75%); }
 /* Cards 3 e 4: foto própria (assets/card-mentoria.jpg e assets/card-validacao.jpg); enquanto o ficheiro não existir, vê-se o recorte antigo por baixo */
-.card--3 .card__img { background-image: url(assets/card-mentoria.jpg), url(assets/hero-equipa-limpa.jpg); background-size: cover, 200%; background-position: 50% 38%, 10% 45%; }
+.card--3 .card__img { background-image: url(assets/card-figma/oportunidades.jpg); background-size: cover; background-position: 50% 0; }
+.card.card--3:not(.card--5) .card__shade { background: linear-gradient(180deg, rgba(30,44,64,0) 43.3%, rgba(29,45,69,.634) 69.3%, #081c46 94.75%), linear-gradient(180deg, rgba(30,44,64,0) 37.6%, rgba(30,44,64,.634) 61.4%, #446da7 94.75%); }
 .card--4 .card__img { background-image: url(assets/hero-equipa-limpa.jpg); background-size: cover; background-position: 50% 30%; }
 .card__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,20,46,.92) 0%, rgba(6,20,46,.62) 38%, rgba(6,20,46,0) 72%), linear-gradient(0deg, rgba(6,20,46,.55), rgba(6,20,46,0) 45%); }
 .card__body { position: absolute; left: 0; bottom: 0; display: grid; gap: .7em; justify-items: start; width: min(30em, 78%); padding: 2.2em; font-size: clamp(11px, 1.05vw, 16px); }
@@ -215,9 +224,11 @@ h1, h2, h3, p { margin: 0; }
 .path--3 { background: var(--grad-blue); color: #fff; }
 .path__photo { position: relative; flex: 0 0 56%; overflow: hidden; }
 .path__photo i { position: absolute; inset: 0 -15%; background: url(assets/hero-equipa.jpg) no-repeat; background-size: cover; will-change: transform; }
-.path--1 .path__photo i { background-position: 30% 20%; }
-.path--2 .path__photo i { background-size: 190%; background-position: 78% 78%; }
-.path--3 .path__photo i { background-size: 170%; background-position: 4% 40%; }
+.path--1 .path__photo i { background-image: url(assets/card-figma/startup-equipa.jpg); background-position: 45% 30%; }
+.path--2 .path__photo i { background-image: url(assets/card-figma/solucao.jpg?v=3); background-position: 62% 45%; }
+.path--3 .path__photo i { background-image: url(assets/card-figma/parceiro.jpg); background-position: 52% 25%; }
+/* as três fotos à mesma escala: cada uma enche a altura do seu painel, sem margem extra nem paralaxe */
+.paths .path__photo i { inset: 0; transform: none !important; }
 .path__body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 24px 28px 30px; min-height: 0; }
 .path__top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
 .path__n { font-family: var(--mono); font-size: .72rem; opacity: .7; }
@@ -244,7 +255,7 @@ h1, h2, h3, p { margin: 0; }
   .paths__inner { height: auto; padding: 72px 20px; }
   .paths__head { gap: 1.5rem; }
   .paths__intro { margin-top: 0; align-self: flex-start; }
-  .paths__track { position: static; grid-template-columns: 1fr; }
+  .paths__track { position: static; grid-template-columns: minmax(0, 1fr); }
   .paths__outro { position: static; width: auto; box-shadow: none; padding: 72px 20px 40px; }
   .paths__outro-text { margin-top: 0; align-self: flex-start; }
   .path { min-height: 520px; }
@@ -346,7 +357,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* a foto da Hero como face do prisma (só durante a entrada, enquanto roda) */
 .hero__photo-face { position: absolute; inset: 0; overflow: hidden; border-radius: 20px; visibility: hidden; }
-.hero__photo-face img { position: absolute; left: 50%; top: 50%; max-width: none; object-fit: cover; object-position: 50% 40%; }
+.hero__photo-face canvas { position: absolute; left: 50%; top: 50%; max-width: none; object-fit: cover; object-position: 50% 40%; }
 
 /* Volume 3D dos cards da Hero: verso próprio (nunca o texto espelhado), arestas com espessura
    e um véu que escurece o card ao virar de lado */
@@ -533,3 +544,28 @@ h1, h2, h3, p { margin: 0; }
 .programs h2#programs-title, .programs.is-stage .programs__head h2 { text-transform: uppercase; letter-spacing: -.03em; line-height: 1.08; max-width: 16em; }
 .programs.is-stage .programs__head h2 { font-size: clamp(1.6rem, 2.6vw, 2.5rem); }
 .programs.is-stage .program h3 { text-transform: uppercase; letter-spacing: -.03em; line-height: 1.05; font-size: clamp(1.7rem, 2.7vw, 2.6rem); }
+
+/* o card inteiro leva à página que representa */
+.card__link { position: absolute; inset: 0; z-index: 6; border-radius: inherit; }
+.card__link:focus-visible { outline: 3px solid var(--sky); outline-offset: -6px; }
+
+/* card Programas: etiqueta como no novo desenho do Figma (maiúsculas, halter mais longo) */
+/* (e Oportunidades) */
+:is(.card--1, .card--2, .card--3) .card__body .card__n { gap: 1.05em; font-weight: 400; font-size: clamp(12px, calc(var(--cw, 900px) * .01346), 13px); letter-spacing: .1em; line-height: 1.55; text-transform: uppercase; }
+:is(.card--1, .card--2, .card--3) .card__body .card__n::before { width: 5.45em; height: .96em; background: radial-gradient(circle closest-side, #006ffd 96%, transparent) left / .96em .96em no-repeat, radial-gradient(circle closest-side, #006ffd 96%, transparent) right / .96em .96em no-repeat, linear-gradient(#006ffd, #006ffd) center / 80% .34em no-repeat; }
+/* nesta fotografia o desfoque começa abaixo dos ecrãs */
+.card--2 .card__img::after { -webkit-mask-image: linear-gradient(180deg, transparent 57%, #000 78%); mask-image: linear-gradient(180deg, transparent 57%, #000 78%); }
+/* quando o portal abre por clique num card, não leva o logótipo ao centro (no scroll leva) */
+.hero.is-abrindo .hero__star { display: none; }
+/* ao passar o rato numa foto dos três painéis, ela amplia devagar (a moldura corta o excesso) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .paths .path__photo i { transition: scale 1.4s cubic-bezier(.22, 1, .36, 1) !important; }
+  .paths .path__photo:hover i { scale: 1.07 !important; } /* o GSAP escreve "scale: none" no elemento */
+}
+
+.impact__accoes { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.hero__accoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
+.hero__accoes .btn.hero__cta { margin-top: 0; }
+.hero__accoes .btn.hero__cta--sec { background: rgba(8,20,45,.55); border: 1px solid rgba(255,255,255,.6); box-shadow: none; }
+.hero__accoes .btn.hero__cta--sec:hover { background: rgba(8,20,45,.75); }
