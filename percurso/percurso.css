@@ -147,3 +147,7 @@
 @media (min-width: 901px) {
   .perc__trilho { left: 50%; right: auto; width: min(980px, 62vw); transform: translateX(calc(-50% + var(--desloc-trilho, 0px))); bottom: 26px; }
 }
+
+/* etiqueta clicável de cada fase: igual ao texto de antes; o sublinhado só aparece ao passar o rato ou com o teclado */
+.perc__tag { color: inherit; text-decoration: none; }
+.perc__tag:hover, .perc__tag:focus-visible { text-decoration: underline; text-underline-offset: .35em; }

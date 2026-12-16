@@ -9,19 +9,19 @@ const host = document.getElementById('incubadora');
 
 const FASES = [
   { forma: 'Ideia em bruto', fundo: '#f5f8fd', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#52b6ff' },
-  { nome: 'Descoberta', semanas: 'Semanas 1–2', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
+  { nome: 'Descoberta', destino: 'incubadora/#descoberta', etiqueta: 'Critérios de entrada', atalho: 'programas/', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
     gancho: 'Antes do código, o problema.',
     texto: 'Que problema vais resolver, e quem o sente? Aqui uma ideia solta ganha contornos e fica claro o que vale a pena testar primeiro.' },
-  { nome: 'Incubação', semanas: 'Semanas 3–10', entra: 'Problema definido', forma: 'Protótipo', fundo: '#1d63d6', tinta: '#ffffff', ponto: '#ffffff', destaque: '#8ff0ff',
+  { nome: 'Incubação', destino: 'programas/incubacao/', etiqueta: 'Entrada gratuita', atalho: 'oportunidades/incubacao-turma-2027/', entra: 'Problema definido', forma: 'Protótipo', fundo: '#1d63d6', tinta: '#ffffff', ponto: '#ffffff', destaque: '#8ff0ff',
     gancho: 'Constrói com a TIS ao teu lado.',
     texto: 'Mentoria e engenharia ajudam-te a validar o problema e o produto, até teres um protótipo nas mãos. A entrada prevista é gratuita e sem cedência de capital.' },
-  { nome: 'Validação com cliente', semanas: 'Semanas 11–16', entra: 'Protótipo', forma: 'Solução validada', fundo: '#f5f8fd', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#10b981',
+  { nome: 'Validação com cliente', destino: 'incubadora/#validacao', etiqueta: 'Prova de conceito', atalho: 'parcerias/propor/?tipo=desafio', entra: 'Protótipo', forma: 'Solução validada', fundo: '#f5f8fd', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#10b981',
     gancho: 'Hora da verdade: um cliente real.',
     texto: 'A tua solução enfrenta um problema concreto numa prova de conceito: um teste acordado com um cliente, para saber se responde ao que ele precisa.' },
-  { nome: 'Aceleração', semanas: 'Semanas 17–24', entra: 'Solução validada', forma: 'Produto pronto a operar', fundo: '#1d63d6', tinta: '#ffffff', ponto: '#ffffff', destaque: '#ffb454',
+  { nome: 'Aceleração', destino: 'incubadora/#aceleracao', etiqueta: 'Fast Track', atalho: 'programas/fast-track/', entra: 'Solução validada', forma: 'Produto pronto a operar', fundo: '#1d63d6', tinta: '#ffffff', ponto: '#ffffff', destaque: '#ffb454',
     gancho: 'Já funciona? Agora é a sério.',
     texto: 'Com o que a prova ensinou, afinas o produto e preparas a entrada em operação. Tens um produto demonstrável e um desafio de cliente? O Fast Track é a tua porta.' },
-  { nome: 'Escala', semanas: 'Depois do piloto', entra: 'Produto pronto a operar', forma: 'Negócio a crescer', fundo: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#0fae98',
+  { nome: 'Escala', destino: 'incubadora/#escala', etiqueta: 'Resultados medidos', atalho: 'impacto/', entra: 'Produto pronto a operar', forma: 'Negócio a crescer', fundo: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#0fae98',
     gancho: 'De um cliente para muitos.',
     texto: 'Com um primeiro cliente atrás de ti, levas a solução a mais organizações. E cada avanço conta-se em resultados medidos, com data e fonte.' },
 ];
@@ -45,16 +45,16 @@ if (host) {
         <h3>Da primeira ideia ao primeiro cliente.</h3>
         <p class="perc__gancho perc__gancho--min">Antes de passar para o papel</p>
         <p>Cinco fases para trocar suposições por provas. Não precisas de começar do zero: entras no ponto em que a tua solução está.</p>
-        <a class="perc__mais" href="programas/">Saber mais<img src="assets/percurso-figma/seta.svg" alt=""></a>
+        <a class="perc__mais" href="incubadora/#percurso" aria-label="Saber mais sobre o percurso"><span class="roll"><span>Saber mais</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
       </article>
       ${FASES.slice(1).map((f, i) => `
       <article class="perc__bloco">
-        <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt="">0${i + 1} · ${f.semanas}</p>
+        <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt=""><span>0${i + 1} · <a class="perc__tag" href="${f.atalho}">${f.etiqueta}</a></span></p>
         <h3>${f.nome.replace(" com ", " com<br>")}</h3>
         <p class="perc__gancho">${f.gancho}</p>
         <p>${f.texto}</p>
         <p class="perc__troca"><span><small>Entra</small>${f.entra}</span><i></i><span><small>Sai</small>${f.forma}</span></p>
-        <a class="perc__mais" href="programas/">Saber mais<img src="assets/percurso-figma/seta.svg" alt=""></a>
+        <a class="perc__mais" href="${f.destino}" aria-label="Saber mais sobre ${f.nome}"><span class="roll"><span>Saber mais</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
       </article>`).join('')}
     </div>
     <nav class="perc__trilho" aria-label="Fases do percurso"><i></i>
