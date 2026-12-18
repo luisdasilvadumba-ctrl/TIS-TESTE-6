@@ -79,10 +79,10 @@ h1, h2, h3, p { margin: 0; }
 .hero__half--b svg { height: .79em; width: 1.623em; }
 .hero__word { fill: #222; }
 .hero__pill { position: relative; flex: none; width: 2.6em; height: 1.08em; margin: 0 .22em; border-radius: .23em; overflow: hidden; background: var(--ink); }
-.hero__pill img, .hero__pill video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero__pill img, .hero__pill canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 /* Com animação (classe posta pelo JS): a cápsula fica só como espaço e a foto vem da camada que cobre o hero */
 .hero__media { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hero__media > video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; will-change: transform; }
+.hero__media > canvas { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; will-change: transform; }
 .hero.is-anim .hero__media { display: block; }
 /* os pontos sobem até ao topo da tela: o recorte da Hero abre só por cima */
 .hero.is-anim { overflow-x: clip; overflow-y: visible; clip-path: inset(calc(-1 * var(--header-h)) 0 0 0); }
@@ -138,7 +138,7 @@ h1, h2, h3, p { margin: 0; }
 /* o título e os textos de baixo ficam à frente das partículas (a foto, que vem depois no HTML, continua por cima deles) */
 .hero.is-anim .hero__title, .hero.is-anim .hero__foot { position: relative; z-index: 2; }
 .hero.is-anim .hero__tag { z-index: 2; }
-.hero.is-anim .hero__portal { display: block; position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+.hero-fim.is-on .hero__portal { display: block; position: absolute; left: 0; top: -50%; z-index: 6; width: 100%; height: 200%; pointer-events: none; visibility: hidden; }
 .hero__star { position: absolute; z-index: 7; left: 0; top: 0; overflow: visible; fill: var(--blue); filter: drop-shadow(0 0 18px rgba(48,140,255,.55)) drop-shadow(0 0 48px rgba(48,140,255,.35)); pointer-events: none; visibility: hidden; will-change: transform; }
 
 /* Cards: sem animação, uma grelha simples logo a seguir ao hero */
@@ -181,13 +181,15 @@ h1, h2, h3, p { margin: 0; }
 /* Texto final da Hero ("A primeira chamada vem aí"): entra por cima do portal depois de o símbolo
    se desfocar. Título grande em cima à esquerda; estado, texto e botão em baixo à direita */
 .hero__finale { display: none; }
-.hero.is-anim .hero__finale { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(24px, 3.5vh, 36px); padding: clamp(40px, 8vh, 96px) max(24px, calc((100% - var(--wrap)) / 2)) clamp(36px, 7vh, 80px); color: var(--ink); visibility: hidden; }
+.hero-fim { display: none; }
+.hero-fim.is-on { display: block; position: relative; z-index: 2; min-height: calc(100svh - var(--header-h)); background: linear-gradient(180deg, var(--paper) 0, var(--mist) clamp(220px, 34vh, 360px)); }
+.hero-fim.is-on .hero__finale { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(24px, 3.5vh, 36px); padding: clamp(40px, 8vh, 96px) max(24px, calc((100% - var(--wrap)) / 2)) clamp(36px, 7vh, 80px); color: var(--ink); visibility: hidden; }
 .soon__title { font-weight: 400; font-size: clamp(48px, 8.1vw, 116px); line-height: .92; letter-spacing: -.055em; }
 .soon__line { display: block; }
 .soon__wd { display: inline-block; white-space: nowrap; }
 .soon__ltr { display: inline-block; will-change: opacity, filter; }
 /* luz azul a atravessar o título final (só com a animação ligada); a posição do fundo vem do JS */
-.hero.is-anim .soon__title .soon__ltr {
+.hero-fim.is-on .soon__title .soon__ltr {
   background-image: linear-gradient(90deg, var(--ink) 36%, #308cff 45%, #8cc4ff 50%, #308cff 55%, rgba(10, 22, 48, .16) 64%);
   background-repeat: no-repeat;
   -webkit-background-clip: text;
@@ -569,3 +571,32 @@ h1, h2, h3, p { margin: 0; }
 .hero__accoes .btn.hero__cta { margin-top: 0; }
 .hero__accoes .btn.hero__cta--sec { background: rgba(8,20,45,.55); border: 1px solid rgba(255,255,255,.6); box-shadow: none; }
 .hero__accoes .btn.hero__cta--sec:hover { background: rgba(8,20,45,.75); }
+
+/* O cartão inteiro dos três percursos é clicável: o link cobre todo o cartão */
+.path .link::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.path:has(.link:focus-visible) { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* clone do card durante a expansão: sem o borrão do rodapé, para a foto ficar igual à do cabeçalho */
+.card--exp .card__img::after { display: none; }
+
+/* voltar da página de um card: a foto já encolheu até ao card na outra página; aqui ela fica no mesmo sítio,
+   a tapar a Home enquanto esta arranca, e desvanece-se quando o prisma está pronto */
+html.volta body { background: var(--paper); }
+html.volta main { visibility: hidden; }
+html.volta.volta-fim main { visibility: visible; }
+html.volta body::before { content: ""; position: fixed; z-index: 40; left: var(--v-l); top: var(--v-t); width: var(--v-w); height: var(--v-h); border-radius: 20px; pointer-events: none; transition: opacity .4s ease;
+  background-image: var(--v-sombra), var(--v-bg); background-size: cover, cover; background-position: 0 0, var(--v-pos); background-repeat: no-repeat; }
+html.volta.volta-fim body::before { opacity: 0; }
+/* e a página do card apaga o texto antes de sair */
+html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
+
+/* O símbolo TIS em grãos 3D, no meio do anel de partículas da secção final (logo-tis.js) */
+.fim-logo { display: none; }
+.hero-fim.is-on .fim-logo { display: block; position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; }
+.fim-logo canvas { display: block; width: 100%; height: 100%; }
+
+/* sem o texto "A primeira chamada abriu": só o anel de partículas com o símbolo, que depois se dispersam */
+.hero-fim.is-on .hero__finale { display: none; }
+
+/* fade na saída da Hero: a base esbate-se na cor da secção seguinte, sem corte duro */
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; z-index: 30; pointer-events: none; opacity: calc(var(--saida, 0) * 2.2); background: linear-gradient(180deg, rgba(232,239,249,0) 0, var(--mist) 70%); }

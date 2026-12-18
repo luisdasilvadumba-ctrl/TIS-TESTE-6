@@ -21,13 +21,17 @@
   // Com o scroll, o hero fica fixo e segue para a 2.ª fase (os cards).
   mm.add("(max-width: 700px) and (prefers-reduced-motion: no-preference)", () => {
     const foto = document.querySelector(".hero__pill img");
-    const v = document.createElement("video");
-    Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, src: document.querySelector(".hero__media video").dataset.src, poster: foto.getAttribute("src") });
+    const v = document.createElement("canvas");
+    v.className = "hero__viva";
+    v.dataset.foto = foto.getAttribute("src");
+    v.setAttribute("role", "img");
     v.setAttribute("aria-label", foto.alt);
     foto.hidden = true;
     foto.after(v);
-    v.play().catch(() => {});
-    return () => { v.remove(); foto.hidden = false; };
+    window.heroViva(v);
+    const ver = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play() : v.pause()));
+    ver.observe(v);
+    return () => { ver.disconnect(); v.pause(); v.remove(); foto.hidden = false; };
   });
 
   mm.add({ desktop: "(min-width: 701px)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
@@ -35,9 +39,7 @@
     const hero = document.querySelector(".hero");
     const pill = hero.querySelector(".hero__pill");
     const media = hero.querySelector(".hero__media");
-    const img = media.querySelector("video"); // o vídeo principal da Hero
-    img.muted = true;
-    if (!img.src) img.src = img.dataset.src;
+    const img = window.heroViva(media.querySelector(".hero__viva")); // a foto animada da Hero (ver hero-viva.js)
     img.play().catch(() => {});
     const halves = hero.querySelectorAll(".hero__half");
     const W = pill.offsetWidth, H = pill.offsetHeight;
@@ -116,7 +118,8 @@
     const mix = (a, b, t) => a + (b - a) * t;
     // fracções da 2.ª fase (as mesmas da referência): rodar, afastar os cards, girar,
     // e depois o portal: abrir, texto final, partículas a dispersar
-    const T = { turn: [0.03, 0.26], gap: [0.26, 0.3], spin: [0.29, 0.65], open: [0.69, 0.83], blur: [0.84, 0.9], text: [0.88, 0.97], burst: [0.86, 0.97], end: 0.97 };
+    // sem portal: depois do último card (q = 0.65) o prisma fica um instante parado e a Hero larga o scroll fixo
+    const T = { turn: [0.03, 0.26], gap: [0.26, 0.3], spin: [0.29, 0.65], open: [9, 10], blur: [9, 10], text: [9, 10], burst: [9, 10], end: 0.68 };
 
     const spin = document.querySelector(".spin");
     const ring = spin.querySelector(".spin__ring");
@@ -175,7 +178,17 @@
     star.setAttribute("class", "hero__star");
     hero.appendChild(star);
     const portal = hero.querySelector(".hero__portal");
-    const finale = hero.querySelector(".hero__finale");
+    const finale = document.querySelector(".hero__finale");
+    const fim = finale.closest(".hero-fim");
+    // Para ver a Home sem a secção "A primeira chamada abriu" (anel de partículas + texto): SEM_FIM = true. Para a repor: false.
+    const SEM_FIM = true;
+    if (!SEM_FIM) fim.classList.add("is-on");
+    fim.insertBefore(portal, finale); // a tela das partículas passa para a secção final
+    fim.appendChild(star); // (o símbolo desenhado em SVG já não se usa: no centro está o de grãos 3D, logo-tis.js)
+    star.style.display = "none";
+    const logo = fim.querySelector(".fim-logo");
+    let fimA = 0; // quanto a secção final já entrou no ecrã (0..1): as partículas reorganizam-se com ele
+    let fimX = 0; // avanço (0..1) com que a secção final entra no ecrã
     const finaleTxt = finale.querySelector(".soon__txt");
     finale.querySelectorAll(".soon__line").forEach((line) => {
       if (line.dataset.done) return;
@@ -229,7 +242,7 @@ void main(){vec2 u=abs(gl_FragCoord.xy-c)/px;float q=pow(pow(u.x+1e-4,n)+pow(u.y
  gl_FragColor=vec4(col*a,a);}`);
       // contorno: partículas nos azuis da marca (#308CFF), mais claras na orla
       DUST = program(`
-attribute vec2 p;uniform vec2 r,c;uniform float n,R,px,t,b,k;varying vec4 col;
+attribute vec2 p;uniform vec2 r,c;uniform float n,R,px,t,b,k,g;varying vec4 col;varying float vb;
 float h(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}
 void main(){
  float a=p.x*6.2831853,w=p.y;vec2 d=vec2(cos(a),sin(a));
@@ -240,12 +253,13 @@ void main(){
  vec2 q=d*rad;
  q+=d*b*R*(h1*.75-.1)+vec2(sin(h2*40.+a*5.),cos(h1*40.+a*4.))*b*R*.22;
  gl_Position=vec4((c+q*px)*2./r-1.,0,1);
- gl_PointSize=px*mix(1.1,2.1,h2*w)*(1.+b*.5);
+ vb=g;
+ gl_PointSize=px*mix(1.1,2.1,h2*w)*(1.+b*.5)*(1.+g*2.4);
  float s=sin(a*2.+1.+t*.25)*.5+.5;
  vec3 cl=mix(vec3(.07,.35,.85),vec3(.19,.55,1.),smoothstep(.1,.75,w));
  cl=mix(cl,vec3(.42,.68,1.),smoothstep(.6,1.,w)*(.3+.7*s));
  float al=smoothstep(0.,.5,w)*(.3+.7*(sin(w*34.+a*9.+t)*.5+.5))*smoothstep(0.,.35,k)*pow(1.-b,1.3)*step(h1,1.-b*.5);
- col=vec4(cl*al,al);}`, "precision mediump float;varying vec4 col;void main(){if(length(gl_PointCoord-.5)>.5)discard;gl_FragColor=col;}");
+ col=vec4(cl*al,al);}`, "precision mediump float;varying vec4 col;varying float vb;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=col*(1.-smoothstep(.5-.5*clamp(vb,0.,1.)-.01,.5,d))*(1.-.45*clamp(vb,0.,1.));}");
       fillBuf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, fillBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -393,7 +407,7 @@ void main(){
     const sizePortal = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       portal.width = Math.round(M.W * dpr);
-      portal.height = Math.round(M.H * dpr);
+      portal.height = Math.round(M.H * 2 * dpr); // o dobro da altura: margem de meio ecrã acima e abaixo, para as partículas soltas não serem cortadas
       if (gl) gl.viewport(0, 0, portal.width, portal.height);
       rimCanvas.width = Math.round(rimCanvas.clientWidth * dpr);
       rimCanvas.height = Math.round(rimCanvas.clientHeight * dpr);
@@ -409,7 +423,7 @@ void main(){
       const [cx, cy] = portalCenter();
       const ringR = Math.min(M.W, M.H) * 0.42;
       const R = mix(M.ch * 0.06, ringR, ss(seg(o, 0, 0.8)));
-      const n = mix(0.56, 2, ss(seg(o, 0.38, 0.85))); // 0.56: estrela de 4 pontas · 2: círculo
+      const n = mix(5, 14, ss(seg(o, 0.1, 0.7))); // forma de quadrado: cantos arredondados que se vão afiando (5 → 14)
       const cover = Math.pow(seg(o, 0.5, 1), 2.2);
       const c = [cx * dpr, (M.H - cy) * dpr];
       gl.clearColor(0, 0, 0, 0);
@@ -420,7 +434,7 @@ void main(){
       gl.uniform2f(FILL.u.r, portal.width, portal.height);
       gl.uniform2f(FILL.u.c, c[0], c[1]);
       gl.uniform1f(FILL.u.px, dpr);
-      gl.uniform1f(FILL.u.n, mix(n, 1, seg(o, 0.5, 0.75)));
+      gl.uniform1f(FILL.u.n, n);
       gl.uniform1f(FILL.u.R, R * (1 + o * 0.06) + cover * (M.W + M.H) * 1.2);
       gl.uniform1f(FILL.u.g, seg(q, 0.83, 0.93));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -440,31 +454,60 @@ void main(){
         gl.drawArrays(gl.POINTS, 0, NA * NB);
       }
     };
-    // símbolo por cima do portal (no mesmo sítio e tamanho do símbolo do card) e, no fim, desfoca-se
-    const renderFinale = (q) => {
-      const o = seg(q, ...T.open);
-      const on = q >= T.open[0];
-      lastMark.style.visibility = on ? "hidden" : "";
-      // o símbolo não está estampado no card: só nasce quando a estrela do portal já está grande e
-      // clara por dentro (cresce e sai do desfoque)
-      const ap = on ? ss(seg(q, 0.745, 0.78)) : 0;
-      star.style.visibility = on ? "visible" : "hidden";
-      if (on) {
-        const size = Math.min(220, Math.max(110, window.innerWidth * 0.16));
-        const [cx, cy] = portalCenter();
-        star.style.width = star.style.height = size + "px";
-        star.style.transform = `translate3d(${(cx - size / 2).toFixed(1)}px,${(cy - size / 2).toFixed(1)}px,0) scale(${(mix(0.55, 1, ap) * mix(1, 0.7, ss(seg(q, 0.72, 0.84)))).toFixed(4)})`;
+    // O anel de partículas com o símbolo TIS ao centro (como no portal), que se dispersa quando o texto final entra
+    let fimDesenhado = false;
+    const drawFim = (time) => {
+      if (SEM_FIM) return;
+      const r = fim.getBoundingClientRect();
+      const a = ss(clamp((window.innerHeight - r.top) / (window.innerHeight - header)));
+      if (a !== fimA) { fimA = a; renderStar(); }
+      // reorganiza-se à entrada (de nuvem solta a anel) e dispersa-se mais tarde
+      const b = Math.max(0.8 * (1 - a), seg(fimX, 0.25, 0.7));
+      if (!gl || r.bottom < -M.H * 0.5 || r.top > window.innerHeight + M.H * 0.5 || b >= 1) {
+        if (fimDesenhado) { portal.style.visibility = "hidden"; fimDesenhado = false; }
+        return;
       }
-      // depois das partículas, o símbolo desfoca-se e desaparece...
-      const bl = on ? ss(seg(q, ...T.blur)) : 0;
-      const bv = bl * 26 + (1 - ap) * 12;
-      star.style.filter = bv > 0.05 ? `blur(${bv.toFixed(1)}px)` : "";
+      fimDesenhado = true;
+      portal.style.visibility = "visible";
+      const [cx, cy] = portalCenter();
+      const ringR = Math.min(M.W, M.H) * 0.42;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(DUST.P);
+      gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(DUST.u.r, portal.width, portal.height);
+      gl.uniform2f(DUST.u.c, cx * dpr, (1.5 * M.H - cy) * dpr);
+      gl.uniform1f(DUST.u.g, Math.max(1 - a, seg(fimX, 0.2, 0.6) * 0.7)); // desfocadas ao aparecer e ao dispersar
+      gl.uniform1f(DUST.u.px, dpr);
+      gl.uniform1f(DUST.u.n, 2);
+      gl.uniform1f(DUST.u.R, ringR * 1.06);
+      gl.uniform1f(DUST.u.t, time);
+      gl.uniform1f(DUST.u.b, b);
+      gl.uniform1f(DUST.u.k, ss(seg(a, 0, 0.75)));
+      gl.drawArrays(gl.POINTS, 0, NA * NB);
+    };
+    // símbolo por cima do portal (no mesmo sítio e tamanho do símbolo do card) e, no fim, desfoca-se
+    // o símbolo TIS ao centro do anel: forma-se com as partículas (sai do desfoque) e, depois delas, desfoca-se e desaparece
+    const renderStar = () => {
+      const ap = ss(seg(fimA, 0.2, 1));
+      const bl = ss(seg(fimX, 0.2, 0.45));
       const so = ap * (1 - bl);
-      star.style.opacity = so < 1 ? so.toFixed(3) : "";
-      hero.style.background = o >= 1 ? "var(--mist)" : "";
+      const size = Math.round(Math.min(window.innerHeight * 0.46, 400, window.innerWidth * 0.5));
+      const [cx, cy] = portalCenter();
+      window.__logoP = Math.min(ap, 1 - bl); // monta-se com as partículas e desfaz-se em grãos quando elas se dispersam
+      logo.style.visibility = so > 0.005 ? "visible" : "hidden";
+      logo.style.width = logo.style.height = size + "px";
+      logo.style.transform = `translate3d(${(cx - size / 2).toFixed(1)}px,${(cy - size / 2).toFixed(1)}px,0)`;
+      const bv = bl * 14 + (1 - ap) * 10;
+      logo.style.filter = bv > 0.05 ? `blur(${bv.toFixed(1)}px)` : "";
+      logo.style.opacity = so < 1 ? so.toFixed(3) : "";
+    };
+    const renderFinale = (q) => {
+      renderStar();
       // ...e, no mesmo sítio, entra o texto final: o título letra a letra (a sair do desfoque),
       // depois o texto e o botão
-      const x = seg(q, ...T.text);
+      const x = seg(fimX, 0.28, 0.75);
       finale.style.visibility = x > 0 ? "visible" : "hidden";
       letters.forEach((l, i) => {
         const v = ss(seg(x * 1.6, i / letters.length * 0.9, i / letters.length * 0.9 + 0.45));
@@ -486,6 +529,7 @@ void main(){
     // a barra acompanha os cards: marca o link da página que está no card da frente
     const navLinks = [...document.querySelectorAll(".site-header .nav a:not(.btn)")];
     let marcado = "./";
+    let saiu = false; // a Hero já largou o scroll fixo e está a sair: a barra fica em "Home"
     const marcar = (href) => {
       if (href === marcado) return;
       marcado = href;
@@ -604,7 +648,7 @@ void main(){
         ring.style.transform = `translateZ(${-r}px) rotateY(${-a * STEP}deg)`;
         photoFace.style.transform = `rotateY(${3 * STEP}deg) translateZ(${r}px)`;
         const frente = Math.round(Math.max(0, a));
-        if (!(on && u < 0.6) && q < T.open[0] + 0.05) marcar(cards[frente].querySelector(".card__link").getAttribute("href"));
+        if (!saiu && !(on && u < 0.6) && q < T.open[0] + 0.05) marcar(cards[frente].querySelector(".card__link").getAttribute("href"));
         cards.forEach((c, n) => {
           c.inert = n !== Math.round(Math.max(0, a));
           c.style.transform = `rotateY(${n * STEP}deg) translateZ(${r}px)`;
@@ -627,7 +671,7 @@ void main(){
     // HOLD: a foto aberta e os textos ficam a ler-se; PHASE2: cards (a abertura é automática, acima)
     // A parte do portal (a partir do fim da rotação) leva muito mais scroll, para a animação ser calma
     // e dar tempo de a assimilar: aqui, cerca de 2,4 vezes mais devagar do que o resto
-    const SLOW_FROM = 0.83, SLOW = 3;
+    const SLOW_FROM = 0.65, SLOW = 3;
     const LEN_A = (SLOW_FROM - T.turn[0]) * 7.5, LEN_B = (T.end - SLOW_FROM) * 7.5 * SLOW;
     const HOLD = 0.5, PHASE2 = LEN_A + LEN_B;
     const tl2 = gsap.timeline({
@@ -645,6 +689,29 @@ void main(){
     });
     tl2.to({}, { duration: HOLD + PHASE2 }, 0); // só dá a duração; o desenho é feito em drive()
     render2();
+    // Depois do último card: a Hero solta-se e sobe com scroll normal, a desfocar-se, e a secção final entra por baixo
+    const fimTriggers = [
+      ScrollTrigger.create({
+        start: () => tl2.scrollTrigger.end, end: () => tl2.scrollTrigger.end + Math.round(window.innerHeight * 0.85),
+        onUpdate: (s) => {
+          hero.style.filter = s.progress > 0.01 ? `blur(${(s.progress * 18).toFixed(1)}px)` : "";
+          // o fundo da Hero passa devagar à cor da secção seguinte: sem linha entre as duas
+          hero.style.setProperty("--saida", s.progress.toFixed(3));
+          hero.parentElement.style.background = s.progress > 0.01 ? "var(--mist)" : ""; // o bordo desfocado da Hero não deixa ver o fundo claro da página
+          hero.style.background = s.progress > 0.01 ? `color-mix(in srgb, var(--paper) ${(Math.max(0, 1 - s.progress * 2.2) * 100).toFixed(1)}%, var(--mist))` : "";
+          saiu = s.progress > 0.01;
+          marcar(saiu ? "./" : lastCard.querySelector(".card__link").getAttribute("href")); // a barra volta a "Home" ao sair do prisma
+        },
+        onLeaveBack: () => { hero.style.filter = ""; hero.style.background = ""; hero.style.setProperty("--saida", "0"); hero.parentElement.style.background = ""; },
+      }),
+      ...(SEM_FIM ? [] : [
+      ScrollTrigger.create({
+        trigger: fim, start: `top top+=${header}`, end: () => "+=" + Math.round(window.innerHeight * 1.5), pin: true, anticipatePin: 1,
+        onUpdate: (s) => { fimX = s.progress; renderFinale(q2); },
+        onRefresh: (s) => { fimX = s.progress; renderFinale(q2); },
+      })
+      ]),
+    ];
     // Um só ciclo por frame: lê o tempo (já suavizado) da linha de tempo e desenha tudo a partir dele.
     // Assim nada fica preso depois de o ecrã mudar de tamanho ou de um salto de scroll.
     // Clique nos cards: o teste de toque do navegador falha com o prisma 3D parado de frente (o card
@@ -656,27 +723,102 @@ void main(){
       const r = c.getBoundingClientRect();
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? c : null;
     };
-    // ao clicar num card corre a mesma abertura do portal (a do último card), agora no tempo, e só
-    // depois se muda para a página da subsecção
-    const ABRIR = 2.2; // segundos: a forma abre e as partículas dispersam-se
-    let abrindo = null;
+    // ao clicar num card, a foto expande-se até ao tamanho do cabeçalho da página de destino
+    // (o mesmo que o cabeçalho dessa página tem) e só depois se muda de página; ali o scroll é normal
+    const DUR = 1.4;
+    let abrindo = null, cobertura = null;
+    const expandir = (c, href) => {
+      abrindo = { href };
+      window.__lenis?.stop();
+      const r = c.getBoundingClientRect();
+      {
+        // guarda de onde veio e como é o card, para a página de destino poder voltar aos cards
+        // ao fazer scroll para cima: é ela que encolhe a foto até aqui, sem esperar que a Home recarregue
+        const im = c.querySelector(".card__img");
+        const ci = getComputedStyle(im || c);
+        try {
+          sessionStorage.setItem("tis-volta", JSON.stringify({
+            i: cards.indexOf(c), href: new URL(href, location.href).pathname, home: location.pathname,
+            rect: [r.left, r.top, r.width, r.height], vw: window.innerWidth, vh: window.innerHeight, bg: ci.backgroundImage, pos: im ? ci.backgroundPosition : "50% 50%", sombra: !!im,
+          }));
+        } catch (e) { /* sem armazenamento */ }
+        const pre = document.createElement("link"); // a página de destino vai carregando enquanto a foto cresce
+        pre.rel = "prefetch"; pre.href = href; document.head.appendChild(pre);
+      }
+      const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 80;
+      const H = Math.min(640, window.innerHeight - hh);
+      const caixa = document.createElement("div");
+      caixa.style.cssText = `position:fixed;inset:0;z-index:40;pointer-events:none;`;
+      const papel = document.createElement("div");
+      papel.style.cssText = "position:absolute;inset:0;background:var(--paper);opacity:0";
+      const clone = c.cloneNode(true);
+      clone.classList.add("card--exp");
+      clone.removeAttribute("inert");
+      clone.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;min-height:0;margin:0;transform:none;opacity:1;overflow:hidden;border-radius:20px;will-change:left,top,width,height;`;
+      clone.querySelector(".card__img").style.setProperty("--sem-borrao", "1");
+      const sombra = document.createElement("div");
+      sombra.style.cssText = "position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(4,12,29,.82) 0%,rgba(4,12,29,.45) 50%,rgba(4,12,29,.08) 100%)";
+      if (c.classList.contains("card--5")) sombra.style.background = "none";
+      clone.appendChild(sombra);
+      caixa.append(papel, clone);
+      document.body.appendChild(caixa);
+      cobertura = caixa;
+      const fora = clone.querySelectorAll(".card__body, .card__shade, .card__deco");
+      const tl = gsap.timeline({ onComplete: () => { window.location.href = href; } });
+      // a foto assenta no enquadramento do cabeçalho de destino (o de Programas é um pouco mais alto)
+      if (c.classList.contains("card--2")) tl.to(clone.querySelector(".card__img"), { backgroundPosition: "50% 72%", duration: DUR, ease: "power2.inOut" }, 0);
+      tl.to(clone, { left: 0, top: hh, width: window.innerWidth, height: H, borderRadius: 0, duration: DUR, ease: "power2.inOut" }, 0)
+        .to(fora, { opacity: 0, duration: 0.16, ease: "power1.out" }, 0) // o rodapé do card (sombra, pontos, texto) sairia esticado se ficasse enquanto cresce
+        .to(sombra, { opacity: 1, duration: DUR * 0.7, ease: "sine.inOut" }, DUR * 0.2)
+        .to(papel, { opacity: 1, duration: DUR * 0.6, ease: "sine.inOut" }, DUR * 0.4);
+    };
     const aoClicar = (e) => {
       const ligacao = e.target.closest(".card a.card__link");
       const c = ligacao ? ligacao.closest(".card") : cardEm(e);
       if (!c || c.inert) return;
       const { href } = c.querySelector(".card__link");
       if (e.metaKey || e.ctrlKey || e.shiftKey) { if (!ligacao) window.open(href, "_blank", "noopener"); return; }
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault();
-      if (!abrindo) { abrindo = { href, t0: gsap.ticker.time, foi: false }; hero.classList.add("is-abrindo"); }
+      if (!abrindo) expandir(c, href);
     };
-    // quem volta atrás no navegador encontra a Hero sem o portal aberto
-    const aoVoltar = () => { abrindo = null; hero.classList.remove("is-abrindo"); portal.style.visibility = "hidden"; };
+    // quem volta atrás no navegador encontra a Hero como estava (sem a foto expandida por cima)
+    const aoVoltar = () => { abrindo = null; cobertura?.remove(); cobertura = null; window.__lenis?.start(); };
+    window.addEventListener("pagehide", () => { cobertura?.remove(); cobertura = null; });
     window.addEventListener("pageshow", aoVoltar);
+    // Vindo da página de um card (scroll para cima no topo dela): põe o prisma com esse card à frente
+    // e a foto do cabeçalho encolhe até ele
+    const voltarAoCard = () => {
+      let g = null;
+      try { if (sessionStorage.getItem("tis-volta-go")) g = JSON.parse(sessionStorage.getItem("tis-volta")); sessionStorage.removeItem("tis-volta-go"); } catch (e) { /* sem armazenamento */ }
+      if (!g || !cards[g.i]) { document.documentElement.classList.remove("volta"); return; }
+      const st = tl2.scrollTrigger;
+      const q = T.spin[0] + (g.i / (cards.length - 1)) * (T.spin[1] - T.spin[0]);
+      const xs = q <= SLOW_FROM ? ((q - T.turn[0]) / (SLOW_FROM - T.turn[0])) * LEN_A : LEN_A + ((q - SLOW_FROM) / (T.end - SLOW_FROM)) * LEN_B;
+      const tt = HOLD + xs;
+      const y = st.start + (tt / (HOLD + PHASE2)) * (st.end - st.start);
+      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+      tl2.time(tt);
+      let n = 0;
+      // o prisma já está com o card à frente: a foto do card (posta por cima durante o carregamento) desvanece-se
+      const espera = () => {
+        if (++n < 4) { requestAnimationFrame(espera); return; }
+        const h = document.documentElement;
+        h.classList.add("volta-fim");
+        setTimeout(() => h.classList.remove("volta", "volta-fim"), 450);
+      };
+      requestAnimationFrame(espera);
+    };
+    // sem esperar pelo fim do carregamento da página (imagens, vídeo): o encolher começa logo
+    if (sessionStorage.getItem("tis-volta-go")) { ScrollTrigger.refresh(); setTimeout(voltarAoCard, 0); }
+    // quem volta atrás no navegador e a Home vem guardada (sem recarregar): a foto já chegou ao card na outra página
+    window.addEventListener("pageshow", (e) => { if (e.persisted && sessionStorage.getItem("tis-volta-go")) { sessionStorage.removeItem("tis-volta-go"); aoVoltar(); } });
     const aoMover = (e) => { hero.style.cursor = cardEm(e) ? "pointer" : ""; };
     hero.addEventListener("click", aoClicar);
     hero.addEventListener("pointermove", aoMover);
 
     const drive = (time, dt) => {
+      if (abrindo) return; // durante a expansão só ela mexe: assim não há nada a competir pelos frames
       const tt = tl2.time();
       // quem já está mais abaixo (scroll rápido ou página recarregada) encontra a abertura feita
       if (q2 > T.turn[0] && autoTl.progress() < 1) autoTl.progress(1);
@@ -688,12 +830,7 @@ void main(){
       glide(time, dt);
       // o portal mexe-se sozinho (partículas), por isso desenha-se a cada frame enquanto se vê
       const st = tl2.scrollTrigger;
-      if (abrindo) {
-        const v = clamp((time - abrindo.t0) / ABRIR);
-        drawPortal(mix(T.open[0] + 0.001, T.burst[1], v), time);
-        if (v >= 1 && !abrindo.foi) { abrindo.foi = true; window.location.href = abrindo.href; }
-      } else if (q2 > T.open[0] && st && window.scrollY < st.end + window.innerHeight) drawPortal(q2, time);
-      else if (q2 <= T.open[0]) portal.style.visibility = "hidden";
+      drawFim(time);
       // pontos de meio-tom: entram com a foto na abertura e só existem na 1.ª parte da Hero
       // (a foto aberta tapa-os; quando ela começa a encolher até virar card, já não estão lá)
       const rimA = q2 > T.turn[0] ? 0 : (+gsap.getProperty(img, "opacity") || 0) * (1 - seg(p, 0.85, 1));
@@ -711,6 +848,8 @@ void main(){
       autoTl.kill();
       tl2.scrollTrigger?.kill();
       tl2.kill();
+      fimTriggers.forEach((t) => t.kill());
+      fim.classList.remove("is-on");
       gsap.ticker.remove(drive);
       window.removeEventListener("pageshow", aoVoltar);
       ScrollTrigger.removeEventListener("refreshInit", measure);
@@ -721,6 +860,7 @@ void main(){
       hero.classList.remove("is-anim");
       [media, ticker, stage, impact, ...impactParts, ...covered, ...firstText, portal, finale, finaleTxt, lastMark, hero, ...letters].forEach((el) => { el.style.cssText = ""; });
       star.remove();
+      hero.appendChild(portal); // volta à Hero, onde estava
       photoFace.remove();
       img.pause();
       view.style.perspective = "";

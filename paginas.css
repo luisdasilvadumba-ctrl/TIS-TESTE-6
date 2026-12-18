@@ -410,3 +410,16 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .pg-sec[id] { scroll-margin-top: var(--header-h, 80px); }
 .ligacao-fase { color: inherit; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: rgba(48,140,255,.45); }
 .ligacao-fase:hover { text-decoration-color: currentColor; }
+
+
+/* ---- Topo com foto (as 4 páginas dos cards): é o mesmo tamanho a que o card se expande ao clicar ---- */
+.pg-main .pg-topo--foto { background-color: #06142e; background-size: cover; background-repeat: no-repeat; }
+.pg-main .pg-topo--foto::before { display: none; }
+.pg-main .pg-topo--incubadora { background-image: linear-gradient(90deg, rgba(4,12,29,.82) 0%, rgba(4,12,29,.45) 50%, rgba(4,12,29,.08) 100%), url(assets/card-figma/incubadora.jpg); background-position: 50% 50%; }
+.pg-main .pg-topo--programas { background-image: linear-gradient(90deg, rgba(4,12,29,.82) 0%, rgba(4,12,29,.45) 50%, rgba(4,12,29,.08) 100%), url(assets/card-figma/programas.jpg?v=2); background-position: 50% 72%; }
+.pg-main .pg-topo--oportunidades { background-image: linear-gradient(90deg, rgba(4,12,29,.82) 0%, rgba(4,12,29,.45) 50%, rgba(4,12,29,.08) 100%), url(assets/card-figma/oportunidades.jpg); background-position: 50% 0; }
+.pg-main .pg-topo--parcerias { background-image: var(--grad-blue); }
+.pg-main .pg-topo--foto .pg-topo__in > * { animation: topo-entra .7s .15s both cubic-bezier(.23,1,.32,1); }
+@keyframes topo-entra { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .pg-main .pg-topo--foto .pg-topo__in > * { animation: none; } }
+@media (max-width: 900px) { .pg-main .pg-topo--foto { background-image: none; } .pg-main .pg-topo--incubadora { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/card-figma/incubadora.jpg); } .pg-main .pg-topo--programas { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/card-figma/programas.jpg?v=2); } .pg-main .pg-topo--oportunidades { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/card-figma/oportunidades.jpg); } .pg-main .pg-topo--parcerias { background-image: var(--grad-blue); } }

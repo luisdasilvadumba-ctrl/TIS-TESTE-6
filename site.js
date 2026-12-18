@@ -90,3 +90,67 @@
   window.chamadas = { estadoDe, actualizar };
   actualizar();
 })();
+
+
+// Quem chegou aqui a partir de um card da Home e continua a fazer scroll para cima, já no topo,
+// volta aos cards (a foto do cabeçalho encolhe até ao card, do outro lado)
+(() => {
+  let g = null;
+  try { g = JSON.parse(sessionStorage.getItem("tis-volta") || "null"); } catch (e) { return; }
+  const topo = document.querySelector(".pg-topo--foto");
+  if (!g || !topo || new URL(g.href, location.origin).pathname !== location.pathname) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let pronto = false, esp = null, acc = 0, feito = false, y0 = null;
+  // só vale depois de se estar no topo um instante: o balanço do scroll que chega ao topo não conta
+  const arma = () => { clearTimeout(esp); pronto = false; acc = 0; if (window.scrollY <= 0) esp = setTimeout(() => { pronto = true; }, 450); };
+  const vai = () => {
+    if (feito) return;
+    feito = true;
+    const cs = getComputedStyle(topo), r0 = topo.getBoundingClientRect();
+    const mesmoEcra = g.rect && Math.abs(g.vw - innerWidth) < 2 && Math.abs(g.vh - innerHeight) < 2;
+    try { sessionStorage.setItem("tis-volta-go", "1"); } catch (e) { /* sem armazenamento */ }
+    const sair = () => {
+      const daHome = document.referrer && new URL(document.referrer).pathname === g.home && history.length > 1;
+      // se veio da Home, volta atrás (o navegador devolve a Home como estava); senão abre-a
+      if (daHome) { history.back(); setTimeout(() => { location.href = g.home; }, 1500); } else location.href = g.home;
+    };
+    if (!g.rect || !mesmoEcra) { document.documentElement.classList.add("a-voltar"); setTimeout(sair, 200); return; }
+    // a foto do cabeçalho encolhe até ao sítio do card, nesta página, e só depois se muda de página
+    const dur = 1100, ease = "cubic-bezier(.65,0,.35,1)", f = { duration: dur, easing: ease, fill: "both" };
+    const url = (cs.backgroundImage.match(/url\([^)]*\)/) || [cs.backgroundImage])[0];
+    const posDest = cs.backgroundPosition.split(",").pop().trim();
+    const [l, t, w, h] = g.rect;
+    const caixa = document.createElement("div");
+    caixa.style.cssText = "position:fixed;inset:0;z-index:40;pointer-events:none";
+    const papel = document.createElement("div");
+    papel.style.cssText = "position:absolute;inset:0;background:var(--paper)";
+    const foto = document.createElement("div");
+    foto.style.cssText = `position:absolute;overflow:hidden;background:${g.bg} ${posDest}/cover no-repeat;`;
+    const sDest = document.createElement("div");
+    sDest.style.cssText = "position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,12,29,.82) 0%,rgba(4,12,29,.45) 50%,rgba(4,12,29,.08) 100%)";
+    if (url === cs.backgroundImage) sDest.style.background = "none";
+    const sCard = document.createElement("div");
+    sCard.style.cssText = "position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)";
+    if (!g.sombra) sCard.style.background = "none";
+    foto.append(sDest, sCard);
+    caixa.append(papel, foto);
+    document.body.appendChild(caixa);
+    document.documentElement.classList.add("a-voltar");
+    papel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.6, easing: "ease-in-out", fill: "both" });
+    foto.animate([
+      { left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", height: r0.height + "px", borderRadius: "0px", backgroundPosition: posDest },
+      { left: l + "px", top: t + "px", width: w + "px", height: h + "px", borderRadius: "20px", backgroundPosition: g.pos },
+    ], f).onfinish = sair;
+    sDest.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * 0.6, easing: "ease-in-out", fill: "both" });
+    sCard.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.6, delay: dur * 0.4, easing: "ease-in-out", fill: "both" });
+  };
+  window.addEventListener("scroll", arma, { passive: true });
+  arma();
+  window.addEventListener("wheel", (e) => {
+    if (e.deltaY > 0) { acc = 0; return; }
+    if (pronto && window.scrollY <= 0) { acc -= e.deltaY; if (acc > 40) vai(); }
+  }, { passive: true });
+  window.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener("touchmove", (e) => { if (pronto && window.scrollY <= 0 && y0 !== null && e.touches[0].clientY - y0 > 70) vai(); }, { passive: true });
+  window.addEventListener("keydown", (e) => { if (pronto && window.scrollY <= 0 && (e.key === "ArrowUp" || e.key === "PageUp")) vai(); });
+})();
