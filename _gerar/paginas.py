@@ -109,7 +109,7 @@ def banda(r, caminho):
 def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None):
     """caminho: 'programas/' -> programas/index.html; base: prefixo fixo (só na 404)."""
     r = "../" * caminho.count("/") if base is None else base
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=4", *scripts))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=7", *scripts))
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -121,7 +121,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=205">
-  <link rel="stylesheet" href="{r}paginas.css?v=32">
+  <link rel="stylesheet" href="{r}paginas.css?v=36">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -138,12 +138,13 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None):
     destino.write_text(html, encoding="utf-8")
 
 
-def topo(r, etiqueta, titulo, lead="", migalhas=(), extra=""):
+def topo(r, etiqueta, titulo, lead="", migalhas=(), extra="", foto=""):
     nav = ""
     if migalhas:
         lis = "".join(f'<li><a href="{r}{u}">{n}</a></li>' for u, n in migalhas)
         nav = f'<nav class="migalhas" aria-label="Caminho"><ol>{lis}</ol></nav>'
-    return f'''    <section class="pg-topo"><div class="pg-topo__in">
+    cls = f" pg-topo--foto pg-topo--{foto}" if foto else ""
+    return f'''    <section class="pg-topo{cls}"><div class="pg-topo__in">
       {nav}<p class="eyebrow">{etiqueta}</p>
       <h1>{titulo}</h1>
       {f'<p class="lead">{lead}</p>' if lead else ''}{extra}
@@ -226,7 +227,7 @@ def percurso(r):
 # ================= A Incubadora =================
 pagina("incubadora/", "A Incubadora", "Missão, prioridades, actuação da TIS, percurso e perguntas frequentes.", lambda r:
     topo(r, "A Incubadora", "Ligar quem cria soluções a quem tem o problema.",
-         "A Incubadora junta startups e equipas angolanas a organizações com desafios reais, com mentoria e engenharia da TIS.")
+         "A Incubadora junta startups e equipas angolanas a organizações com desafios reais, com mentoria e engenharia da TIS.", foto="incubadora")
     + sec('<p class="aviso">Texto de trabalho. A missão, os valores e o nome da unidade aguardam validação institucional.</p>'
           '<div class="dupla"><div><p class="eyebrow">Missão</p><h2>Validar antes de crescer.</h2></div>'
           '<p class="dupla__texto">Ajudar equipas angolanas a validar soluções digitais com clientes, antes de crescer.</p></div>'
@@ -267,7 +268,7 @@ def comparacao(r):
             f'<span>Condições e apoio</span><span>Próximo passo</span></div><ol>{corpo}</ol></div>')
 
 pagina("programas/", "Programas", "Compare as vias de entrada: incubação, Fast Track e Studio.", lambda r:
-    topo(r, "Programas", "Três vias, conforme a maturidade da solução.", "Compare a fase de entrada, o apoio e as condições de cada via.")
+    topo(r, "Programas", "Três vias, conforme a maturidade da solução.", "Compare a fase de entrada, o apoio e as condições de cada via.", foto="programas")
     + sec('<p class="aviso">Redacção pública sujeita a validação pela área.</p>' + comparacao(r))
     + sec('<p class="eyebrow">Studio</p><h2>Co-criação selectiva de novos produtos com a TIS.</h2>'
           '<p class="pg-sec__intro">O Studio não tem candidaturas abertas ao público. A participação é por convite ou selecção, e o estado desta via segue o que for aprovado pela Incubadora.</p>'
@@ -308,7 +309,7 @@ programa("fast-track", "Fast Track", "Para equipas com um produto demonstrável 
 
 # ================= Oportunidades =================
 pagina("oportunidades/", "Oportunidades", "Chamadas abertas, anunciadas e encerradas, com público, critérios e prazos.", lambda r:
-    topo(r, "Oportunidades", "Chamadas de candidatura.", "Abra uma ficha para ver para quem é, os critérios e o prazo. Candidata-se sem criar conta.")
+    topo(r, "Oportunidades", "Chamadas de candidatura.", "Abra uma ficha para ver para quem é, os critérios e o prazo. Candidata-se sem criar conta.", foto="oportunidades")
     + sec('<p class="aviso">Chamadas fictícias, para demonstrar o protótipo. Os prazos estão em hora de Angola (WAT).</p>'
           f'<p class="aviso" data-sem-abertas hidden>Neste momento não há chamadas abertas. <a class="seta" href="{r}programas/">Conheça os programas →</a></p>'
           '<div class="filtro"><h2 class="filtro__titulo">Filtrar por estado</h2><div class="filtro__opcoes" role="group" aria-label="Filtrar por estado">'
@@ -425,7 +426,7 @@ def propor(r, t):
     return seta(f"{r}parcerias/propor/?tipo={t}", "Pedir conversa" if t == "onpremises" else "Propor")
 
 pagina("parcerias/", "Empresas e parceiros", "Desafios, parcerias institucionais, incubação on-premises e necessidades de PME.", lambda r:
-    topo(r, "Empresas e parceiros", "Quatro formas de trabalhar com a TIS.", "Escolha a modalidade: a intenção segue pré-seleccionada no formulário. A recepção de um pedido não constitui aceitação de uma PoC.")
+    topo(r, "Empresas e parceiros", "Quatro formas de trabalhar com a TIS.", "Escolha a modalidade: a intenção segue pré-seleccionada no formulário. A recepção de um pedido não constitui aceitação de uma PoC.", foto="parcerias")
     + sec(cartoes([("01", "Propor um desafio", "Traz o problema e o resultado esperado de um piloto. A TIS avalia o enquadramento e procura quem o possa resolver.", propor(r, "desafio")),
                    ("02", "Parceria institucional", "Contribui com talento, mentoria, conhecimento, espaço ou patrocínio. A forma de participação é acordada caso a caso.",
                     propor(r, "institucional") + seta(f"{r}parcerias/propor/?tipo=patrocinio", "Patrocinar")),
