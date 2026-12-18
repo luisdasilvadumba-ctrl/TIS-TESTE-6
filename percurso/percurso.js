@@ -8,20 +8,20 @@
 const host = document.getElementById('incubadora');
 
 const FASES = [
-  { forma: 'Ideia em bruto', fundo: '#f5f8fd', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#52b6ff' },
-  { nome: 'Descoberta', destino: 'incubadora/#descoberta', etiqueta: 'Critérios de entrada', atalho: 'programas/', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
+  { forma: 'Ideia em bruto', fundo: '#ffffff', fim: '#ffffff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#52b6ff' },
+  { nome: 'Descoberta', destino: 'incubadora/#descoberta', etiqueta: 'Critérios de entrada', atalho: 'programas/', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', fim: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
     gancho: 'Antes do código, o problema.',
     texto: 'Que problema vais resolver, e quem o sente? Aqui uma ideia solta ganha contornos e fica claro o que vale a pena testar primeiro.' },
-  { nome: 'Incubação', destino: 'programas/incubacao/', etiqueta: 'Entrada gratuita', atalho: 'oportunidades/incubacao-turma-2027/', entra: 'Problema definido', forma: 'Protótipo', fundo: '#1d63d6', tinta: '#ffffff', ponto: '#ffffff', destaque: '#8ff0ff',
+  { nome: 'Incubação', destino: 'programas/incubacao/', etiqueta: 'Entrada gratuita', atalho: 'oportunidades/incubacao-turma-2027/', entra: 'Problema definido', forma: 'Protótipo', fundo: '#0b2a63', fim: '#123c7c', brilho: 0.38, tinta: '#ffffff', ponto: '#ffffff', destaque: '#8ff0ff',
     gancho: 'Constrói com a TIS ao teu lado.',
     texto: 'Mentoria e engenharia ajudam-te a validar o problema e o produto, até teres um protótipo nas mãos. A entrada prevista é gratuita e sem cedência de capital.' },
-  { nome: 'Validação com cliente', destino: 'incubadora/#validacao', etiqueta: 'Prova de conceito', atalho: 'parcerias/propor/?tipo=desafio', entra: 'Protótipo', forma: 'Solução validada', fundo: '#f5f8fd', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#10b981',
+  { nome: 'Validação com cliente', destino: 'incubadora/#validacao', etiqueta: 'Prova de conceito', atalho: 'parcerias/propor/?tipo=desafio', entra: 'Protótipo', forma: 'Solução validada', fundo: '#2360b6', fim: '#3281f0', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#10b981',
     gancho: 'Hora da verdade: um cliente real.',
     texto: 'A tua solução enfrenta um problema concreto numa prova de conceito: um teste acordado com um cliente, para saber se responde ao que ele precisa.' },
-  { nome: 'Aceleração', destino: 'incubadora/#aceleracao', etiqueta: 'Fast Track', atalho: 'programas/fast-track/', entra: 'Solução validada', forma: 'Produto pronto a operar', fundo: '#1d63d6', tinta: '#ffffff', ponto: '#ffffff', destaque: '#ffb454',
+  { nome: 'Aceleração', destino: 'incubadora/#aceleracao', etiqueta: 'Fast Track', atalho: 'programas/fast-track/', entra: 'Solução validada', forma: 'Produto pronto a operar', fundo: '#0b2a63', fim: '#123c7c', brilho: 0.38, tinta: '#ffffff', ponto: '#ffffff', destaque: '#ffb454',
     gancho: 'Já funciona? Agora é a sério.',
     texto: 'Com o que a prova ensinou, afinas o produto e preparas a entrada em operação. Tens um produto demonstrável e um desafio de cliente? O Fast Track é a tua porta.' },
-  { nome: 'Escala', destino: 'incubadora/#escala', etiqueta: 'Resultados medidos', atalho: 'impacto/', entra: 'Produto pronto a operar', forma: 'Negócio a crescer', fundo: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#0fae98',
+  { nome: 'Escala', destino: 'incubadora/#escala', etiqueta: 'Resultados medidos', atalho: 'impacto/', entra: 'Produto pronto a operar', forma: 'Negócio a crescer', fundo: '#2f88fc', fim: '#1259d9', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#0fae98',
     gancho: 'De um cliente para muitos.',
     texto: 'Com um primeiro cliente atrás de ti, levas a solução a mais organizações. E cada avanço conta-se em resultados medidos, com data e fonte.' },
 ];
@@ -80,7 +80,11 @@ if (host) {
   const altura = ULTIMA * PASSO + 1;
   const em = (v) => `${((v / altura) * 100).toFixed(2)}%`;
   fundo.style.height = `${altura * 100}%`;
-  fundo.style.background = `linear-gradient(180deg, ${FASES.map((f, i) => `${f.fundo} ${em(i * PASSO)}, ${f.fundo} ${em(i * PASSO + 1)}`).join(', ')})`;
+  const faixa = `linear-gradient(180deg, ${FASES.map((f, i) => `${f.fundo} ${em(i * PASSO)}, ${f.fim} ${em(i * PASSO + 1)}`).join(', ')})`;
+  // a luz azul no canto inferior direito, como nos cartões dos três percursos
+  const brilhos = FASES.map((f, i) => (f.brilho
+    ? `radial-gradient(75% ${em(0.75)} at 100% ${em(i * PASSO + 0.9)}, rgba(48,140,255,${f.brilho}), rgba(48,140,255,0) 70%), ` : '')).join('');
+  fundo.style.background = brilhos + faixa;
 
   const blocos = [...root.querySelectorAll('.perc__bloco')];
   blocos.forEach((el, i) => { el.style.color = FASES[i].tinta; }); // cada texto vai preso à cor do seu fundo
@@ -183,7 +187,7 @@ if (host) {
     if (ver && !carregada) {
       carregada = true;
       try {
-        const { criarObjeto } = await import('./objeto.js?v=43');
+        const { criarObjeto } = await import('./objeto.js?v=46');
         desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
       } catch (erro) {
         console.error('[percurso] sem vista 3D:', erro);

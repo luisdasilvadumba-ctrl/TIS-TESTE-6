@@ -1,6 +1,6 @@
 /* "Da ideia ao cliente": o objeto que se transforma */
-.reveal.is-pinned .reveal__scene { background: #f5f8fd; }
-.perc { --tinta: #0b1f45; position: absolute; inset: 0; overflow: hidden; background: #f5f8fd; color: var(--tinta); }
+.reveal.is-pinned .reveal__scene { background: #ffffff; }
+.perc { --tinta: #0b1f45; position: absolute; inset: 0; overflow: hidden; background: #ffffff; color: var(--tinta); }
 .perc__fundo { position: absolute; z-index: 0; left: 0; right: 0; top: 0; pointer-events: none; will-change: transform; }
 .perc__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 /* os textos desvanecem antes de chegarem ao trilho (em baixo) e à borda de cima */
