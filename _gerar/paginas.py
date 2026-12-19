@@ -106,7 +106,7 @@ def banda(r, caminho):
     </div></section>'''
 
 
-def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None):
+def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, classe=""):
     """caminho: 'programas/' -> programas/index.html; base: prefixo fixo (só na 404)."""
     r = "../" * caminho.count("/") if base is None else base
     extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=7", *scripts))
@@ -121,12 +121,12 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=205">
-  <link rel="stylesheet" href="{r}paginas.css?v=36">
+  <link rel="stylesheet" href="{r}paginas.css?v=39">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
 {cabecalho(r, activo)}
-  <main id="conteudo" class="pg-main">
+  <main id="conteudo" class="pg-main{" " + classe if classe else ""}">
 {corpo(r)}
   </main>
 {rodape(r, banda(r, caminho) if caminho.startswith(COM_BANDA) and "candidatar/" not in caminho and "propor/" not in caminho else "")}{extra}
@@ -206,7 +206,7 @@ FASES = [
      [("programas/fast-track/", "Ver o Fast Track"), ("parcerias/propor/?tipo=desafio", "Propor um desafio")]),
     ("aceleracao", "Aceleração", "Preparar o produto para operar.", "Solução validada", "Produto pronto a operar",
      "Com o que a prova ensinou, afina-se o produto e prepara-se a entrada em operação. Quem chega com um produto demonstrável e um desafio de cliente pode entrar pelo Fast Track.",
-     [("programas/fast-track/", "Ver o Fast Track"), ("programas/", "Comparar os programas")]),
+     [("programas/fast-track/", "Ver o Fast Track"), ("programas/#comparar", "Comparar os programas")]),
     ("escala", "Escala", "De um cliente para muitos.", "Produto pronto a operar", "Negócio a crescer",
      "Depois de um primeiro cliente, leva-se a solução a mais organizações. Cada avanço conta-se em resultados medidos, com data e fonte.",
      [("impacto/", "Como medimos o impacto"), ("parcerias/", "Trabalhar com a TIS")]),
@@ -225,55 +225,71 @@ def percurso(r):
 
 
 # ================= A Incubadora =================
-pagina("incubadora/", "A Incubadora", "Missão, prioridades, actuação da TIS, percurso e perguntas frequentes.", lambda r:
-    topo(r, "A Incubadora", "Ligar quem cria soluções a quem tem o problema.",
-         "A Incubadora junta startups e equipas angolanas a organizações com desafios reais, com mentoria e engenharia da TIS.", foto="incubadora")
-    + sec('<p class="aviso">Texto de trabalho. A missão, os valores e o nome da unidade aguardam validação institucional.</p>'
-          '<div class="dupla"><div><p class="eyebrow">Missão</p><h2>Validar antes de crescer.</h2></div>'
-          '<p class="dupla__texto">Ajudar equipas angolanas a validar soluções digitais com clientes, antes de crescer.</p></div>'
-          + cartoes([("", "Rigor", "Distinguimos um objectivo de impacto de um resultado medido.", ""),
-                     ("", "Proximidade", "Engenharia e validação perto do cliente e do seu problema.", ""),
-                     ("", "Independência", "Linguagem apartidária e critérios publicados em cada chamada.", "")]))
-    + sec('<p class="eyebrow">Prioridades</p><h2>Pela ordem institucional, social e financeira.</h2>'
-          + cartoes([("01", "Institucional", "Contribuir para a capacidade digital das organizações e do ecossistema.", ""),
-                     ("02", "Social", "Desenvolver talento e soluções úteis a estudantes, equipas e comunidades.", ""),
-                     ("03", "Financeira", "Criar condições para que as soluções validadas se sustentem.", "")]), "claro")
-    + sec('<p class="eyebrow">Actuação da <span class="sigla">TIS</span></p><h2>O que a TIS traz.</h2>'
-          + cartoes([("01", "Mentoria", "Acompanhamento para definir o problema e testar hipóteses.", ""),
-                     ("02", "Engenharia", "Apoio técnico para construir e preparar o produto.", ""),
-                     ("03", "Acesso a clientes", "Ligação a organizações dispostas a testar uma solução.", "")]))
-    + percurso(r)
-    + sec('<p class="eyebrow">Perguntas frequentes</p><h2>Sobre a Incubadora.</h2>'
-          + faq([("Preciso de ter uma empresa constituída?", "As condições são publicadas em cada chamada. Consulte os critérios na ficha antes de se candidatar."),
-                 ("A entrada é paga?", "A incubação prevê entrada gratuita e sem cedência de capital. A redacção final aguarda confirmação da área."),
-                 ("Posso candidatar-me fora de uma chamada?", "Não. As candidaturas são recebidas apenas dentro do período publicado."),
-                 ("Uma empresa pode propor um problema sem ter startup?", "Sim. Use “Propor um desafio”. A recepção do pedido não constitui aceitação de uma PoC.")])),
-    activo="incubadora/")
+def incubadora(r):
+    situacoes = [("Tenho uma ideia", "Ainda sem código. Comece por definir o problema e quem o sente.", "#descoberta", "Ver a Descoberta"),
+                 ("Tenho um protótipo", "Falta testá-lo com um cliente real, com objectivo e medida de resultado.", "#validacao", "Ver a Validação"),
+                 ("Tenho um produto e um desafio de cliente", "Pode entrar pelo Fast Track.", f"{r}programas/fast-track/", "Ver o Fast Track"),
+                 ("Sou uma organização com um problema", "Não precisa de ter startup. Proponha o desafio.", f"{r}parcerias/propor/?tipo=desafio", "Propor um desafio")]
+    cartas = "".join(f'<a class="ip-situ" href="{u}"><h3>{t}</h3><p>{p}</p><span>{l} {SETA}</span></a>' for t, p, u, l in situacoes)
+    passos_html = ""
+    for n, (i, nome, frase, entra, sai, texto, passos) in enumerate(FASES, 1):
+        botoes = "".join(f'<a class="btn btn--{"blue" if k == 0 else "linha"}" href="{r}{u}">{t}{" " + SETA if k == 0 else ""}</a>' for k, (u, t) in enumerate(passos))
+        passos_html += (f'<li id="{i}"><div class="ip-tl__marca" aria-hidden="true"><span>{n}</span></div><div class="ip-tl__corpo"><h3>{nome}</h3>'
+                        f'<p class="ip-tl__lema">{frase}</p><p>{texto}</p><p class="ip-tl__fluxo"><span>{entra}</span> <b aria-hidden="true">→</b> <span>{sai}</span></p>'
+                        f'<div class="acoes">{botoes}</div></div></li>')
+    def trio(itens, cls):
+        return f'<div class="{cls}">' + "".join(f"<article><h3>{t}</h3><p>{p}</p></article>" for t, p in itens) + "</div>"
+    traz = [("Mentoria", "Acompanhamento para definir o problema e testar hipóteses."), ("Engenharia", "Apoio técnico para construir e preparar o produto."), ("Acesso a clientes", "Ligação a organizações dispostas a testar uma solução.")]
+    valores = [("Rigor", "Distinguimos um objectivo de impacto de um resultado medido."), ("Proximidade", "Engenharia e validação perto do cliente e do seu problema."), ("Independência", "Linguagem apartidária e critérios publicados em cada chamada.")]
+    prior = [("Institucional", "Contribuir para a capacidade digital das organizações e do ecossistema."), ("Social", "Desenvolver talento e soluções úteis a estudantes, equipas e comunidades."), ("Financeira", "Criar condições para que as soluções validadas se sustentem.")]
+    perguntas = faq([("Preciso de ter uma empresa constituída?", "As condições são publicadas em cada chamada. Consulte os critérios na ficha antes de se candidatar."),
+                     ("A entrada é paga?", "A incubação prevê entrada gratuita e sem cedência de capital. A redacção final aguarda confirmação da área."),
+                     ("Posso candidatar-me fora de uma chamada?", "Não. As candidaturas são recebidas apenas dentro do período publicado."),
+                     ("Uma empresa pode propor um problema sem ter startup?", "Sim. Use “Propor um desafio”. A recepção do pedido não constitui aceitação de uma PoC.")])
+    return (topo(r, "A Incubadora", "Ligar quem cria soluções a quem tem o problema.",
+                 "A Incubadora junta startups e equipas angolanas a organizações com desafios reais, com mentoria e engenharia da TIS.", foto="incubadora")
+            + '\n    <section class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Onde está a sua solução hoje?</h2><p class="pg-sec__intro">Escolha a situação mais parecida com a sua e siga para o passo certo.</p>'
+              f'<div class="ip-situs">{cartas}</div></div></section>'
+            + '\n    <section id="percurso" class="pg-sec"><div class="pg-sec__in"><h2>O percurso, passo a passo.</h2><p class="pg-sec__intro">Não é preciso começar do zero: entra-se no ponto em que a solução está.</p>'
+              f'<ol class="ip-tl">{passos_html}</ol></div></section>'
+            + f'\n    <section class="pg-sec pg-sec--claro"><div class="pg-sec__in ip-duas"><div><h2>O que a TIS traz.</h2></div>{trio(traz, "ip-lista")}</div></section>'
+            + '\n    <section class="pg-sec"><div class="pg-sec__in ip-duas"><div><h2>Validar antes de crescer.</h2><p class="pg-sec__intro">Ajudar equipas angolanas a validar soluções digitais com clientes, antes de crescer.</p>'
+              '<p class="aviso">Texto de trabalho. A missão, os valores e o nome da unidade aguardam validação institucional.</p></div>'
+              f'<div>{trio(valores, "ip-lista")}<h3 class="ip-sub">Prioridades, pela ordem institucional, social e financeira</h3>{trio(prior, "ip-lista ip-lista--n")}</div></div></section>'
+            + f'\n    <section class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Perguntas frequentes.</h2>{perguntas}</div></section>')
+
+
+pagina("incubadora/", "A Incubadora", "Missão, prioridades, actuação da TIS, percurso e perguntas frequentes.", incubadora, activo="incubadora/", classe="ip")
 
 # ================= Programas =================
-def comparacao(r):
-    linhas = [
-        ("01", "Incubação", "Validação do problema e do produto.", "Ideia ou protótipo inicial",
-         ["Mentoria e engenharia TIS", "Entrada gratuita", "Sem cedência de capital"], "programas/incubacao/", "Ver a incubação"),
-        ("02", "Fast Track", "Ligação directa ao cliente.", "Produto demonstrável e desafio de cliente",
-         ["Ligação directa ao cliente", "Prova de conceito", "Evidência de produto, segundo a ficha"], "programas/fast-track/", "Ver o Fast Track"),
-        ("03", "Studio", "Co-criação com a TIS.", "Por convite ou selecção",
-         ["Equipa e engenharia partilhadas", "Condições a definir caso a caso"], "contactos/", "Contactar a equipa"),
-    ]
-    corpo = "".join(
-        f'<li class="modal"><span class="modal__n">{n}</span><div class="modal__nome"><h3>{nome}</h3><p>{desc}</p></div>'
-        f'<p class="modal__entrada">{entrada}</p><ul class="modal__apoio">{"".join(f"<li>{x}</li>" for x in apoio)}</ul>'
-        f'<div>{seta(r + url, accao_txt)}</div></li>' for n, nome, desc, entrada, apoio, url, accao_txt in linhas)
-    return ('<div class="modais"><div class="modais__cab" aria-hidden="true"><span></span><span>Modalidade</span><span>Maturidade de entrada</span>'
-            f'<span>Condições e apoio</span><span>Próximo passo</span></div><ol>{corpo}</ol></div>')
+def programas_pagina(r):
+    vias = [("incubacao", "Incubação", "Validação do problema e do produto.", "Ideia ou protótipo inicial",
+             ["Mentoria e engenharia TIS", "Entrada gratuita", "Sem cedência de capital"], "programas/incubacao/", "Ver a incubação", "Dentro de uma chamada publicada"),
+            ("fast-track", "Fast Track", "Ligação directa ao cliente.", "Produto demonstrável e desafio de cliente",
+             ["Ligação directa ao cliente", "Prova de conceito", "Evidência de produto, segundo a ficha"], "programas/fast-track/", "Ver o Fast Track", "Dentro de uma chamada publicada"),
+            ("studio", "Studio", "Co-criação com a TIS.", "Por convite ou selecção",
+             ["Equipa e engenharia partilhadas", "Condições a definir caso a caso"], "contactos/", "Contactar a equipa", "Sem candidaturas abertas. Por convite ou selecção")]
+    def conv(i): return ' class="pp-conv"' if i == "studio" else ""
+    def apoio(l): return "<ul>" + "".join(f"<li>{x}</li>" for x in l) + "</ul>"
+    cab = "".join(f'<th scope="col"{conv(i)}><span class="pp-n">{n}</span>{nome}<small>{frase}</small></th>' for n, (i, nome, frase, *_ ) in enumerate(vias, 1))
+    def linha(rotulo, f):
+        return f'<tr><th scope="row">{rotulo}</th>' + "".join(f'<td data-rotulo="{rotulo}" data-via="{v[1]}"{conv(v[0])}>{f(v)}</td>' for v in vias) + "</tr>"
+    botao = lambda v: f'<a class="btn btn--{"linha" if v[0] == "studio" else "blue"}" href="{r}{v[5]}">{v[6]}{"" if v[0] == "studio" else " " + SETA}</a>'
+    corpo = linha("Entra com", lambda v: v[3]) + linha("Apoio e condições", lambda v: apoio(v[4])) + linha("Candidatura", lambda v: v[7]) + linha("Próximo passo", botao)
+    comp = ('<section id="comparar" class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Compare as três vias.</h2><p class="aviso">Redacção pública sujeita a validação pela área.</p>'
+            f'<div class="pp-tabela"><table><thead><tr><td></td>{cab}</tr></thead><tbody>{corpo}</tbody></table></div></div></section>')
+    studio = ('<section id="studio" class="pg-sec"><div class="pg-sec__in pp-studio"><div><h2>Studio: co-criação selectiva de novos produtos com a TIS.</h2></div>'
+              '<div><p class="pg-sec__intro">O Studio não tem candidaturas abertas ao público. A participação é por convite ou selecção, e o estado desta via segue o que for aprovado pela Incubadora.</p>'
+              f'<div class="acoes"><a class="btn btn--blue" href="{r}contactos/">Contactar a equipa {SETA}</a></div></div></div></section>')
+    pontes = ('<section class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Depois de escolher a via.</h2><div class="pp-pontes">'
+              f'<a href="{r}incubadora/#percurso"><b>Ver o percurso completo</b><span>Da descoberta à escala, fase a fase.</span></a>'
+              f'<a href="{r}oportunidades/"><b>Ver as chamadas abertas</b><span>As candidaturas só se recebem dentro de uma chamada publicada.</span></a>'
+              f'<a href="{r}parcerias/propor/?tipo=desafio"><b>Propor um desafio</b><span>Para empresas e organizações com um problema, sem precisarem de ter startup.</span></a></div></div></section>')
+    return (topo(r, "Programas", "Três vias, conforme a maturidade da solução.", "Compare lado a lado a entrada, o apoio e as condições de cada via.", foto="programas")
+            + "\n    " + comp + "\n    " + studio + "\n    " + pontes)
 
-pagina("programas/", "Programas", "Compare as vias de entrada: incubação, Fast Track e Studio.", lambda r:
-    topo(r, "Programas", "Três vias, conforme a maturidade da solução.", "Compare a fase de entrada, o apoio e as condições de cada via.", foto="programas")
-    + sec('<p class="aviso">Redacção pública sujeita a validação pela área.</p>' + comparacao(r))
-    + sec('<p class="eyebrow">Studio</p><h2>Co-criação selectiva de novos produtos com a TIS.</h2>'
-          '<p class="pg-sec__intro">O Studio não tem candidaturas abertas ao público. A participação é por convite ou selecção, e o estado desta via segue o que for aprovado pela Incubadora.</p>'
-          + f'<div class="acoes"><a class="btn btn--blue" href="{r}contactos/">Contactar a equipa {SETA}</a></div>', "claro").replace('<section ', '<section id="studio" ', 1),
-    activo="programas/")
+
+pagina("programas/", "Programas", "Compare as vias de entrada: incubação, Fast Track e Studio.", programas_pagina, activo="programas/", classe="pp")
 
 
 def programa(slug, nome, lead, para, apoio, condicoes, passos, via, fase=""):
