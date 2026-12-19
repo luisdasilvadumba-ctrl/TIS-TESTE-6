@@ -19,19 +19,76 @@
   // As medidas finais vêm do CSS (estado sem animação); aqui só se anima até lá.
   // Depois, sozinha: a foto abre-se com uma curva suave até preencher o hero e entram os textos.
   // Com o scroll, o hero fica fixo e segue para a 2.ª fase (os cards).
+  // Telemóvel: a mesma abertura do computador, mas na vertical. Começa fechada (símbolo e letras TIS juntos),
+  // abre-se uma linha que cresce em cápsula entre os dois e, depois, a foto enche o ecrã empurrando o símbolo
+  // para cima e as letras para baixo; por fim entram os textos. Sem scroll fixo: o resto da página segue normal.
   mm.add("(max-width: 700px) and (prefers-reduced-motion: no-preference)", () => {
-    const foto = document.querySelector(".hero__pill img");
-    const v = document.createElement("canvas");
-    v.className = "hero__viva";
-    v.dataset.foto = foto.getAttribute("src");
-    v.setAttribute("role", "img");
-    v.setAttribute("aria-label", foto.alt);
-    foto.hidden = true;
-    foto.after(v);
-    window.heroViva(v);
-    const ver = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play() : v.pause()));
-    ver.observe(v);
-    return () => { ver.disconnect(); v.pause(); v.remove(); foto.hidden = false; };
+    const hero = document.querySelector(".hero");
+    const pill = hero.querySelector(".hero__pill");
+    const media = hero.querySelector(".hero__media");
+    const halves = hero.querySelectorAll(".hero__half");
+    const header = document.querySelector(".site-header");
+    const impact = media.querySelector(".hero__impact");
+    const parts = [...impact.querySelectorAll(".hero__impact-title span"), impact.querySelector(".hero__impact-lead")];
+    const img = window.heroViva(media.querySelector(".hero__viva"));
+    img.play().catch(() => {});
+    const ver = new IntersectionObserver(([e]) => (e.isIntersecting ? img.play().catch(() => {}) : img.pause()));
+    ver.observe(hero);
+    const W = pill.offsetWidth, H = pill.offsetHeight;
+    const R0 = parseFloat(getComputedStyle(pill).borderTopLeftRadius) || 0;
+    hero.classList.add("is-anim");
+    const ss = (t) => t * t * (3 - 2 * t);
+    const seg = (q, x, y) => Math.min(1, Math.max(0, (q - x) / (y - x)));
+    let p = 0; // quanto a foto já abriu (0 → 1)
+    const zoom = { v: 1.35 };
+    const render = () => {
+      const h = hero.getBoundingClientRect(), r = pill.getBoundingClientRect();
+      const k = 1 - p;
+      const s0 = Math.max(W / h.width, H / h.height) * 1.02;
+      const dx = r.left + r.width / 2 - (h.left + h.width / 2), dy = r.top + r.height / 2 - (h.top + h.height / 2);
+      img.style.transformOrigin = "50% 50%";
+      img.style.transform = `translate3d(${(dx * k).toFixed(2)}px,${(dy * k).toFixed(2)}px,0) scale(${(s0 + (1 - s0) * p) * zoom.v})`;
+      const radius = Math.min(R0, Math.min(r.width, r.height) / 2) * k;
+      media.style.clipPath = `inset(${(r.top - h.top) * k}px ${(h.right - r.right) * k}px ${(h.bottom - r.bottom) * k}px ${(r.left - h.left) * k}px round ${radius}px)`;
+      const push = p * h.height * 0.6; // o símbolo sobe e as letras descem
+      halves[0].style.transform = `translate3d(0,${-push}px,0)`;
+      halves[1].style.transform = `translate3d(0,${push}px,0)`;
+    };
+    const line = Math.max(2, Math.round(H * 0.035));
+    const auto = { p: 0, copy: 0 };
+    const renderCopy = () => {
+      impact.style.visibility = auto.copy > 0 ? "visible" : "hidden";
+      impact.classList.toggle("is-live", auto.copy > 0.9);
+      impact.style.setProperty("--shade", ss(seg(auto.copy, 0, 0.5)).toFixed(3));
+      parts.forEach((el, i) => {
+        const v = ss(seg(auto.copy, i * 0.14, i * 0.14 + 0.58));
+        el.style.opacity = v.toFixed(3);
+        el.style.transform = v < 1 ? `translate3d(0,${((1 - v) * 24).toFixed(1)}px,0)` : "";
+        el.style.filter = v < 1 ? `blur(${((1 - v) * 8).toFixed(1)}px)` : "";
+      });
+    };
+    gsap.set(pill, { width: 0, height: 0 });
+    gsap.set(img, { opacity: 0 });
+    gsap.set(header, { autoAlpha: 0, y: -16 });
+    const tl = gsap.timeline({ delay: 0.25, defaults: { ease: "power3.inOut" }, onUpdate: render });
+    tl.to(pill, { width: W, height: line, duration: 0.35, ease: "power2.out" })           // a linha fina
+      .to(img, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.1)
+      .to(pill, { height: H, duration: 0.65, ease: "power2.inOut" }, 0.4)                // abre na vertical
+      .to(zoom, { v: 1, duration: 1.45, ease: "power2.out" }, 0.12);
+    render();
+    document.documentElement.classList.remove("hero-prep"); // o estado fechado já está desenhado: pode mostrar-se
+    const autoTl = gsap.timeline({ delay: 1.55 })
+      .to(auto, { p: 1, duration: 1.4, ease: "sine.inOut", onUpdate: () => { p = auto.p; render(); } })
+      .to(auto, { copy: 1, duration: 1.1, ease: "sine.out", onUpdate: renderCopy }, "-=0.2")
+      .to(header, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.2);
+    const aoRodar = () => { if (p === 1) render(); };
+    window.addEventListener("resize", aoRodar);
+    return () => {
+      tl.kill(); autoTl.kill(); ver.disconnect(); img.pause();
+      window.removeEventListener("resize", aoRodar);
+      hero.classList.remove("is-anim");
+      [pill, img, media, impact, header, ...halves, ...parts].forEach((el) => { gsap.set(el, { clearProps: "all" }); el.style.cssText = ""; });
+    };
   });
 
   mm.add({ desktop: "(min-width: 701px)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
@@ -100,6 +157,7 @@
       .to(pill, { [along]: full, duration: 0.6, ease: "power2.inOut" }, 0.97)                   // estica até à cápsula
       .to(zoom, { v: 1, duration: 1.45, ease: "power2.out" }, 0.12);
     render();
+    document.documentElement.classList.remove("hero-prep"); // o estado fechado já está desenhado: pode mostrar-se
 
     // Abertura automática: depois da cápsula, uma pausa curta e a foto enche o hero com o mesmo ritmo
     // das primeiras fases (sem a inércia do scroll, que arrastava o fim); depois entram os textos

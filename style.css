@@ -566,3 +566,6 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 
 /* fade na saída da Hero: a base esbate-se na cor da secção seguinte, sem corte duro */
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; z-index: 30; pointer-events: none; opacity: calc(var(--saida, 0) * 2.2); background: linear-gradient(180deg, rgba(232,239,249,0) 0, var(--mist) 70%); }
+
+/* antes da abertura da Hero (ver o script no <head>): sem isto a cápsula aparecia já aberta e só depois fechava */
+.hero-prep .hero__title, .hero-prep .site-header { visibility: hidden; }

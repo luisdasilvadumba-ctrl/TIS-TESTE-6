@@ -15,7 +15,8 @@
   } }
   </script>
   <script>try{if(sessionStorage.getItem("tis-volta-go")){var g=JSON.parse(sessionStorage.getItem("tis-volta")),r=document.documentElement,s=r.style;if(g&&g.rect){r.classList.add("volta");s.setProperty("--v-l",g.rect[0]+"px");s.setProperty("--v-t",g.rect[1]+"px");s.setProperty("--v-w",g.rect[2]+"px");s.setProperty("--v-h",g.rect[3]+"px");s.setProperty("--v-bg",g.bg);s.setProperty("--v-pos",g.pos);s.setProperty("--v-sombra",g.sombra?"linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)":"linear-gradient(transparent,transparent)")}}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=222">
+    <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
+<link rel="stylesheet" href="style.css?v=223">
   <link rel="stylesheet" href="percurso/percurso.css?v=33">
   <link rel="stylesheet" href="paginas.css?v=31">
 </head>
@@ -326,7 +327,7 @@
   <script src="assets/vendor/lenis.min.js"></script>
   <script type="module" src="percurso/percurso.js?v=74"></script>
   <script src="hero-viva.js?v=3" defer></script>
-  <script src="main.js?v=203" defer></script>
+  <script src="main.js?v=205" defer></script>
   <script src="site.js?v=7" defer></script>
 </body>
 </html>
