@@ -132,14 +132,11 @@ h1, h2, h3, p { margin: 0; }
 .hero__view { position: absolute; inset: 0; perspective: 1500px; }
 .hero__media { will-change: transform, clip-path; }
 /* portal: abre a partir do símbolo TIS do card 5 e enche o ecrã com a cor da secção seguinte (--mist) */
-.hero__portal { display: none; }
 /* partículas nas bordas do fundo da Hero (por trás da foto e dos cards) */
 .hero__rim { position: absolute; top: calc(-1 * var(--header-h)); left: 0; z-index: 1; width: 100%; height: calc(100% + var(--header-h)); pointer-events: none; visibility: hidden; }
 /* o título e os textos de baixo ficam à frente das partículas (a foto, que vem depois no HTML, continua por cima deles) */
 .hero.is-anim .hero__title, .hero.is-anim .hero__foot { position: relative; z-index: 2; }
 .hero.is-anim .hero__tag { z-index: 2; }
-.hero-fim.is-on .hero__portal { display: block; position: absolute; left: 0; top: -50%; z-index: 6; width: 100%; height: 200%; pointer-events: none; visibility: hidden; }
-.hero__star { position: absolute; z-index: 7; left: 0; top: 0; overflow: visible; fill: var(--blue); filter: drop-shadow(0 0 18px rgba(48,140,255,.55)) drop-shadow(0 0 48px rgba(48,140,255,.35)); pointer-events: none; visibility: hidden; will-change: transform; }
 
 /* Cards: sem animação, uma grelha simples logo a seguir ao hero */
 .spin { background: var(--paper); padding: 72px 20px; }
@@ -178,30 +175,6 @@ h1, h2, h3, p { margin: 0; }
 .hero__view .card { position: absolute; inset: 0; min-height: 0; }
 .spin.is-moved { display: none; }
 
-/* Texto final da Hero ("A primeira chamada vem aí"): entra por cima do portal depois de o símbolo
-   se desfocar. Título grande em cima à esquerda; estado, texto e botão em baixo à direita */
-.hero__finale { display: none; }
-.hero-fim { display: none; }
-.hero-fim.is-on { display: block; position: relative; z-index: 2; min-height: calc(100svh - var(--header-h)); background: linear-gradient(180deg, var(--paper) 0, var(--mist) clamp(220px, 34vh, 360px)); }
-.hero-fim.is-on .hero__finale { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(24px, 3.5vh, 36px); padding: clamp(40px, 8vh, 96px) max(24px, calc((100% - var(--wrap)) / 2)) clamp(36px, 7vh, 80px); color: var(--ink); visibility: hidden; }
-.soon__title { font-weight: 400; font-size: clamp(48px, 8.1vw, 116px); line-height: .92; letter-spacing: -.055em; }
-.soon__line { display: block; }
-.soon__wd { display: inline-block; white-space: nowrap; }
-.soon__ltr { display: inline-block; will-change: opacity, filter; }
-/* luz azul a atravessar o título final (só com a animação ligada); a posição do fundo vem do JS */
-.hero-fim.is-on .soon__title .soon__ltr {
-  background-image: linear-gradient(90deg, var(--ink) 36%, #308cff 45%, #8cc4ff 50%, #308cff 55%, rgba(10, 22, 48, .16) 64%);
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-.soon__txt { align-self: flex-start; display: grid; gap: 16px; justify-items: start; max-width: 26rem; font-size: 18px; line-height: 1.6; font-weight: 300; color: var(--muted); }
-.hero__finale .btn { font-size: .9rem; padding: .9rem 1.1rem; }
-@media (max-width: 760px) {
-  .soon__txt { font-size: 16px; }
-}
 
 
 /* Secção animada: painéis de altura total deslizam da direita para a esquerda */
@@ -534,12 +507,12 @@ h1, h2, h3, p { margin: 0; }
 @media (min-width: 901px) { .paths__inner { padding-inline: clamp(24px, 13.4vw, 260px); } }
 
 /* Títulos "A primeira chamada vem aí" e "Do envio à implementação" na tipografia da TIS (Archivo) */
-.soon__title, #reveal-title { font-family: "Archivo", sans-serif; font-weight: 600; letter-spacing: -.035em; text-transform: uppercase; }
+#reveal-title { font-family: "Archivo", sans-serif; font-weight: 600; letter-spacing: -.035em; text-transform: uppercase; }
 
 /* Os três títulos grandes: 116px em ecrãs de computador (menor em telemóvel) */
-.soon__title, #reveal-title, .paths__head h2 { font-size: clamp(52px, 8.1vw, 116px); }
-@media (min-width: 600px) { .soon__title, #reveal-title, .paths__head h2 { font-size: 112px; } }
-.soon__title, #reveal-title, .paths__head h2 { text-transform: uppercase; }
+#reveal-title, .paths__head h2 { font-size: clamp(52px, 8.1vw, 116px); }
+@media (min-width: 600px) { #reveal-title, .paths__head h2 { font-size: 112px; } }
+#reveal-title, .paths__head h2 { text-transform: uppercase; }
 
 /* Programas: títulos em maiúsculas, corpo reduzido para não distorcer; sem texto de apoio no topo */
 .programs__head { grid-template-columns: 1fr; }
@@ -558,7 +531,6 @@ h1, h2, h3, p { margin: 0; }
 /* nesta fotografia o desfoque começa abaixo dos ecrãs */
 .card--2 .card__img::after { -webkit-mask-image: linear-gradient(180deg, transparent 57%, #000 78%); mask-image: linear-gradient(180deg, transparent 57%, #000 78%); }
 /* quando o portal abre por clique num card, não leva o logótipo ao centro (no scroll leva) */
-.hero.is-abrindo .hero__star { display: none; }
 /* ao passar o rato numa foto dos três painéis, ela amplia devagar (a moldura corta o excesso) */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .paths .path__photo i { transition: scale 1.4s cubic-bezier(.22, 1, .36, 1) !important; }
@@ -591,12 +563,6 @@ html.volta.volta-fim body::before { opacity: 0; }
 html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 
 /* O símbolo TIS em grãos 3D, no meio do anel de partículas da secção final (logo-tis.js) */
-.fim-logo { display: none; }
-.hero-fim.is-on .fim-logo { display: block; position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; }
-.fim-logo canvas { display: block; width: 100%; height: 100%; }
-
-/* sem o texto "A primeira chamada abriu": só o anel de partículas com o símbolo, que depois se dispersam */
-.hero-fim.is-on .hero__finale { display: none; }
 
 /* fade na saída da Hero: a base esbate-se na cor da secção seguinte, sem corte duro */
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; z-index: 30; pointer-events: none; opacity: calc(var(--saida, 0) * 2.2); background: linear-gradient(180deg, rgba(232,239,249,0) 0, var(--mist) 70%); }

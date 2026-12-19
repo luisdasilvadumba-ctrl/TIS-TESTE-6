@@ -170,49 +170,7 @@
     // a mesma curva de cada passo do prisma da referência (meio linear, meio suave)
     const spinEase = (x) => mix(x, ss(x), 0.75);
 
-    // ---- 3.ª fase: portal. O símbolo TIS do último card fica por cima de tudo e, à volta dele,
-    // abre-se uma forma que vai de estrela a círculo, com um contorno de partículas, até cobrir o
-    // ecrã com a cor da secção seguinte (--mist); no fim o símbolo desfoca-se e, no mesmo sítio, entra o texto final ----
-    const lastMark = lastCard.querySelector(".card__mark");
-    const star = lastMark.cloneNode(true);
-    star.setAttribute("class", "hero__star");
-    hero.appendChild(star);
-    const portal = hero.querySelector(".hero__portal");
-    const finale = document.querySelector(".hero__finale");
-    const fim = finale.closest(".hero-fim");
-    // Para ver a Home sem a secção "A primeira chamada abriu" (anel de partículas + texto): SEM_FIM = true. Para a repor: false.
-    const SEM_FIM = true;
-    if (!SEM_FIM) fim.classList.add("is-on");
-    fim.insertBefore(portal, finale); // a tela das partículas passa para a secção final
-    fim.appendChild(star); // (o símbolo desenhado em SVG já não se usa: no centro está o de grãos 3D, logo-tis.js)
-    star.style.display = "none";
-    const logo = fim.querySelector(".fim-logo");
-    let fimA = 0; // quanto a secção final já entrou no ecrã (0..1): as partículas reorganizam-se com ele
-    let fimX = 0; // avanço (0..1) com que a secção final entra no ecrã
-    const finaleTxt = finale.querySelector(".soon__txt");
-    finale.querySelectorAll(".soon__line").forEach((line) => {
-      if (line.dataset.done) return;
-      line.dataset.done = "1";
-      line.innerHTML = line.textContent.split(" ").map((w) =>
-        `<span class="soon__wd">${[...w].map((c) => `<span class="soon__ltr">${c}</span>`).join("")}</span>`).join(" ");
-    });
-    const letters = [...finale.querySelectorAll(".soon__ltr")];
-    // luz que atravessa o título final: cada letra leva o mesmo gradiente da linha, deslocado
-    // pela sua posição, para a faixa passar de forma contínua por cima das letras
-    const finLines = [...finale.querySelectorAll(".soon__line")].map((el) => ({ el, ltrs: [...el.querySelectorAll(".soon__ltr")], W: 0 }));
-    let finKey = "";
-    const finMeasure = () => {
-      const key = finale.offsetWidth + "x" + window.innerWidth;
-      if (key === finKey) return;
-      finKey = key;
-      finLines.forEach((ln) => {
-        const last = ln.ltrs[ln.ltrs.length - 1];
-        ln.W = last ? last.offsetLeft + last.offsetWidth : 0;
-        ln.ltrs.forEach((l) => { l.dataset.x = l.offsetLeft; l.style.backgroundSize = (ln.W * 2.5) + "px 100%"; });
-      });
-    };
-    const gl = portal.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true });
-    const program = (vs, fs, x = gl) => {
+    const program = (vs, fs, x) => {
       const P = x.createProgram();
       for (const [kind, src] of [[x.VERTEX_SHADER, vs], [x.FRAGMENT_SHADER, fs]]) {
         const s = x.createShader(kind);
@@ -227,53 +185,6 @@
       for (const n of ["r", "c", "n", "R", "px", "g", "t", "b", "k", "hs", "rr", "A", "bd", "m", "k1", "k2", "tr"]) u[n] = x.getUniformLocation(P, n);
       return { P, u };
     };
-    const NA = 560, NB = 80; // partículas: 560 à volta × 80 em profundidade
-    let FILL, DUST, fillBuf, dustBuf;
-    if (gl) {
-      // interior do portal: a cor --mist (#e8eff9) com uma luz azul muito leve a entrar por cima
-      // (a base fica lisa, para continuar sem corte na secção seguinte)
-      FILL = program("attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}", `
-precision highp float;uniform vec2 r,c;uniform float n,R,px,g;
-void main(){vec2 u=abs(gl_FragCoord.xy-c)/px;float q=pow(pow(u.x+1e-4,n)+pow(u.y+1e-4,n),1./n);
- float a=1.-smoothstep(R-1.5,R+1.5,q);vec2 v=gl_FragCoord.xy/r;
- vec3 col=vec3(.910,.937,.976);
- vec2 d=(v-vec2(.12,1.08))*vec2(1.6,2.6);
- col=mix(col,vec3(.80,.89,1.),g*.55*exp(-dot(d,d)));
- gl_FragColor=vec4(col*a,a);}`);
-      // contorno: partículas nos azuis da marca (#308CFF), mais claras na orla
-      DUST = program(`
-attribute vec2 p;uniform vec2 r,c;uniform float n,R,px,t,b,k,g;varying vec4 col;varying float vb;
-float h(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}
-void main(){
- float a=p.x*6.2831853,w=p.y;vec2 d=vec2(cos(a),sin(a));
- float e=pow(pow(abs(d.x)+1e-3,n)+pow(abs(d.y)+1e-3,n),-1./n);
- float wob=sin(a*3.+t*.7+w*3.)*.035+sin(a*7.-t*.9+w*6.)*.022+sin(a*13.+t*.6-w*9.)*.012;
- float rad=R*e*(mix(.56,1.,pow(w,.6))+wob*k);
- float h1=h(p),h2=h(p+7.3);
- vec2 q=d*rad;
- q+=d*b*R*(h1*.75-.1)+vec2(sin(h2*40.+a*5.),cos(h1*40.+a*4.))*b*R*.22;
- gl_Position=vec4((c+q*px)*2./r-1.,0,1);
- vb=g;
- gl_PointSize=px*mix(1.1,2.1,h2*w)*(1.+b*.5)*(1.+g*2.4);
- float s=sin(a*2.+1.+t*.25)*.5+.5;
- vec3 cl=mix(vec3(.07,.35,.85),vec3(.19,.55,1.),smoothstep(.1,.75,w));
- cl=mix(cl,vec3(.42,.68,1.),smoothstep(.6,1.,w)*(.3+.7*s));
- float al=smoothstep(0.,.5,w)*(.3+.7*(sin(w*34.+a*9.+t)*.5+.5))*smoothstep(0.,.35,k)*pow(1.-b,1.3)*step(h1,1.-b*.5);
- col=vec4(cl*al,al);}`, "precision mediump float;varying vec4 col;varying float vb;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=col*(1.-smoothstep(.5-.5*clamp(vb,0.,1.)-.01,.5,d))*(1.-.45*clamp(vb,0.,1.));}");
-      fillBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, fillBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const pts = new Float32Array(NA * NB * 2);
-      let j = 0;
-      for (let a = 0; a < NA; a++) for (let b = 0; b < NB; b++) { pts[j++] = (a + (b % 2) * 0.5) / NA; pts[j++] = b / (NB - 1); }
-      dustBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    }
-    //@@@
     // ---- Pontos líquidos no fundo da Hero (só na 1.ª parte): a mesma grelha fina de pequenos
     // pontos quadrados do vídeo de referência, mas agora a forma vem de um "líquido": um ruído
     // que se deforma a si próprio e corre devagar, sozinho. O rato só o afasta à sua passagem. Onde o líquido
@@ -406,124 +317,9 @@ void main(){
     let dpr = 1;
     const sizePortal = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      portal.width = Math.round(M.W * dpr);
-      portal.height = Math.round(M.H * 2 * dpr); // o dobro da altura: margem de meio ecrã acima e abaixo, para as partículas soltas não serem cortadas
-      if (gl) gl.viewport(0, 0, portal.width, portal.height);
       rimCanvas.width = Math.round(rimCanvas.clientWidth * dpr);
       rimCanvas.height = Math.round(rimCanvas.clientHeight * dpr);
       if (rgl) rgl.viewport(0, 0, rimCanvas.width, rimCanvas.height);
-    };
-    // centro do portal = centro do símbolo do card 5 (a 40% da altura do card)
-    const portalCenter = () => [M.W / 2, M.H / 2 - 0.1 * M.ch];
-    const drawPortal = (q, time) => {
-      const o = seg(q, ...T.open);
-      portal.style.visibility = o > 0 ? "visible" : "hidden";
-      if (!gl) { portal.style.background = "var(--mist)"; portal.style.opacity = ss(o); return; }
-      if (o <= 0) return;
-      const [cx, cy] = portalCenter();
-      const ringR = Math.min(M.W, M.H) * 0.42;
-      const R = mix(M.ch * 0.06, ringR, ss(seg(o, 0, 0.8)));
-      const n = mix(5, 14, ss(seg(o, 0.1, 0.7))); // forma de quadrado: cantos arredondados que se vão afiando (5 → 14)
-      const cover = Math.pow(seg(o, 0.5, 1), 2.2);
-      const c = [cx * dpr, (M.H - cy) * dpr];
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(FILL.P);
-      gl.bindBuffer(gl.ARRAY_BUFFER, fillBuf);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(FILL.u.r, portal.width, portal.height);
-      gl.uniform2f(FILL.u.c, c[0], c[1]);
-      gl.uniform1f(FILL.u.px, dpr);
-      gl.uniform1f(FILL.u.n, n);
-      gl.uniform1f(FILL.u.R, R * (1 + o * 0.06) + cover * (M.W + M.H) * 1.2);
-      gl.uniform1f(FILL.u.g, seg(q, 0.83, 0.93));
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const b = seg(q, ...T.burst);
-      if (b < 1) {
-        gl.useProgram(DUST.P);
-        gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
-        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-        gl.uniform2f(DUST.u.r, portal.width, portal.height);
-        gl.uniform2f(DUST.u.c, c[0], c[1]);
-        gl.uniform1f(DUST.u.px, dpr);
-        gl.uniform1f(DUST.u.n, n);
-        gl.uniform1f(DUST.u.R, R);
-        gl.uniform1f(DUST.u.t, time);
-        gl.uniform1f(DUST.u.b, b);
-        gl.uniform1f(DUST.u.k, seg(o, 0.15, 0.75));
-        gl.drawArrays(gl.POINTS, 0, NA * NB);
-      }
-    };
-    // O anel de partículas com o símbolo TIS ao centro (como no portal), que se dispersa quando o texto final entra
-    let fimDesenhado = false;
-    const drawFim = (time) => {
-      if (SEM_FIM) return;
-      const r = fim.getBoundingClientRect();
-      const a = ss(clamp((window.innerHeight - r.top) / (window.innerHeight - header)));
-      if (a !== fimA) { fimA = a; renderStar(); }
-      // reorganiza-se à entrada (de nuvem solta a anel) e dispersa-se mais tarde
-      const b = Math.max(0.8 * (1 - a), seg(fimX, 0.25, 0.7));
-      if (!gl || r.bottom < -M.H * 0.5 || r.top > window.innerHeight + M.H * 0.5 || b >= 1) {
-        if (fimDesenhado) { portal.style.visibility = "hidden"; fimDesenhado = false; }
-        return;
-      }
-      fimDesenhado = true;
-      portal.style.visibility = "visible";
-      const [cx, cy] = portalCenter();
-      const ringR = Math.min(M.W, M.H) * 0.42;
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(DUST.P);
-      gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(DUST.u.r, portal.width, portal.height);
-      gl.uniform2f(DUST.u.c, cx * dpr, (1.5 * M.H - cy) * dpr);
-      gl.uniform1f(DUST.u.g, Math.max(1 - a, seg(fimX, 0.2, 0.6) * 0.7)); // desfocadas ao aparecer e ao dispersar
-      gl.uniform1f(DUST.u.px, dpr);
-      gl.uniform1f(DUST.u.n, 2);
-      gl.uniform1f(DUST.u.R, ringR * 1.06);
-      gl.uniform1f(DUST.u.t, time);
-      gl.uniform1f(DUST.u.b, b);
-      gl.uniform1f(DUST.u.k, ss(seg(a, 0, 0.75)));
-      gl.drawArrays(gl.POINTS, 0, NA * NB);
-    };
-    // símbolo por cima do portal (no mesmo sítio e tamanho do símbolo do card) e, no fim, desfoca-se
-    // o símbolo TIS ao centro do anel: forma-se com as partículas (sai do desfoque) e, depois delas, desfoca-se e desaparece
-    const renderStar = () => {
-      const ap = ss(seg(fimA, 0.2, 1));
-      const bl = ss(seg(fimX, 0.2, 0.45));
-      const so = ap * (1 - bl);
-      const size = Math.round(Math.min(window.innerHeight * 0.46, 400, window.innerWidth * 0.5));
-      const [cx, cy] = portalCenter();
-      window.__logoP = Math.min(ap, 1 - bl); // monta-se com as partículas e desfaz-se em grãos quando elas se dispersam
-      logo.style.visibility = so > 0.005 ? "visible" : "hidden";
-      logo.style.width = logo.style.height = size + "px";
-      logo.style.transform = `translate3d(${(cx - size / 2).toFixed(1)}px,${(cy - size / 2).toFixed(1)}px,0)`;
-      const bv = bl * 14 + (1 - ap) * 10;
-      logo.style.filter = bv > 0.05 ? `blur(${bv.toFixed(1)}px)` : "";
-      logo.style.opacity = so < 1 ? so.toFixed(3) : "";
-    };
-    const renderFinale = (q) => {
-      renderStar();
-      // ...e, no mesmo sítio, entra o texto final: o título letra a letra (a sair do desfoque),
-      // depois o texto e o botão
-      const x = seg(fimX, 0.28, 0.75);
-      finale.style.visibility = x > 0 ? "visible" : "hidden";
-      letters.forEach((l, i) => {
-        const v = ss(seg(x * 1.6, i / letters.length * 0.9, i / letters.length * 0.9 + 0.45));
-        l.style.opacity = v.toFixed(3);
-        l.style.filter = v < 1 ? `blur(${((1 - v) * 18).toFixed(1)}px)` : "none";
-      });
-      if (x > 0) {
-        finMeasure();
-        finLines.forEach((ln, li) => {
-          const sp = ss(seg(x, 0.12 + li * 0.18, 0.72 + li * 0.23));
-          ln.ltrs.forEach((l) => { l.style.backgroundPosition = `${(-1.5 * ln.W * (1 - sp) - l.dataset.x).toFixed(1)}px 50%`; });
-        });
-      }
-      const tv = ss(seg(x, 0.62, 1));
-      finaleTxt.style.opacity = tv.toFixed(3);
-      finaleTxt.style.transform = tv < 1 ? `translate3d(0,${((1 - tv) * 20).toFixed(1)}px,0)` : "";
     };
 
     // a barra acompanha os cards: marca o link da página que está no card da frente
@@ -663,7 +459,6 @@ void main(){
           c.querySelector(".card__body").style.visibility = Math.abs(th) > 120 ? "hidden" : "";
         });
       }
-      renderFinale(q);
     };
 
     // Uma só linha de tempo, presa ao scroll: 1.ª fase (a foto abre-se) e 2.ª fase (cards).
@@ -704,13 +499,6 @@ void main(){
         },
         onLeaveBack: () => { hero.style.filter = ""; hero.style.background = ""; hero.style.setProperty("--saida", "0"); hero.parentElement.style.background = ""; },
       }),
-      ...(SEM_FIM ? [] : [
-      ScrollTrigger.create({
-        trigger: fim, start: `top top+=${header}`, end: () => "+=" + Math.round(window.innerHeight * 1.5), pin: true, anticipatePin: 1,
-        onUpdate: (s) => { fimX = s.progress; renderFinale(q2); },
-        onRefresh: (s) => { fimX = s.progress; renderFinale(q2); },
-      })
-      ]),
     ];
     // Um só ciclo por frame: lê o tempo (já suavizado) da linha de tempo e desenha tudo a partir dele.
     // Assim nada fica preso depois de o ecrã mudar de tamanho ou de um salto de scroll.
@@ -830,7 +618,6 @@ void main(){
       glide(time, dt);
       // o portal mexe-se sozinho (partículas), por isso desenha-se a cada frame enquanto se vê
       const st = tl2.scrollTrigger;
-      drawFim(time);
       // pontos de meio-tom: entram com a foto na abertura e só existem na 1.ª parte da Hero
       // (a foto aberta tapa-os; quando ela começa a encolher até virar card, já não estão lá)
       const rimA = q2 > T.turn[0] ? 0 : (+gsap.getProperty(img, "opacity") || 0) * (1 - seg(p, 0.85, 1));
@@ -849,7 +636,6 @@ void main(){
       tl2.scrollTrigger?.kill();
       tl2.kill();
       fimTriggers.forEach((t) => t.kill());
-      fim.classList.remove("is-on");
       gsap.ticker.remove(drive);
       window.removeEventListener("pageshow", aoVoltar);
       ScrollTrigger.removeEventListener("refreshInit", measure);
@@ -858,9 +644,7 @@ void main(){
       ring.style.cssText = "";
       cards.forEach((c) => { c.style.cssText = ""; c.inert = false; });
       hero.classList.remove("is-anim");
-      [media, ticker, stage, impact, ...impactParts, ...covered, ...firstText, portal, finale, finaleTxt, lastMark, hero, ...letters].forEach((el) => { el.style.cssText = ""; });
-      star.remove();
-      hero.appendChild(portal); // volta à Hero, onde estava
+      [media, ticker, stage, impact, ...impactParts, ...covered, ...firstText, hero].forEach((el) => { el.style.cssText = ""; });
       photoFace.remove();
       img.pause();
       view.style.perspective = "";

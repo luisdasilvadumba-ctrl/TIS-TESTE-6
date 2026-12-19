@@ -15,7 +15,7 @@
   } }
   </script>
   <script>try{if(sessionStorage.getItem("tis-volta-go")){var g=JSON.parse(sessionStorage.getItem("tis-volta")),r=document.documentElement,s=r.style;if(g&&g.rect){r.classList.add("volta");s.setProperty("--v-l",g.rect[0]+"px");s.setProperty("--v-t",g.rect[1]+"px");s.setProperty("--v-w",g.rect[2]+"px");s.setProperty("--v-h",g.rect[3]+"px");s.setProperty("--v-bg",g.bg);s.setProperty("--v-pos",g.pos);s.setProperty("--v-sombra",g.sombra?"linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)":"linear-gradient(transparent,transparent)")}}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=221">
+  <link rel="stylesheet" href="style.css?v=222">
   <link rel="stylesheet" href="percurso/percurso.css?v=33">
   <link rel="stylesheet" href="paginas.css?v=31">
 </head>
@@ -67,37 +67,6 @@
       <!-- 2.ª fase (só com animação): a foto roda 90° e vira o 1.º card; depois os 5 cards giram num prisma 3D -->
       <div class="hero__marquee" aria-hidden="true"><div>Mentoria<i></i>Engenharia TIS<i></i>Teste com um cliente<i></i>Mentoria<i></i>Engenharia TIS<i></i>Teste com um cliente<i></i>Mentoria</div></div>
       <div class="hero__stage"><div class="hero__view"></div></div>
-      <!-- 3.ª fase (só com animação): o símbolo do último card abre um portal da cor da secção seguinte -->
-      <canvas class="hero__portal" aria-hidden="true"></canvas>
-    </section>
-
-    <!-- Depois do último card o prisma sobe com scroll normal (desfocando) e entra esta secção, da cor da seguinte -->
-    <section class="hero-fim" aria-label="Chamada de candidaturas">
-      <div class="fim-logo" aria-hidden="true"><canvas></canvas></div>
-      <div class="hero__finale">
-        <h2 class="soon__title" aria-label="A primeira chamada vem aí"><span class="soon__line" aria-hidden="true">A primeira</span><span class="soon__line" aria-hidden="true">chamada vem aí</span></h2>
-        <div class="soon__txt">
-          <p>As datas e os critérios serão publicados aqui. Até lá, vê como funciona cada programa.</p>
-          <a class="btn btn--blue" href="programas/">Conhecer os programas <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-      </div>
-      <script>
-        /* antes da abertura fica o texto acima; com a chamada aberta ou já fechada, muda (datas em hora de Angola) */
-        (() => {
-          const agora = Date.now();
-          if (agora < Date.parse('2026-12-01T09:00:00+01:00')) return;
-          const aberta = agora <= Date.parse('2027-02-28T17:00:00+01:00');
-          const f = document.querySelector('.hero__finale');
-          const linhas = aberta ? ['A primeira', 'chamada abriu'] : ['A próxima', 'chamada vem aí'];
-          f.querySelector('h2').setAttribute('aria-label', linhas.join(' '));
-          f.querySelectorAll('.soon__line').forEach((l, n) => { l.textContent = linhas[n]; });
-          if (!aberta) return;
-          f.querySelector('p').textContent = 'Soluções digitais para PME: consulta os critérios e candidata-te até 28 de Fevereiro de 2027.';
-          const a = f.querySelector('a');
-          a.href = 'oportunidades/';
-          a.firstChild.textContent = 'Ver oportunidades ';
-        })();
-      </script>
     </section>
 
     <!-- 4 cards, um por link da barra (pela mesma ordem): sem animação aparecem em grelha; com animação o JS move-os para dentro do hero -->
@@ -357,7 +326,7 @@
   <script src="assets/vendor/lenis.min.js"></script>
   <script type="module" src="percurso/percurso.js?v=74"></script>
   <script src="hero-viva.js?v=3" defer></script>
-  <script src="main.js?v=202" defer></script>
+  <script src="main.js?v=203" defer></script>
   <script src="site.js?v=7" defer></script>
 </body>
 </html>
