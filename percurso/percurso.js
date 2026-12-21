@@ -32,22 +32,25 @@ const minimo = window.__nivel === 'minimo'; // sem aceleração gráfica: só os
 const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Como mostrar as formas neste computador:
-//  'vivo'    3D com as partículas
-//  'imagens' imagens das formas, num computador em que o 3D prende o navegador: sem placa gráfica, com gráficos
-//            integrados Intel HD/UHD ou AMD, ou com pouca memória ou poucos núcleos
-// Para experimentar: ?3d=vivo ou ?3d=imagens.
+//  'vivo'    3D com as partículas a fervilhar
+//  'pontos'  3D leve, de pontos parados, num computador fraco: gráficos integrados Intel HD/UHD ou AMD, ou
+//            pouca memória ou poucos núcleos
+//  'imagens' imagens das formas, quando não há placa gráfica
+// Para experimentar: ?3d=vivo, ?3d=pontos ou ?3d=imagens.
+let modoVisto;
 const modo3D = () => {
+  if (modoVisto) return modoVisto;
   const forcado = new URLSearchParams(location.search).get('3d');
-  if (['vivo', 'imagens'].includes(forcado)) return forcado;
-  if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) return 'imagens';
+  if (['vivo', 'pontos', 'imagens'].includes(forcado)) return (modoVisto = forcado);
   const gl = document.createElement('canvas').getContext('webgl');
-  if (!gl) return 'imagens';
+  if (!gl) return (modoVisto = 'imagens');
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   gl.getExtension('WEBGL_lose_context')?.loseContext();
-  const semPlaca = /swiftshader|llvmpipe|software|basic render/i;
-  const integrada = /intel.*\bu?hd graphics|radeon(\(tm\))?( r\d| vega \d+)? graphics/i; // Iris Xe e Arc ficam com 3D
-  return semPlaca.test(placa) || integrada.test(placa) ? 'imagens' : 'vivo';
+  if (/swiftshader|llvmpipe|software|basic render/i.test(placa)) return (modoVisto = 'imagens');
+  const integrada = /intel.*\bu?hd graphics|radeon(\(tm\))?( r\d| vega \d+)? graphics/i; // Iris Xe e Arc ficam com 3D completo
+  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || integrada.test(placa);
+  return (modoVisto = fraco ? 'pontos' : 'vivo');
 };
 
 if (host) {
@@ -242,7 +245,18 @@ if (host) {
   const carregar = async () => {
     if (carregada || minimo) return;
     carregada = true;
-    if (modo3D() === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
+    const modo = modo3D();
+    if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
+    if (modo === 'pontos') {
+      try {
+        const { criarPontos } = await import('./pontos3d.js?v=1');
+        desenhar = criarPontos(root.querySelector('canvas'), FASES);
+      } catch (erro) {
+        console.error('[percurso] sem 3D leve:', erro);
+        desenhar = formasEmImagem();
+      }
+      return;
+    }
     try {
       const { criarObjeto } = await import('./objeto.js?v=54');
       desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
@@ -263,11 +277,11 @@ if (host) {
   };
   new IntersectionObserver((entradas) => {
     const ver = entradas[entradas.length - 1].isIntersecting;
-    // nos fracos, as imagens carregam logo que a secção se aproxima (são leves); nos outros, só se vai
+    // nos fracos, o 3D leve (ou as imagens) carrega logo que a secção se aproxima; nos outros, só se vai
     // buscar o código do 3D, que é criado mais tarde
     if (ver && !carregada) {
       if (!pinned) carregar();
-      else if (modo3D() === 'imagens') carregar().then(() => pintar(0, 1));
+      else if (modo3D() !== 'vivo') carregar().then(() => pintar(0, 1));
       else import('./objeto.js?v=54').catch(() => {});
     }
     if (ver && !ligado) { ligado = true; antes = performance.now(); quadro = requestAnimationFrame(ciclo); }
