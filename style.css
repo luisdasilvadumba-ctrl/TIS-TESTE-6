@@ -533,5 +533,3 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 /* prisma nos computadores fracos: sem a segunda cópia desfocada das fotos nem os brilhos do símbolo */
 :is(.q-leve, .q-minimo) .card__img::after { display: none; }
 :is(.q-leve, .q-minimo) .card__mark { filter: none; }
-/* computadores fracos: os títulos aparecem já acesos (a luz a correr repinta letras enormes a cada quadro) */
-:is(.q-leve, .q-minimo) .sweep .sw { background: none; -webkit-text-fill-color: var(--sw-c); }

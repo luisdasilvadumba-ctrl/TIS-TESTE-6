@@ -16,26 +16,6 @@
   const mm = gsap.matchMedia();
   if (minimo) mm.add = () => mm; // nenhuma animação de scroll é montada
 
-  // Computador que passou por capaz mas não aguenta (menos de ~22 imagens por segundo durante 40
-  // quadros): passa a leve a meio da visita, sem recarregar
-  if (window.__nivel === "normal") {
-    let soma = 0, n = 0, antes = 0;
-    const medir = (time) => {
-      const agora = performance.now(), dt = agora - antes;
-      antes = agora;
-      // não contam o arranque nem a janela em segundo plano (o navegador abranda-a de propósito)
-      if (time < 3 || document.hidden || !document.hasFocus() || dt > 500) return;
-      soma += Math.min(dt, 200);
-      if (++n < 40) return;
-      if (soma / n > 45) {
-        window.__nivel = "leve";
-        document.documentElement.classList.replace("q-normal", "q-leve");
-        gsap.ticker.remove(medir);
-      }
-      soma = n = 0;
-    };
-    gsap.ticker.add(medir);
-  }
 
   // Abertura do hero: surge uma linha fina no meio do título, que se torna um círculo
   // e depois uma cápsula com a foto, afastando "Construindo" e "Inovação" para os lados.
@@ -685,13 +665,6 @@ void main(){
     hero.addEventListener("click", aoClicar);
     hero.addEventListener("pointermove", aoMover);
 
-    // se o computador não acompanhar o fundo de pontos, ele desliga-se (mede os primeiros 40 quadros)
-    let somaDt = 0, nDt = 0;
-    const vigiar = (dt) => {
-      if (!rgl || nDt >= 40 || document.hidden || dt > 500) return;
-      somaDt += dt; nDt += 1;
-      if ((nDt >= 8 && somaDt / nDt > 90) || (nDt === 40 && somaDt / nDt > 34)) { rgl.getExtension("WEBGL_lose_context")?.loseContext(); rgl = null; rimCanvas.style.display = "none"; }
-    };
     const drive = (time, dt) => {
       if (abrindo) return; // durante a expansão só ela mexe: assim não há nada a competir pelos frames
       if (!heroNoEcra) return; // a Hero já saiu do ecrã: não se calcula nem desenha nada dela
@@ -709,7 +682,6 @@ void main(){
       // pontos de meio-tom: entram com a foto na abertura e só existem na 1.ª parte da Hero
       // (a foto aberta tapa-os; quando ela começa a encolher até virar card, já não estão lá)
       const rimA = q2 > T.turn[0] ? 0 : (+gsap.getProperty(img, "opacity") || 0) * (1 - seg(p, 0.85, 1));
-      if (rimA > 0.001) vigiar(dt);
       drawRim(rimA, time, dt / 1000);
       // o vídeo só corre enquanto se vê (nele próprio ou na face do prisma)
       const naFace = photoFace.style.visibility === "visible";
@@ -869,16 +841,6 @@ void main(){
     const swHead = sweepPrep(document.getElementById("paths-title"));
     const swOutro = sweepPrep(document.getElementById("reveal-title"));
 
-    // Só se pinta o painel que está no ecrã: os outros ficam escondidos até chegar a sua vez
-    const titulo = section.querySelector(".paths__inner");
-    const mostrar = (el, ver) => { const v = ver ? "" : "hidden"; if (el.style.visibility !== v) el.style.visibility = v; };
-    const soNoEcra = (t) => {
-      mostrar(titulo, t < 1.8);                 // depois os cartões tapam o título
-      mostrar(track, t < 4.45);                 // a faixa já saiu pela esquerda
-      mostrar(reveal, t > 1.6 && t < 12.35);    // antes está em baixo; depois "Programas" tapa-o
-      mostrar(progSec, t > 10.85);              // até aqui está à direita, fora do ecrã
-    };
-
     const progState = { p: 0 };
     // Os painéis só entram quando a luz acabar de preencher o título (a luz termina em 0,54):
     // tudo o que vem depois do título é adiado este tempo na linha de tempo
@@ -889,7 +851,6 @@ void main(){
       onUpdate: () => {
         const t = tl.time() - ESPERA;
         frame.classList.toggle("is-live", t > 4.25 && t < 10.9);
-        soNoEcra(t);
         if (window.percurso) window.percurso.perto = t > 2.4 && t < 12.3; // só então o 3D trabalha
       },
       scrollTrigger: {
@@ -953,7 +914,6 @@ void main(){
       .to(progState, { p: 1, duration: 1.2, onUpdate: () => prog.update(progState.p) }, 12.3)
       .to({}, { duration: 0.15 });
     tl.shiftChildren(ESPERA, false, 0.44); // adia tudo a partir da entrada dos painéis (0,45)
-    soNoEcra(-ESPERA);
 
     // Quando a secção deixa de estar fixa e começa a subir, o conteúdo esbate-se e desfoca-se
     // à medida que sobe, para não se misturar com a secção que chega por baixo
