@@ -690,7 +690,7 @@
       onUpdate: () => {
         const t = tl.time() - ESPERA;
         frame.classList.toggle("is-live", t > 4.25 && t < 10.9);
-        if (window.percurso) window.percurso.perto = t > 4.2 && t < 12.3; // o 3D só é criado e só trabalha com a secção toda no ecrã
+        if (window.percurso) window.percurso.perto = t > 3.1 && t < 12.3; // o 3D é criado quando o painel da frente começa a sair
       },
       scrollTrigger: {
         trigger: section,
