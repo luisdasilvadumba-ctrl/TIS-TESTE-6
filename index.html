@@ -18,7 +18,7 @@
   <script>/* Todos os computadores recebem a página completa. Só para testar: ?qualidade=leve ou ?qualidade=minimo */(function(){var n="normal",q=new URLSearchParams(location.search).get("qualidade");if(q==="leve"||q==="minimo")n=q;window.__nivel=n;document.documentElement.classList.add("q-"+n);if(n==="minimo"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("parado")})()</script>
     <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(window.__nivel!=="minimo"&&!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
 <link rel="stylesheet" href="style.css?v=233">
-  <link rel="stylesheet" href="percurso/percurso.css?v=35">
+  <link rel="stylesheet" href="percurso/percurso.css?v=36">
   <link rel="stylesheet" href="paginas.css?v=42">
 </head>
 <body>
@@ -326,7 +326,7 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script type="module" src="percurso/percurso.js?v=83"></script>
+  <script type="module" src="percurso/percurso.js?v=84"></script>
   <script src="hero-viva.js?v=5" defer></script>
   <script src="main.js?v=212" defer></script>
   <script src="site.js?v=8" defer></script>
