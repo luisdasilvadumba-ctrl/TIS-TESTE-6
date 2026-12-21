@@ -154,3 +154,22 @@
   window.addEventListener("touchmove", (e) => { if (pronto && window.scrollY <= 0 && y0 !== null && e.touches[0].clientY - y0 > 70) vai(); }, { passive: true });
   window.addEventListener("keydown", (e) => { if (pronto && window.scrollY <= 0 && (e.key === "ArrowUp" || e.key === "PageUp")) vai(); });
 })();
+
+/* Percurso (Incubadora): assinala no menu a fase que está no ecrã. */
+(() => {
+  const nav = document.querySelector('.fg-nav');
+  if (!nav) return;
+  const links = [...nav.querySelectorAll('a')];
+  const seccoes = links.map((a) => document.querySelector(a.getAttribute('href')));
+  let actual = -2;
+  const marca = () => {
+    const linha = nav.getBoundingClientRect().bottom + 80;
+    const i = seccoes.findLastIndex((s) => s.getBoundingClientRect().top <= linha);
+    if (i === actual) return;
+    actual = i;
+    links.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (i >= 0) nav.scrollLeft = links[i].offsetLeft - 20;
+  };
+  addEventListener('scroll', marca, { passive: true });
+  marca();
+})();

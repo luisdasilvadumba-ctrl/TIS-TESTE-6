@@ -5,7 +5,9 @@ window.heroViva = (c) => {
   const W = 1920, H = 944;
   c.width = W; c.height = H;
   const g = c.getContext("2d");
-  const parado = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
+  // em computadores modestos a fotografia fica parada (não se redesenha a cada quadro)
+  const quieto = () => reduzido.matches || (window.__nivel || "normal") !== "normal";
   const foto = new Image();
   let quadro = 0, pronta = false;
   const linhas = [
@@ -64,7 +66,7 @@ window.heroViva = (c) => {
   function desenhar(t) {
     g.globalCompositeOperation = "source-over";
     g.drawImage(foto, 0, 0, W, H);
-    if (parado.matches) return;
+    if (quieto()) return;
     g.globalCompositeOperation = "lighter";
     // o painel flutua por cima da fotografia
     g.save();
@@ -105,7 +107,7 @@ window.heroViva = (c) => {
     });
   }
 
-  const ciclo = (ms) => { desenhar(ms / 1000); quadro = requestAnimationFrame(ciclo); };
+  const ciclo = (ms) => { desenhar(ms / 1000); if (!quieto()) quadro = requestAnimationFrame(ciclo); };
   Object.assign(c, { videoWidth: W, videoHeight: H, readyState: 0, paused: true, poster: c.dataset.foto });
   c.play = () => {
     if (c.paused) { c.paused = false; if (pronta) quadro = requestAnimationFrame(ciclo); }

@@ -15,10 +15,11 @@
   } }
   </script>
   <script>try{if(sessionStorage.getItem("tis-volta-go")){var g=JSON.parse(sessionStorage.getItem("tis-volta")),r=document.documentElement,s=r.style;if(g&&g.rect){r.classList.add("volta");s.setProperty("--v-l",g.rect[0]+"px");s.setProperty("--v-t",g.rect[1]+"px");s.setProperty("--v-w",g.rect[2]+"px");s.setProperty("--v-h",g.rect[3]+"px");s.setProperty("--v-bg",g.bg);s.setProperty("--v-pos",g.pos);s.setProperty("--v-sombra",g.sombra?"linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)":"linear-gradient(transparent,transparent)")}}}catch(e){}</script>
-    <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
-<link rel="stylesheet" href="style.css?v=223">
-  <link rel="stylesheet" href="percurso/percurso.css?v=33">
-  <link rel="stylesheet" href="paginas.css?v=31">
+  <script>/* Qualidade conforme o computador: normal, leve (placa gráfica modesta) ou mínimo (sem aceleração gráfica: sem 3D nem animações). Para testar: ?qualidade=leve ou ?qualidade=minimo */(function(){var n="normal";try{var g=document.createElement("canvas").getContext("webgl",{failIfMajorPerformanceCaveat:true});if(!g)n="minimo";else{var e=g.getExtension("WEBGL_debug_renderer_info"),p=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));if(/swiftshader|llvmpipe|software|basic render/i.test(p))n="minimo";else if(/intel|mali|adreno[^0-9]*[1-5]\d\d|powervr|radeon (hd|r[2-7])|geforce (gt |[2-7]\d\d)/i.test(p)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)n="leve";var l=g.getExtension("WEBGL_lose_context");if(l)l.loseContext()}var q=new URLSearchParams(location.search).get("qualidade");if(q==="normal"||q==="leve"||q==="minimo")n=q}catch(e){}window.__nivel=n;document.documentElement.classList.add("q-"+n);if(n==="minimo"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("parado")})()</script>
+    <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(window.__nivel!=="minimo"&&!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
+<link rel="stylesheet" href="style.css?v=227">
+  <link rel="stylesheet" href="percurso/percurso.css?v=34">
+  <link rel="stylesheet" href="paginas.css?v=42">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -91,7 +92,7 @@
           <div class="card__body">
             <span class="card__n">Programas</span>
             <h3>O que são os programas</h3>
-            <p>Três vias, conforme a maturidade da tua solução: <br>Incubação, Fast Track e Studio.</p>
+            <p>Três vias, conforme a maturidade da sua solução: <br>Incubação, Fast Track e Studio.</p>
           </div>
           <a class="card__link" href="programas/" aria-label="Abrir a página Programas"></a>
         </article>
@@ -102,7 +103,7 @@
           <div class="card__body">
             <span class="card__n">Oportunidades</span>
             <h3>O que são as oportunidades?</h3>
-            <p>Chamadas e desafios abertos a candidatura, com critérios <br>e datas, para a tua equipa concorrer.</p>
+            <p>Chamadas e desafios abertos a candidatura, com critérios <br>e datas, para a sua equipa concorrer.</p>
           </div>
           <a class="card__link" href="oportunidades/" aria-label="Abrir a página Oportunidades"></a>
         </article>
@@ -325,9 +326,9 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script type="module" src="percurso/percurso.js?v=74"></script>
-  <script src="hero-viva.js?v=3" defer></script>
-  <script src="main.js?v=205" defer></script>
-  <script src="site.js?v=7" defer></script>
+  <script type="module" src="percurso/percurso.js?v=77"></script>
+  <script src="hero-viva.js?v=4" defer></script>
+  <script src="main.js?v=206" defer></script>
+  <script src="site.js?v=8" defer></script>
 </body>
 </html>

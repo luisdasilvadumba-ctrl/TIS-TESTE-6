@@ -1,7 +1,8 @@
 (() => {
   gsap.registerPlugin(ScrollTrigger);
 
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const minimo = window.__nivel === "minimo"; // sem aceleração gráfica: a página fica parada
+  const reduce = minimo || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Scroll suave (Lenis) ligado ao ScrollTrigger
   if (!reduce && window.Lenis) {
@@ -13,6 +14,7 @@
   }
 
   const mm = gsap.matchMedia();
+  if (minimo) mm.add = () => mm; // nenhuma animação de scroll é montada
 
   // Abertura do hero: surge uma linha fina no meio do título, que se torna um círculo
   // e depois uma cápsula com a foto, afastando "Construindo" e "Inovação" para os lados.
@@ -251,7 +253,7 @@
     rimCanvas.className = "hero__rim";
     rimCanvas.setAttribute("aria-hidden", "true");
     hero.insertBefore(rimCanvas, media);
-    const rgl = rimCanvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+    let rgl = window.__nivel !== "normal" ? null : rimCanvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
     let LIQ, liqBuf;
     if (rgl) {
       LIQ = program("attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}", `
@@ -663,6 +665,13 @@ void main(){
     hero.addEventListener("click", aoClicar);
     hero.addEventListener("pointermove", aoMover);
 
+    // se o computador não acompanhar o fundo de pontos, ele desliga-se (mede os primeiros 40 quadros)
+    let somaDt = 0, nDt = 0;
+    const vigiar = (dt) => {
+      if (!rgl || nDt >= 40 || document.hidden || dt > 500) return;
+      somaDt += dt; nDt += 1;
+      if ((nDt >= 8 && somaDt / nDt > 90) || (nDt === 40 && somaDt / nDt > 34)) { rgl.getExtension("WEBGL_lose_context")?.loseContext(); rgl = null; rimCanvas.style.display = "none"; }
+    };
     const drive = (time, dt) => {
       if (abrindo) return; // durante a expansão só ela mexe: assim não há nada a competir pelos frames
       const tt = tl2.time();
@@ -679,6 +688,7 @@ void main(){
       // pontos de meio-tom: entram com a foto na abertura e só existem na 1.ª parte da Hero
       // (a foto aberta tapa-os; quando ela começa a encolher até virar card, já não estão lá)
       const rimA = q2 > T.turn[0] ? 0 : (+gsap.getProperty(img, "opacity") || 0) * (1 - seg(p, 0.85, 1));
+      if (rimA > 0.001) vigiar(dt);
       drawRim(rimA, time, dt / 1000);
       // o vídeo só corre enquanto se vê (nele próprio ou na face do prisma)
       const naFace = photoFace.style.visibility === "visible";
