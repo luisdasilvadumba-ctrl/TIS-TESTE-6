@@ -694,6 +694,7 @@ void main(){
     };
     const drive = (time, dt) => {
       if (abrindo) return; // durante a expansão só ela mexe: assim não há nada a competir pelos frames
+      if (!heroNoEcra) return; // a Hero já saiu do ecrã: não se calcula nem desenha nada dela
       const tt = tl2.time();
       // quem já está mais abaixo (scroll rápido ou página recarregada) encontra a abertura feita
       if (q2 > T.turn[0] && autoTl.progress() < 1) autoTl.progress(1);
@@ -717,6 +718,12 @@ void main(){
       else if (!visto && !img.paused) img.pause();
       if (naFace && window.__nivel === "normal") copiarFotograma(); // nos modos leves a foto está parada
     };
+    let heroNoEcra = true;
+    const vigiaHero = new IntersectionObserver(([e]) => {
+      heroNoEcra = e.isIntersecting;
+      if (!heroNoEcra) img.pause();
+    });
+    vigiaHero.observe(hero);
     gsap.ticker.add(drive);
 
     return () => {
@@ -725,6 +732,7 @@ void main(){
       tl2.kill();
       fimTriggers.forEach((t) => t.kill());
       gsap.ticker.remove(drive);
+      vigiaHero.disconnect();
       window.removeEventListener("pageshow", aoVoltar);
       ScrollTrigger.removeEventListener("refreshInit", measure);
       spin.appendChild(ring);
@@ -861,6 +869,16 @@ void main(){
     const swHead = sweepPrep(document.getElementById("paths-title"));
     const swOutro = sweepPrep(document.getElementById("reveal-title"));
 
+    // Só se pinta o painel que está no ecrã: os outros ficam escondidos até chegar a sua vez
+    const titulo = section.querySelector(".paths__inner");
+    const mostrar = (el, ver) => { const v = ver ? "" : "hidden"; if (el.style.visibility !== v) el.style.visibility = v; };
+    const soNoEcra = (t) => {
+      mostrar(titulo, t < 1.8);                 // depois os cartões tapam o título
+      mostrar(track, t < 4.45);                 // a faixa já saiu pela esquerda
+      mostrar(reveal, t > 1.6 && t < 12.35);    // antes está em baixo; depois "Programas" tapa-o
+      mostrar(progSec, t > 10.85);              // até aqui está à direita, fora do ecrã
+    };
+
     const progState = { p: 0 };
     // Os painéis só entram quando a luz acabar de preencher o título (a luz termina em 0,54):
     // tudo o que vem depois do título é adiado este tempo na linha de tempo
@@ -871,6 +889,7 @@ void main(){
       onUpdate: () => {
         const t = tl.time() - ESPERA;
         frame.classList.toggle("is-live", t > 4.25 && t < 10.9);
+        soNoEcra(t);
         if (window.percurso) window.percurso.perto = t > 2.4 && t < 12.3; // só então o 3D trabalha
       },
       scrollTrigger: {
@@ -934,6 +953,7 @@ void main(){
       .to(progState, { p: 1, duration: 1.2, onUpdate: () => prog.update(progState.p) }, 12.3)
       .to({}, { duration: 0.15 });
     tl.shiftChildren(ESPERA, false, 0.44); // adia tudo a partir da entrada dos painéis (0,45)
+    soNoEcra(-ESPERA);
 
     // Quando a secção deixa de estar fixa e começa a subir, o conteúdo esbate-se e desfoca-se
     // à medida que sobe, para não se misturar com a secção que chega por baixo
