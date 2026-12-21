@@ -32,22 +32,22 @@ const minimo = window.__nivel === 'minimo'; // sem aceleração gráfica: só os
 const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Como mostrar as formas neste computador:
-//  'vivo'    3D com todas as partículas
-//  'leve'    3D com menos partículas, mais grossas, num computador fraco (pouca memória, poucos núcleos ou gráficos Intel HD/UHD)
-//  'imagens' imagens paradas das formas, quando não há placa gráfica (o 3D ali prenderia o navegador)
-// Para experimentar qualquer um: ?3d=vivo, ?3d=leve ou ?3d=imagens.
+//  'vivo'    3D com as partículas
+//  'imagens' imagens das formas, num computador em que o 3D prende o navegador: sem placa gráfica, com gráficos
+//            integrados Intel HD/UHD ou AMD, ou com pouca memória ou poucos núcleos
+// Para experimentar: ?3d=vivo ou ?3d=imagens.
 const modo3D = () => {
   const forcado = new URLSearchParams(location.search).get('3d');
-  if (['vivo', 'leve', 'imagens'].includes(forcado)) return forcado;
+  if (['vivo', 'imagens'].includes(forcado)) return forcado;
+  if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) return 'imagens';
   const gl = document.createElement('canvas').getContext('webgl');
   if (!gl) return 'imagens';
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   gl.getExtension('WEBGL_lose_context')?.loseContext();
-  if (/swiftshader|llvmpipe|software|basic render/i.test(placa)) return 'imagens';
-  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
-    || /intel.*\bu?hd graphics/i.test(placa);
-  return fraco ? 'leve' : 'vivo';
+  const semPlaca = /swiftshader|llvmpipe|software|basic render/i;
+  const integrada = /intel.*\bu?hd graphics|radeon(\(tm\))?( r\d| vega \d+)? graphics/i; // Iris Xe e Arc ficam com 3D
+  return semPlaca.test(placa) || integrada.test(placa) ? 'imagens' : 'vivo';
 };
 
 if (host) {
@@ -128,7 +128,7 @@ if (host) {
 
   window.percurso = { tour: (t) => { alvo = paraFase(t); } };
 
-  // Sem placa gráfica, cada forma é uma imagem tirada do próprio 3D. Segue o mesmo caminho
+  // Nesses computadores, cada forma é uma imagem tirada do próprio 3D. Segue o mesmo caminho
   // (lado a lado, com um mergulho a meio) e passa suavemente à seguinte; só se mexem posição e opacidade.
   function formasEmImagem() {
     const palco = document.createElement('div');
@@ -235,11 +235,10 @@ if (host) {
   const carregar = async () => {
     if (carregada || minimo) return;
     carregada = true;
-    const modo = modo3D();
-    if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
+    if (modo3D() === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     try {
-      const { criarObjeto } = await import('./objeto.js?v=53');
-      desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO, modo === 'leve');
+      const { criarObjeto } = await import('./objeto.js?v=54');
+      desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
     }
@@ -257,7 +256,13 @@ if (host) {
   };
   new IntersectionObserver((entradas) => {
     const ver = entradas[entradas.length - 1].isIntersecting;
-    if (ver && !pinned) carregar();
+    // nos fracos, as imagens carregam logo que a secção se aproxima (são leves); nos outros, só se vai
+    // buscar o código do 3D, que é criado mais tarde
+    if (ver && !carregada) {
+      if (!pinned) carregar();
+      else if (modo3D() === 'imagens') carregar().then(() => pintar(0, 1));
+      else import('./objeto.js?v=54').catch(() => {});
+    }
     if (ver && !ligado) { ligado = true; antes = performance.now(); quadro = requestAnimationFrame(ciclo); }
     if (!ver && ligado) { ligado = false; cancelAnimationFrame(quadro); }
   }, { rootMargin: '60% 0px' }).observe(pinned ? host.closest('.paths') : reveal);

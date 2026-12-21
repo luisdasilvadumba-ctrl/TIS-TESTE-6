@@ -230,18 +230,16 @@ void main() {
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-export function criarObjeto(canvas, fases, lados, leve = false) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !leve, alpha: true });
-  let dpr = Math.min(devicePixelRatio || 1, leve ? 1 : 2);
+export function criarObjeto(canvas, fases, lados) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  let dpr = Math.min(devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.z = 12;
 
-  // 100 mil grãos no telemóvel, 296 mil no computador; num computador fraco, só 37 mil, mais grossos
-  // para as formas não ficarem ralas
-  const LADO = leve ? 192 : innerWidth <= 900 ? 320 : 544;
-  const grossura = leve ? 2.2 : 1;
+  // 100 mil grãos no telemóvel, 296 mil no computador
+  const LADO = innerWidth <= 900 ? 320 : 544;
   const N = LADO * LADO;
   const gpu = new GPUComputationRenderer(LADO, LADO, renderer);
   const pos0 = gpu.createTexture(), vel0 = gpu.createTexture(), casa = gpu.createTexture();
@@ -342,7 +340,7 @@ export function criarObjeto(canvas, fases, lados, leve = false) {
     const escala = estreito ? Math.min(0.62, meiaLargura / 2.7) : Math.min(1, meiaLargura / 5.2);
     grupo.position.set(x, (estreito ? meiaAltura * 0.4 + desce * 0.5 : 1.0 - 0.65 * clamp((u - 2.5) / 2.5) + desce) + Math.sin(t * 0.9) * 0.07, Math.abs(vai) * 0.7);
     grupo.scale.setScalar(escala);
-    material.uniforms.uTam.value = dpr * 1.55 * grossura * escala * Math.min(1.15, H / 750);
+    material.uniforms.uTam.value = dpr * 1.55 * escala * Math.min(1.15, H / 750);
 
     // a árvore só balança de leve, um pouco inclinada para se verem os anéis do chão
     rato.sx += (rato.x - rato.sx) * 0.05;
