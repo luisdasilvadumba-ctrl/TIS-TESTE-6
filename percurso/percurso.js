@@ -249,7 +249,7 @@ if (host) {
     if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     if (modo === 'pontos') {
       try {
-        const { criarPontos } = await import('./pontos3d.js?v=1');
+        const { criarPontos } = await import('./pontos3d.js?v=2');
         desenhar = criarPontos(root.querySelector('canvas'), FASES);
       } catch (erro) {
         console.error('[percurso] sem 3D leve:', erro);
