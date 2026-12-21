@@ -70,7 +70,7 @@ export function criarPontos(canvas, fases) {
 
   const formas = [];
   fases.forEach(async (_, i) => {
-    const r = await fetch(`assets/percurso-pontos/fase-${i}.bin?v=3`);
+    const r = await fetch(`assets/percurso-pontos/fase-${i}.bin?v=4`);
     if (!r.ok) return console.error('[percurso] forma em falta:', r.url);
     const dados = await r.arrayBuffer();
     formas[i] = gl.createBuffer();
