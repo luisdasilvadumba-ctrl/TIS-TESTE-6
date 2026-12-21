@@ -81,7 +81,6 @@ h1, h2, h3, p { margin: 0; }
 .hero__media { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .hero__media > canvas { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; will-change: transform; }
 .hero.is-anim .hero__media { display: block; }
-/* os pontos sobem até ao topo da tela: o recorte da Hero abre só por cima */
 .hero.is-anim { overflow-x: clip; overflow-y: visible; clip-path: inset(calc(-1 * var(--header-h)) 0 0 0); }
 /* Textos de impacto por cima da foto aberta (escondidos até a foto preencher o hero; o JS revela-os) */
 .hero__impact { position: absolute; inset: 0; z-index: 1; padding: clamp(24px, 3.2vw, 52px); color: #fff; visibility: hidden; }
@@ -120,7 +119,6 @@ h1, h2, h3, p { margin: 0; }
 .hero__media { will-change: transform, clip-path; }
 /* portal: abre a partir do símbolo TIS do card 5 e enche o ecrã com a cor da secção seguinte (--mist) */
 /* partículas nas bordas do fundo da Hero (por trás da foto e dos cards) */
-.hero__rim { position: absolute; top: calc(-1 * var(--header-h)); left: 0; z-index: 1; width: 100%; height: calc(100% + var(--header-h)); pointer-events: none; visibility: hidden; }
 /* o título e os textos de baixo ficam à frente das partículas (a foto, que vem depois no HTML, continua por cima deles) */
 .hero.is-anim .hero__title { position: relative; z-index: 2; }
 

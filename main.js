@@ -230,158 +230,6 @@
     // a mesma curva de cada passo do prisma da referência (meio linear, meio suave)
     const spinEase = (x) => mix(x, ss(x), 0.75);
 
-    const program = (vs, fs, x) => {
-      const P = x.createProgram();
-      for (const [kind, src] of [[x.VERTEX_SHADER, vs], [x.FRAGMENT_SHADER, fs]]) {
-        const s = x.createShader(kind);
-        x.shaderSource(s, src);
-        x.compileShader(s);
-        if (!x.getShaderParameter(s, x.COMPILE_STATUS)) console.error(x.getShaderInfoLog(s));
-        x.attachShader(P, s);
-      }
-      x.bindAttribLocation(P, 0, "p");
-      x.linkProgram(P);
-      const u = {};
-      for (const n of ["r", "c", "n", "R", "px", "g", "t", "b", "k", "hs", "rr", "A", "bd", "m", "k1", "k2", "tr"]) u[n] = x.getUniformLocation(P, n);
-      return { P, u };
-    };
-    // ---- Pontos líquidos no fundo da Hero (só na 1.ª parte): a mesma grelha fina de pequenos
-    // pontos quadrados do vídeo de referência, mas agora a forma vem de um "líquido": um ruído
-    // que se deforma a si próprio e corre devagar, sozinho. O rato só o afasta à sua passagem. Onde o líquido
-    // se junta, os pontos aparecem; a cor alterna devagar entre o azul da marca e um violeta-azul ----
-    const rimCanvas = document.createElement("canvas");
-    rimCanvas.className = "hero__rim";
-    rimCanvas.setAttribute("aria-hidden", "true");
-    hero.insertBefore(rimCanvas, media);
-    let rgl = window.__nivel !== "normal" ? null : rimCanvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
-    let LIQ, liqBuf;
-    if (rgl) {
-      LIQ = program("attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}", `
-precision highp float;
-uniform vec2 r;uniform float px,t,A;uniform vec4 tr[13];
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
-void main(){
- vec2 f=vec2(gl_FragCoord.x,r.y-gl_FragCoord.y);     // píxeis a partir do canto de cima
- float sp=7.*px;                                      // passo da grelha: 7 px
- vec2 cell=floor(f/sp),ctr=(cell+.5)*sp;
- vec2 uv=ctr/r;
- // rato: cada ponto do rasto (e o próprio cursor) afasta o líquido à sua volta, com um leve
- // remoinho; o líquido empurrado junta-se numa orla um pouco mais densa à volta do vazio
- vec2 disp=vec2(0.);float hole=0.,ring=0.;
- for(int i=0;i<13;i++){
-  vec4 P=tr[i]; if(P.z<.002) continue;
-  vec2 dv=ctr-P.xy; float dl=length(dv)+1e-3, R=P.w;
-  float fo=P.z*exp(-dl*dl/(R*R));
-  vec2 nd=dv/dl;
-  disp+=(nd*.62+vec2(-nd.y,nd.x)*.2)*fo*R;
-  hole+=fo;
-  float rr=(dl-R*1.08)/(R*.42); ring+=P.z*exp(-rr*rr);
- }
- hole=clamp(hole,0.,1.); ring=clamp(ring,0.,1.);
- vec2 sc=ctr-disp;                                   // o líquido é lido "mais perto" do rato → afasta-se
- vec2 q=(sc/r)*vec2(r.x/r.y,1.)*1.7;
- float T=t*.6;                                        // tempo lento: escorre, não salta
- // líquido: o ruído é empurrado por outro ruído (deformação de domínio), em duas camadas
- vec2 w=vec2(fbm(q+vec2(0.,T*.06)),fbm(q+vec2(5.2,1.3)-vec2(T*.05,0.)));
- vec2 w2=vec2(fbm(q+3.*w+vec2(1.7,9.2)+T*.03),fbm(q+3.*w+vec2(8.3,2.8)-T*.025));
- float v=fbm(q+2.6*w2);
- float m=smoothstep(.53,.78,v);                        // só as "poças" mais densas mostram pontos
- m*=1.-.92*smoothstep(0.,1.,hole);                    // abre-se um vazio onde o rato passa
- m=min(1.,m*(1.+.85*ring));                           // e a orla à volta fica mais cheia
- // o centro, onde está o título, fica mais calmo
- float dc=length((uv-vec2(.5,.48))*vec2(1.,1.5));
- m*=mix(.1,1.,smoothstep(.2,.56,dc));
- // ponto quadrado; cresce um pouco onde o líquido é mais denso
- float sc_=min(1.,hole+ring*.5);
- vec2 jit=vec2(h(cell),h(cell+vec2(7.3,1.9)))-.5;
- vec2 dd=length(disp)>.01?normalize(disp):vec2(0.);
- vec2 d=abs(f-ctr-(dd*.14+jit*.16)*sp*sc_);
- float half_=sp*mix(.13,.21,m);
- float a=(1.-smoothstep(half_-.6*px,half_+.6*px,max(d.x,d.y)))*m*.26*A;                 // discreto: as partículas são apoio, não protagonistas
- // cor: azul-céu nas margens; no corpo alterna devagar entre #308CFF e violeta-azul #7C6CFF
- float k=smoothstep(.35,.65,fbm(q*.8+w*1.5+vec2(T*.04,-T*.03)));
- vec3 deep=mix(vec3(.19,.55,1.),vec3(.49,.42,1.),k);
- vec3 c=mix(vec3(.66,.81,1.),deep,smoothstep(.1,.7,m)*.75);
- gl_FragColor=vec4(c*a,a);}`, rgl);
-      liqBuf = rgl.createBuffer();
-      rgl.bindBuffer(rgl.ARRAY_BUFFER, liqBuf);
-      rgl.bufferData(rgl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), rgl.STATIC_DRAW);
-      rgl.enableVertexAttribArray(0);
-      rgl.enable(rgl.BLEND);
-      rgl.blendFunc(rgl.ONE, rgl.ONE_MINUS_SRC_ALPHA);
-    }
-    // Rato (só com rato/caneta, não ao toque): o cursor é seguido com suavidade e, à volta dele,
-    // o líquido afasta-se. Ao andar, larga pontos de rasto a cada ~22 px: cada um entra depressa,
-    // abre-se um pouco (como uma gota a espalhar) e apaga-se devagar, e o líquido volta a fechar
-    const TRAIL = 12;
-    const trail = Array.from({ length: TRAIL }, () => ({ x: 0, y: 0, s: 0, g: 0, R: 0 }));
-    const cur = { x: 0, y: 0, tx: 0, ty: 0, on: false, seen: false, s: 0, v: 0, lx: 0, ly: 0 };
-    let trailHead = 0;
-    const trData = new Float32Array((TRAIL + 1) * 4);
-    const onMove = (e) => {
-      if (e.pointerType === "touch") return;
-      cur.tx = e.clientX; cur.ty = e.clientY; cur.on = true;
-      if (!cur.seen) { cur.seen = true; cur.x = cur.lx = e.clientX; cur.y = cur.ly = e.clientY; }
-    };
-    const onOut = (e) => { if (!e.relatedTarget) cur.on = false; };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerout", onOut);
-    const stepMouse = (dt) => {
-      const px = cur.x, py = cur.y;
-      const k = 1 - Math.exp(-dt * 9);
-      cur.x += (cur.tx - cur.x) * k;
-      cur.y += (cur.ty - cur.y) * k;
-      const sp = Math.hypot(cur.x - px, cur.y - py) / Math.max(dt, 1e-3); // px/s
-      cur.v += (Math.min(sp / 1400, 1) - cur.v) * (1 - Math.exp(-dt * 5));
-      // o cursor parado continua a afastar o líquido, mas com menos força; a andar, mais
-      const target = cur.on ? 0.55 + 0.4 * cur.v : 0;
-      cur.s += (target - cur.s) * (1 - Math.exp(-dt * (cur.on ? 5 : 2.2)));
-      if (cur.on && Math.hypot(cur.x - cur.lx, cur.y - cur.ly) > 22) {
-        trail[trailHead] = { x: cur.x, y: cur.y, s: 0, g: 0.5 + 0.5 * cur.v, R: 0 };
-        trailHead = (trailHead + 1) % TRAIL;
-        cur.lx = cur.x; cur.ly = cur.y;
-      }
-      for (const p of trail) {
-        if (p.g <= 0 && p.s <= 0) continue;
-        p.s += (p.g - p.s) * (1 - Math.exp(-dt * 10)); // entra depressa
-        p.g *= Math.exp(-dt * 1.15);                    // e apaga-se devagar (~2 s)
-        p.R += (1 - p.R) * (1 - Math.exp(-dt * 1.6));   // abre-se enquanto se apaga
-        if (p.g < 0.003 && p.s < 0.003) p.s = p.g = 0;
-      }
-    };
-    const drawRim = (A, time, dt = 1 / 60) => {
-      stepMouse(Math.min(dt, 0.1));
-      rimCanvas.style.visibility = A > 0.001 ? "visible" : "hidden";
-      if (!rgl || A <= 0.001) return;
-      const hb = rimCanvas.getBoundingClientRect(); // o canvas cobre a tela toda, por trás da barra
-      const base = Math.min(hb.width, hb.height) * 0.11 + 40;
-      trail.forEach((p, i) => {
-        trData.set([(p.x - hb.left) * dpr, (p.y - hb.top) * dpr, p.s, base * (0.7 + 0.55 * p.R) * dpr], i * 4);
-      });
-      trData.set([(cur.x - hb.left) * dpr, (cur.y - hb.top) * dpr, cur.s, base * (0.95 + 0.3 * cur.v) * dpr], TRAIL * 4);
-      rgl.clearColor(0, 0, 0, 0);
-      rgl.clear(rgl.COLOR_BUFFER_BIT);
-      rgl.useProgram(LIQ.P);
-      rgl.bindBuffer(rgl.ARRAY_BUFFER, liqBuf);
-      rgl.vertexAttribPointer(0, 2, rgl.FLOAT, false, 0, 0);
-      rgl.uniform2f(LIQ.u.r, rimCanvas.width, rimCanvas.height);
-      rgl.uniform1f(LIQ.u.px, dpr);
-      rgl.uniform1f(LIQ.u.t, time);
-      rgl.uniform1f(LIQ.u.A, A);
-      rgl.uniform4fv(LIQ.u.tr, trData);
-      rgl.drawArrays(rgl.TRIANGLES, 0, 3);
-    };
-    let dpr = 1;
-    const sizePortal = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      rimCanvas.width = Math.round(rimCanvas.clientWidth * dpr);
-      rimCanvas.height = Math.round(rimCanvas.clientHeight * dpr);
-      if (rgl) rgl.viewport(0, 0, rimCanvas.width, rimCanvas.height);
-    };
-
     // a barra acompanha os cards: marca o link da página que está no card da frente
     const navLinks = [...document.querySelectorAll(".site-header .nav a:not(.btn)")];
     let marcado = "./";
@@ -419,7 +267,6 @@ void main(){
       hero.style.setProperty("--cw", M.cw + "px");
       hero.style.setProperty("--ch", M.ch + "px");
       M.tw = ticker.firstElementChild.offsetWidth;
-      sizePortal();
     };
     measure();
     ScrollTrigger.addEventListener("refreshInit", measure);
@@ -679,12 +526,7 @@ void main(){
       const q = xs < LEN_A ? T.turn[0] + (xs / LEN_A) * (SLOW_FROM - T.turn[0]) : SLOW_FROM + ((xs - LEN_A) / LEN_B) * (T.end - SLOW_FROM);
       if (q !== q2) { q2 = q; render2(); } // a inércia vem só do scroll suave (Lenis), como a da referência
       glide(time, dt);
-      // o portal mexe-se sozinho (partículas), por isso desenha-se a cada frame enquanto se vê
       const st = tl2.scrollTrigger;
-      // pontos de meio-tom: entram com a foto na abertura e só existem na 1.ª parte da Hero
-      // (a foto aberta tapa-os; quando ela começa a encolher até virar card, já não estão lá)
-      const rimA = q2 > T.turn[0] ? 0 : (+gsap.getProperty(img, "opacity") || 0) * (1 - seg(p, 0.85, 1));
-      drawRim(rimA, time, dt / 1000);
       // a foto só se anima enquanto se vê parada; com o prisma a rodar fica o último fotograma
       const visto = media.style.visibility !== "hidden" && !(st && window.scrollY > st.end + window.innerHeight);
       if (visto && img.paused) img.play().catch(() => {});
@@ -717,9 +559,6 @@ void main(){
       img.pause();
       view.style.perspective = "";
       floor.remove();
-      rimCanvas.remove();
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerout", onOut);
       impact.classList.remove("is-live");
       marcar("./");
       hero.removeEventListener("click", aoClicar);
@@ -851,7 +690,7 @@ void main(){
       onUpdate: () => {
         const t = tl.time() - ESPERA;
         frame.classList.toggle("is-live", t > 4.25 && t < 10.9);
-        if (window.percurso) window.percurso.perto = t > 2.4 && t < 12.3; // só então o 3D trabalha
+        if (window.percurso) window.percurso.perto = t > 3.1 && t < 12.3; // o 3D só é criado e só trabalha a partir daqui
       },
       scrollTrigger: {
         trigger: section,
