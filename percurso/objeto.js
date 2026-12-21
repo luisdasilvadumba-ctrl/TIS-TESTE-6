@@ -238,10 +238,10 @@ export function criarObjeto(canvas, fases, lados, leve = false) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.z = 12;
 
-  // 100 mil grãos no telemóvel, 296 mil no computador; num computador fraco, só 65 mil, mais grossos
+  // 100 mil grãos no telemóvel, 296 mil no computador; num computador fraco, só 37 mil, mais grossos
   // para as formas não ficarem ralas
-  const LADO = leve ? 256 : innerWidth <= 900 ? 320 : 544;
-  const grossura = leve ? 1.8 : 1;
+  const LADO = leve ? 192 : innerWidth <= 900 ? 320 : 544;
+  const grossura = leve ? 2.2 : 1;
   const N = LADO * LADO;
   const gpu = new GPUComputationRenderer(LADO, LADO, renderer);
   const pos0 = gpu.createTexture(), vel0 = gpu.createTexture(), casa = gpu.createTexture();

@@ -238,7 +238,7 @@ if (host) {
     const modo = modo3D();
     if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     try {
-      const { criarObjeto } = await import('./objeto.js?v=52');
+      const { criarObjeto } = await import('./objeto.js?v=53');
       desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO, modo === 'leve');
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
