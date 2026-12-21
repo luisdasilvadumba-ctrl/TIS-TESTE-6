@@ -173,7 +173,6 @@
     // o card 1 entra a deslizar por dentro dela e depois os cards giram num prisma 3D ----
     const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
     const seg = (q, a, b) => clamp((q - a) / (b - a));
-    const io = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const ss = (t) => t * t * (3 - 2 * t);
     const mix = (a, b, t) => a + (b - a) * t;
     // fracções da 2.ª fase (as mesmas da referência): rodar, afastar os cards, girar,
