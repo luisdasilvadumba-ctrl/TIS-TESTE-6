@@ -136,7 +136,7 @@ if (host) {
     palco.setAttribute('aria-hidden', 'true');
     const imagens = FASES.map((_, i) => {
       const img = new Image();
-      img.src = `assets/percurso-fases/fase-${i}.webp`;
+      img.src = `assets/percurso-fases/fase-${i}.webp?v=2`;
       img.alt = '';
       img.decoding = 'async';
       palco.appendChild(img);
@@ -145,6 +145,9 @@ if (host) {
     root.querySelector('canvas').replaceWith(palco);
     const meia = 12 * Math.tan(Math.PI / 12); // meia altura visível da cena 3D, em unidades dela
     const desvio = (i) => 1 - 0.65 * clamp((i - 2.5) / 2.5); // altura a que cada imagem foi tirada
+    // o rato inclina o objecto um pouco, como no 3D
+    const rato = { x: 0, sx: 0 };
+    addEventListener('pointermove', (e) => { rato.x = e.clientX / innerWidth - 0.5; }, { passive: true });
     return (tempo, k, m, u) => {
       const W = palco.clientWidth, H = palco.clientHeight;
       if (!W || !H) return;
@@ -154,6 +157,10 @@ if (host) {
       const x = onda * W * (estreito ? 0.06 : 0.23);
       const alvoY = estreito ? meia * 0.4 + mergulho * 0.5 : desvio(u) + mergulho;
       const mistura = m * m * (3 - 2 * m);
+      // balanço: vira-se devagar para um lado e para o outro, como o 3D; só transformações, quase sem custo
+      rato.sx += (rato.x - rato.sx) * 0.05;
+      const vira = reduzido ? 0 : Math.sin(tempo * 0.7) * 11 + rato.sx * 14;
+      const inclina = reduzido ? 0 : Math.sin(tempo * 0.45) * 1.4;
       imagens.forEach((img, i) => {
         const o = i === k ? 1 - mistura : i === k + 1 ? mistura : 0;
         img.style.visibility = o > 0.001 ? 'visible' : 'hidden';
@@ -161,7 +168,7 @@ if (host) {
         const y = -((alvoY - desvio(i) * escala) / (2 * meia)) * H;
         img.style.opacity = o.toFixed(3);
         img.style.height = `${(H * escala).toFixed(1)}px`;
-        img.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(0.94 + 0.06 * o).toFixed(3)})`;
+        img.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) perspective(1600px) rotateY(${vira.toFixed(2)}deg) rotate(${inclina.toFixed(2)}deg) scale(${(0.94 + 0.06 * o).toFixed(3)})`;
       });
     };
   }
