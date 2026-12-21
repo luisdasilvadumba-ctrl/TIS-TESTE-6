@@ -33,8 +33,8 @@ const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matche
 
 // Como mostrar as formas neste computador:
 //  'vivo'    3D com as partículas a fervilhar
-//  'pontos'  3D leve, de pontos parados, num computador mais fraco do que um Core i3 de 10.ª geração:
-//            menos de 4 núcleos, 4 GB ou menos, ou gráficos antigos (Intel HD anterior à série 500, AMD R/HD)
+//  'pontos'  3D leve, de pontos parados, num computador fraco: gráficos integrados Intel HD/UHD ou AMD, ou
+//            pouca memória ou poucos núcleos
 //  'imagens' imagens das formas, quando não há placa gráfica
 // Para experimentar: ?3d=vivo, ?3d=pontos ou ?3d=imagens.
 let modoVisto;
@@ -48,10 +48,8 @@ const modo3D = () => {
   const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   if (/swiftshader|llvmpipe|software|basic render/i.test(placa)) return (modoVisto = 'imagens');
-  // referência: Core i3 de 10.ª geração (4 linhas de execução, Intel UHD, mais de 4 GB). Quem for equivalente
-  // ou melhor (Intel HD 500/600, UHD, Iris; AMD Vega ou Radeon Graphics; placas dedicadas) fica com o 'vivo'
-  const antigos = /intel.*\bhd graphics(?! [56]\d\d\b)|radeon(\(tm\))? r\d\b|radeon hd \d/i;
-  const fraco = (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) < 4 || antigos.test(placa);
+  const integrada = /intel.*\bu?hd graphics|radeon(\(tm\))?( r\d| vega \d+)? graphics/i; // Iris Xe e Arc ficam com 3D completo
+  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || integrada.test(placa);
   return (modoVisto = fraco ? 'pontos' : 'vivo');
 };
 
@@ -251,7 +249,7 @@ if (host) {
     if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     if (modo === 'pontos') {
       try {
-        const { criarPontos } = await import('./pontos3d.js?v=2');
+        const { criarPontos } = await import('./pontos3d.js?v=5');
         desenhar = criarPontos(root.querySelector('canvas'), FASES);
       } catch (erro) {
         console.error('[percurso] sem 3D leve:', erro);

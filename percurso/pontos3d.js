@@ -1,22 +1,20 @@
 /**
- * 3D leve para computadores fracos: as seis formas como nuvens de 40 mil pontos já calculadas,
+ * 3D leve para computadores fracos: as seis formas como nuvens de 150 mil pontos já calculadas,
  * (assets/percurso-pontos). Não há simulação nem partículas a fervilhar: a placa gráfica só roda
  * pontos parados, numa única passagem. Sem bibliotecas.
  */
-const N = 40000;
-const COPIAS = 6; // cada ponto é desenhado seis vezes, um nada ao lado: grão fino e forma cheia, sem descarregar mais
+const N = 150000; // pontos tirados do 3D completo já assente: o mesmo acabamento, parado
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 const VERTICE = `
 attribute vec3 aDe, aPara;
 attribute vec2 iDe, iPara; // luz e tom (madeira ou destaque)
 attribute float sorte;
-uniform float uM, uTam, uAspecto, uEscala, uCopia;
+uniform float uM, uTam, uAspecto, uEscala;
 uniform vec3 uPos, uRot;
 varying float vLuz, vTom, vSorte;
 void main() {
   vec3 p = mix(aDe, aPara, uM) * 4.096; // os inteiros vêm divididos por 32767
-  if (uCopia > 0.) p += (fract(sin(sorte * vec3(127.1, 311.7, 74.7) + uCopia * vec3(1.7, 3.1, 5.3)) * 437.585) - .5) * .045;
   p *= uEscala;
   vec3 c = cos(uRot), s = sin(uRot);
   p.xy = vec2(c.z * p.x - s.z * p.y, s.z * p.x + c.z * p.y);
@@ -26,7 +24,7 @@ void main() {
   float z = p.z - 12., f = 3.732; // câmara: 30 graus, a 12 de distância
   gl_Position = vec4(p.x * f / uAspecto, p.y * f, -1.0033 * z - .2003, -z);
   gl_PointSize = uTam * (.7 + .65 * sorte) * (12. / -z);
-  vLuz = max(mix(iDe.x, iPara.x, uM), .32); // os grãos de dentro não fazem manchas escuras
+  vLuz = mix(iDe.x, iPara.x, uM);
   vTom = uM < .5 ? iDe.y : iPara.y;
   vSorte = sorte;
 }`;
@@ -41,7 +39,7 @@ void main() {
   if (r > 1.) discard;
   vec3 n = vec3(c.x, -c.y, sqrt(1. - r));
   float bola = max(0., dot(n, normalize(vec3(.5, .65, .57))));
-  float t = clamp(vLuz * (.45 + .75 * bola) + (vSorte - .5) * .12, 0., 1.);
+  float t = clamp(vLuz * (.45 + .75 * bola) + (vSorte - .5) * .12, 0., 1.); // a mesma luz do 3D completo
   vec3 cor = mix(mix(uEscuro, uEscuro1, step(.5, vTom)), mix(uClaro, uClaro1, step(.5, vTom)), t);
   gl_FragColor = vec4(pow(cor, vec3(1. / 2.2)), 1.);
 }`;
@@ -61,7 +59,7 @@ export function criarPontos(canvas, fases) {
   gl.linkProgram(programa);
   gl.useProgram(programa);
   gl.enable(gl.DEPTH_TEST);
-  const u = Object.fromEntries(['uM', 'uCopia', 'uTam', 'uAspecto', 'uEscala', 'uPos', 'uRot', 'uEscuro', 'uClaro', 'uEscuro1', 'uClaro1'].map((n) => [n, gl.getUniformLocation(programa, n)]));
+  const u = Object.fromEntries(['uM', 'uTam', 'uAspecto', 'uEscala', 'uPos', 'uRot', 'uEscuro', 'uClaro', 'uEscuro1', 'uClaro1'].map((n) => [n, gl.getUniformLocation(programa, n)]));
   const a = Object.fromEntries(['aDe', 'aPara', 'iDe', 'iPara', 'sorte'].map((n) => [n, gl.getAttribLocation(programa, n)]));
   Object.values(a).forEach((l) => gl.enableVertexAttribArray(l));
 
@@ -72,7 +70,7 @@ export function criarPontos(canvas, fases) {
 
   const formas = [];
   fases.forEach(async (_, i) => {
-    const r = await fetch(`assets/percurso-pontos/fase-${i}.bin`);
+    const r = await fetch(`assets/percurso-pontos/fase-${i}.bin?v=3`);
     if (!r.ok) return console.error('[percurso] forma em falta:', r.url);
     const dados = await r.arrayBuffer();
     formas[i] = gl.createBuffer();
@@ -116,17 +114,14 @@ export function criarPontos(canvas, fases) {
     gl.uniform1f(u.uAspecto, W / H);
     gl.uniform1f(u.uEscala, escala);
     gl.uniform3f(u.uPos, x, y, Math.abs(vai) * 0.7);
-    gl.uniform3f(u.uRot, 0.14 + rato.sy * 0.2, -onda * 0.28 + Math.sin(t * 0.4) * 0.45 + rato.sx * 0.5, vai * 0.06);
-    gl.uniform1f(u.uTam, dpr * 1.55 * 1.55 * escala * Math.min(1.15, H / 750));
+    gl.uniform3f(u.uRot, 0.14 + rato.sy * 0.2, -onda * 0.28 + Math.sin(t * 0.55) * 0.6 + rato.sx * 0.6, vai * 0.06);
+    gl.uniform1f(u.uTam, dpr * 1.55 * 1.65 * escala * Math.min(1.15, H / 750));
     NOMES.forEach((nome, i) => {
       const s = clamp((m - 0.2) / 0.6);
       gl.uniform3fv(u[nome], tons[k][i].map((v, c) => v + (tons[k + 1][i][c] - v) * s));
     });
     ligar(formas[k], a.aDe, a.iDe);
     ligar(formas[k + 1], a.aPara, a.iPara);
-    for (let c = 0; c < COPIAS; c += 1) {
-      gl.uniform1f(u.uCopia, c);
-      gl.drawArrays(gl.POINTS, 0, N);
-    }
+    gl.drawArrays(gl.POINTS, 0, N);
   };
 }
