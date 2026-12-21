@@ -9,27 +9,28 @@ const host = document.getElementById('incubadora');
 
 const FASES = [
   { forma: 'Ideia em bruto', fundo: '#ffffff', fim: '#ffffff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#52b6ff' },
-  { nome: 'Descoberta', destino: 'incubadora/#descoberta', etiqueta: 'Critérios de entrada', atalho: 'programas/', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', fim: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
+  { nome: 'Descoberta', destino: 'incubadora/#descoberta', botao: 'Como definir o problema', etiqueta: 'Critérios de entrada', atalho: 'programas/', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', fim: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
     gancho: 'Antes do código, o problema.',
-    texto: 'Que problema vais resolver, e quem o sente? Aqui uma ideia solta ganha contornos e fica claro o que vale a pena testar primeiro.' },
-  { nome: 'Incubação', destino: 'programas/incubacao/', etiqueta: 'Entrada gratuita', atalho: 'oportunidades/incubacao-turma-2027/', entra: 'Problema definido', forma: 'Protótipo', fundo: '#0b2a63', fim: '#123c7c', brilho: 0.38, tinta: '#ffffff', ponto: '#ffffff', destaque: '#8ff0ff',
-    gancho: 'Constrói com a TIS ao teu lado.',
-    texto: 'Mentoria e engenharia ajudam-te a validar o problema e o produto, até teres um protótipo nas mãos. A entrada prevista é gratuita e sem cedência de capital.' },
-  { nome: 'Validação com cliente', destino: 'incubadora/#validacao', etiqueta: 'Prova de conceito', atalho: 'parcerias/propor/?tipo=desafio', entra: 'Protótipo', forma: 'Solução validada', fundo: '#2360b6', fim: '#3281f0', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#10b981',
+    texto: 'Que problema vai resolver, e quem o sente? Aqui uma ideia solta ganha contornos e fica claro o que vale a pena testar primeiro.' },
+  { nome: 'Incubação', destino: 'incubadora/#incubacao', botao: 'Como se constrói o protótipo', etiqueta: 'Entrada gratuita', atalho: 'oportunidades/incubacao-turma-2027/', entra: 'Problema definido', forma: 'Protótipo', fundo: '#0b2a63', fim: '#123c7c', brilho: 0.38, tinta: '#ffffff', ponto: '#ffffff', destaque: '#8ff0ff',
+    gancho: 'Construa com a TIS ao seu lado.',
+    texto: 'Mentoria e engenharia ajudam a validar o problema e o produto, até ter um protótipo nas mãos. A entrada prevista é gratuita e sem cedência de capital.' },
+  { nome: 'Validação com cliente', destino: 'incubadora/#validacao', botao: 'Como funciona a prova', etiqueta: 'Prova de conceito', atalho: 'parcerias/propor/?tipo=desafio', entra: 'Protótipo', forma: 'Solução validada', fundo: '#2360b6', fim: '#3281f0', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#10b981',
     gancho: 'Hora da verdade: um cliente real.',
-    texto: 'A tua solução enfrenta um problema concreto numa prova de conceito: um teste acordado com um cliente, para saber se responde ao que ele precisa.' },
-  { nome: 'Aceleração', destino: 'incubadora/#aceleracao', etiqueta: 'Fast Track', atalho: 'programas/fast-track/', entra: 'Solução validada', forma: 'Produto pronto a operar', fundo: '#0b2a63', fim: '#123c7c', brilho: 0.38, tinta: '#ffffff', ponto: '#ffffff', destaque: '#ffb454',
+    texto: 'A sua solução enfrenta um problema concreto numa prova de conceito: um teste acordado com um cliente, para saber se responde ao que ele precisa.' },
+  { nome: 'Aceleração', destino: 'incubadora/#aceleracao', botao: 'Preparar a operação', etiqueta: 'Fast Track', atalho: 'programas/fast-track/', entra: 'Solução validada', forma: 'Produto pronto a operar', fundo: '#0b2a63', fim: '#123c7c', brilho: 0.38, tinta: '#ffffff', ponto: '#ffffff', destaque: '#ffb454',
     gancho: 'Já funciona? Agora é a sério.',
-    texto: 'Com o que a prova ensinou, afinas o produto e preparas a entrada em operação. Tens um produto demonstrável e um desafio de cliente? O Fast Track é a tua porta.' },
-  { nome: 'Escala', destino: 'incubadora/#escala', etiqueta: 'Resultados medidos', atalho: 'impacto/', entra: 'Produto pronto a operar', forma: 'Negócio a crescer', fundo: '#2f88fc', fim: '#1259d9', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#0fae98',
+    texto: 'Com o que a prova ensinou, afina o produto e prepara a entrada em operação. Tem um produto demonstrável e um desafio de cliente? O Fast Track é a sua porta.' },
+  { nome: 'Escala', destino: 'incubadora/#escala', botao: 'Como crescer e medir', etiqueta: 'Resultados medidos', atalho: 'impacto/', entra: 'Produto pronto a operar', forma: 'Negócio a crescer', fundo: '#2f88fc', fim: '#1259d9', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#0fae98',
     gancho: 'De um cliente para muitos.',
-    texto: 'Com um primeiro cliente atrás de ti, levas a solução a mais organizações. E cada avanço conta-se em resultados medidos, com data e fonte.' },
+    texto: 'Com um primeiro cliente, leva a solução a mais organizações. E cada avanço conta-se em resultados medidos, com data e fonte.' },
 ];
 const ULTIMA = FASES.length - 1;
 const LADO = [1, -1, 1, -1, 1, -1]; // lado do objeto: 1 direita, -1 esquerda
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const minimo = window.__nivel === 'minimo'; // sem aceleração gráfica: só os textos, sem 3D
+const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (host) {
   const reveal = host.closest('.reveal');
@@ -44,8 +45,8 @@ if (host) {
         <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt="">Da ideia ao cliente</p>
         <h3>Da primeira ideia ao primeiro cliente.</h3>
         <p class="perc__gancho perc__gancho--min">Antes de passar para o papel</p>
-        <p>Cinco fases para trocar suposições por provas. Não precisas de começar do zero: entras no ponto em que a tua solução está.</p>
-        <a class="perc__mais" href="incubadora/#percurso" aria-label="Saber mais sobre o percurso"><span class="roll"><span>Saber mais</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
+        <p>Cinco fases para trocar suposições por provas. Não precisa de começar do zero: entra no ponto em que a sua solução está.</p>
+        <a class="perc__mais" href="incubadora/#onde"><span class="roll"><span>Encontrar o meu ponto de partida</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
       </article>
       ${FASES.slice(1).map((f, i) => `
       <article class="perc__bloco">
@@ -54,7 +55,7 @@ if (host) {
         <p class="perc__gancho">${f.gancho}</p>
         <p>${f.texto}</p>
         <p class="perc__troca"><span><small>Entra</small>${f.entra}</span><i></i><span><small>Sai</small>${f.forma}</span></p>
-        <a class="perc__mais" href="${f.destino}" aria-label="Saber mais sobre ${f.nome}"><span class="roll"><span>Saber mais</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
+        <a class="perc__mais" href="${f.destino}"><span class="roll"><span>${f.botao}</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
       </article>`).join('')}
     </div>
     <nav class="perc__trilho" aria-label="Fases do percurso"><i></i>
@@ -180,14 +181,14 @@ if (host) {
     pintar(agora / 1000, dt);
     quadro = requestAnimationFrame(ciclo);
   };
-  const pinned = matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches;
+  const pinned = !minimo && matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches;
   let carregada = false;
   new IntersectionObserver(async (entradas) => {
     const ver = entradas[entradas.length - 1].isIntersecting;
-    if (ver && !carregada) {
+    if (ver && !carregada && !minimo) {
       carregada = true;
       try {
-        const { criarObjeto } = await import('./objeto.js?v=47');
+        const { criarObjeto } = await import('./objeto.js?v=48');
         desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
       } catch (erro) {
         console.error('[percurso] sem vista 3D:', erro);

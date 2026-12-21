@@ -231,16 +231,16 @@ void main() {
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export function criarObjeto(canvas, fases, lados) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  let dpr = Math.min(devicePixelRatio || 1, 2);
+  const leve = window.__nivel === 'leve';
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !leve, alpha: true });
+  let dpr = leve ? 1 : Math.min(devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.z = 12;
 
-  // 100 mil grãos no telemóvel, 296 mil no computador; num computador de poucos núcleos ou pouca memória, 147 mil
-  const fraca = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-  const LADO = innerWidth <= 900 ? 320 : fraca ? 384 : 544;
+  // 100 mil grãos no telemóvel, 296 mil no computador; no modo leve (placa gráfica modesta), 50 a 65 mil
+  const LADO = leve ? (innerWidth <= 900 ? 224 : 256) : innerWidth <= 900 ? 320 : 544;
   const N = LADO * LADO;
   const gpu = new GPUComputationRenderer(LADO, LADO, renderer);
   const pos0 = gpu.createTexture(), vel0 = gpu.createTexture(), casa = gpu.createTexture();
@@ -292,7 +292,7 @@ export function criarObjeto(canvas, fases, lados) {
   let W = 0, H = 0, antes = null, aquecer = 90;
   // qualidade adaptativa: se o computador não aguenta ~36 imagens por segundo, desenha-se um pouco menos
   // (resolução e quantidade de grãos), sem mudar a forma, as cores nem o movimento. Nunca volta a subir.
-  let nivel = 0, soma = 0, amostras = 0, ignorar = 40, compensa = 1;
+  let nivel = 0, soma = 0, amostras = 0, ignorar = 40, compensa = leve ? 1.6 : 1, quadros = 0, desistiu = false;
   const afinar = () => {
     nivel += 1;
     dpr = Math.min(dpr, nivel === 1 ? 1.25 : 1);
@@ -300,9 +300,16 @@ export function criarObjeto(canvas, fases, lados) {
     W = 0; // força o redimensionamento
     const parte = nivel === 1 ? 0.72 : 0.48;
     geometria.setDrawRange(0, Math.floor(N * parte));
-    compensa = 1 / Math.sqrt(parte); // grãos um pouco maiores para a mancha não ficar rala
+    compensa = (leve ? 1.6 : 1) / Math.sqrt(parte); // grãos um pouco maiores para a mancha não ficar rala
   };
   return (tempo, k, m, u) => {
+    if (desistiu) return;
+    if (antes !== null && nivel >= 2 && ignorar <= 0) {
+      // nem no mínimo aguenta (menos de ~8 imagens por segundo): tira-se o 3D e ficam os textos
+      const d = tempo - antes;
+      if (d > 0 && d < 1) { soma += d; amostras += 1; }
+      if (amostras >= 20) { if (soma / amostras > 0.12) { desistiu = true; canvas.style.display = 'none'; renderer.dispose(); renderer.forceContextLoss(); return; } soma = 0; amostras = 0; }
+    } else if (antes !== null && nivel >= 2) ignorar -= 1;
     if (antes !== null && nivel < 2) {
       const d = tempo - antes;
       if (d > 0 && d < 0.25) {
@@ -328,8 +335,10 @@ export function criarObjeto(canvas, fases, lados) {
     varVel.material.uniforms.uT.value = t;
     varVel.material.uniforms.uAgita.value = parado ? 0 : Math.sin(Math.PI * m); // fervilham mais na transformação
     // chegam já montados: os 90 passos de aquecimento repartem-se por vários quadros, para não travar de uma vez
-    if (aquecer > 0) { const n = Math.min(aquecer, 15); for (let i = 0; i < n; i += 1) passo(); aquecer -= n; if (aquecer > 0) return; }
-    passo();
+    if (aquecer > 0) { const n = Math.min(aquecer, leve ? 3 : 6); for (let i = 0; i < n; i += 1) passo(); aquecer -= n; if (aquecer > 0) return; }
+    // quando o computador não acompanha, o cálculo dos grãos faz-se só a cada 2 ou 3 quadros (o que mais pesa)
+    quadros += 1;
+    if (quadros % (nivel + 1) === 0) { comum.uDt.value = Math.min(dt * (nivel + 1), 2.5); passo(); }
     material.uniforms.tPos.value = gpu.getCurrentRenderTarget(varPos).texture;
     material.uniforms.tVel.value = gpu.getCurrentRenderTarget(varVel).texture;
     NOMES.forEach((nome, i) => material.uniforms[nome].value.copy(tons[k][i]).lerp(tons[k + 1][i], clamp((m - 0.2) / 0.6)));
