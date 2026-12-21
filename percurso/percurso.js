@@ -33,8 +33,8 @@ const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matche
 
 // Como mostrar as formas neste computador:
 //  'vivo'    3D com as partículas a fervilhar
-//  'pontos'  3D leve, de pontos parados, num computador fraco: gráficos integrados Intel HD/UHD ou AMD, ou
-//            pouca memória ou poucos núcleos
+//  'pontos'  3D leve, de pontos parados, num computador fraco: gráficos integrados Intel HD ou AMD, ou
+//            pouca memória ou poucos núcleos. Intel UHD com 4 núcleos e mais de 4 GB fica com o 'vivo'
 //  'imagens' imagens das formas, quando não há placa gráfica
 // Para experimentar: ?3d=vivo, ?3d=pontos ou ?3d=imagens.
 let modoVisto;
@@ -48,8 +48,10 @@ const modo3D = () => {
   const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   if (/swiftshader|llvmpipe|software|basic render/i.test(placa)) return (modoVisto = 'imagens');
-  const integrada = /intel.*\bu?hd graphics|radeon(\(tm\))?( r\d| vega \d+)? graphics/i; // Iris Xe e Arc ficam com 3D completo
-  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || integrada.test(placa);
+  const integrada = /intel.*\bhd graphics|radeon(\(tm\))?( r\d| vega \d+)? graphics/i; // Iris Xe e Arc ficam com 3D completo
+  const nucleos = navigator.hardwareConcurrency || 8;
+  const uhd = /intel.*\buhd graphics/i.test(placa); // ex.: Core i3 de 10.ª geração: aguenta o 3D fluido
+  const fraco = (navigator.deviceMemory || 8) <= 4 || integrada.test(placa) || (uhd ? nucleos < 4 : nucleos <= 4);
   return (modoVisto = fraco ? 'pontos' : 'vivo');
 };
 
