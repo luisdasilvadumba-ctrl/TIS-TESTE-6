@@ -28,7 +28,6 @@ const FASES = [
 const ULTIMA = FASES.length - 1;
 const LADO = [1, -1, 1, -1, 1, -1]; // lado do objeto: 1 direita, -1 esquerda
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const minimo = window.__nivel === 'minimo'; // sem aceleração gráfica: só os textos, sem 3D
 const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -124,7 +123,7 @@ if (host) {
     // a forma muda a meio da viagem; perto de cada fase está inteira e lê-se
     const f = u - k;
     const m = clamp((f - 0.3) / 0.4);
-    const A = FASES[k], B = FASES[k + 1];
+    const A = FASES[k];
     fundo.style.transform = `translate3d(0,${(-u * PASSO * host.clientHeight).toFixed(1)}px,0)`;
     // o trilho (em baixo) e o nome da forma (em cima) tomam a cor que está por trás deles
     const tintaEm = (y) => FASES[Math.min(ULTIMA, Math.max(0, Math.floor((u * PASSO + y + 0.18) / PASSO)))].tinta;
