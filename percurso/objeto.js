@@ -230,7 +230,7 @@ void main() {
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-export function criarObjeto(canvas, fases, lados) {
+export function criarObjeto(canvas, fases, lados, leve = false) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   let dpr = Math.min(devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
@@ -238,8 +238,9 @@ export function criarObjeto(canvas, fases, lados) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.z = 12;
 
-  // 100 mil grãos no telemóvel, 296 mil no computador: os mesmos em todos, para a mancha ficar sempre fina
-  const LADO = innerWidth <= 900 ? 320 : 544;
+  // 100 mil grãos no telemóvel, 296 mil no computador; num computador fraco, 147 mil (metade), do mesmo
+  // tamanho: as formas continuam finas, só um pouco menos densas
+  const LADO = innerWidth <= 900 ? 320 : leve ? 384 : 544;
   const N = LADO * LADO;
   const gpu = new GPUComputationRenderer(LADO, LADO, renderer);
   const pos0 = gpu.createTexture(), vel0 = gpu.createTexture(), casa = gpu.createTexture();

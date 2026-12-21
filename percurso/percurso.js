@@ -31,18 +31,23 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const minimo = window.__nivel === 'minimo'; // sem aceleração gráfica: só os textos, sem 3D
 const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Computador fraco: pouca memória ou poucos núcleos, sem placa gráfica, ou gráficos integrados Intel HD/UHD.
-// Para experimentar: ?3d=imagens força as imagens e ?3d=vivo força o 3D.
-const computadorFraco = () => {
+// Como mostrar as formas neste computador:
+//  'vivo'    3D com todas as partículas
+//  'leve'    3D com metade, num computador fraco (pouca memória, poucos núcleos ou gráficos Intel HD/UHD)
+//  'imagens' imagens paradas das formas, quando não há placa gráfica (o 3D ali prenderia o navegador)
+// Para experimentar qualquer um: ?3d=vivo, ?3d=leve ou ?3d=imagens.
+const modo3D = () => {
   const forcado = new URLSearchParams(location.search).get('3d');
-  if (forcado) return forcado === 'imagens';
-  if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) return true;
+  if (['vivo', 'leve', 'imagens'].includes(forcado)) return forcado;
   const gl = document.createElement('canvas').getContext('webgl');
-  if (!gl) return true;
+  if (!gl) return 'imagens';
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return /swiftshader|llvmpipe|software|basic render|intel.*\bu?hd graphics/i.test(placa);
+  if (/swiftshader|llvmpipe|software|basic render/i.test(placa)) return 'imagens';
+  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
+    || /intel.*\bu?hd graphics/i.test(placa);
+  return fraco ? 'leve' : 'vivo';
 };
 
 if (host) {
@@ -123,7 +128,7 @@ if (host) {
 
   window.percurso = { tour: (t) => { alvo = paraFase(t); } };
 
-  // Nos computadores fracos, cada forma é uma imagem tirada do próprio 3D. Segue o mesmo caminho
+  // Sem placa gráfica, cada forma é uma imagem tirada do próprio 3D. Segue o mesmo caminho
   // (lado a lado, com um mergulho a meio) e passa suavemente à seguinte; só se mexem posição e opacidade.
   function formasEmImagem() {
     const palco = document.createElement('div');
@@ -230,10 +235,11 @@ if (host) {
   const carregar = async () => {
     if (carregada || minimo) return;
     carregada = true;
-    if (computadorFraco()) { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
+    const modo = modo3D();
+    if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     try {
-      const { criarObjeto } = await import('./objeto.js?v=50');
-      desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
+      const { criarObjeto } = await import('./objeto.js?v=51');
+      desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO, modo === 'leve');
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
     }

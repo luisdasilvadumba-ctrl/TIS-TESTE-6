@@ -3,7 +3,7 @@
 .perc { --tinta: #0b1f45; position: absolute; inset: 0; overflow: hidden; background: #ffffff; color: var(--tinta); }
 .perc__fundo { position: absolute; z-index: 0; left: 0; right: 0; top: 0; pointer-events: none; will-change: transform; }
 .perc__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-/* computadores fracos: imagens das formas em vez do 3D, com um leve flutuar */
+/* sem placa gráfica: imagens das formas em vez do 3D, com um leve flutuar */
 .perc__imagens { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
 .perc__imagens img { position: absolute; left: 50%; top: 50%; width: auto; max-width: none; visibility: hidden; animation: perc-flutua 7s ease-in-out infinite alternate; }
 @keyframes perc-flutua { from { translate: 0 -6px; } to { translate: 0 6px; } }
