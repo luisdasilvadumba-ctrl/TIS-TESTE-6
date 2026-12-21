@@ -238,9 +238,8 @@ export function criarObjeto(canvas, fases, lados) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.z = 12;
 
-  // 100 mil grãos no telemóvel, 296 mil no computador; num computador de poucos núcleos ou pouca memória, 147 mil
-  const fraca = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-  const LADO = innerWidth <= 900 ? 320 : fraca ? 384 : 544;
+  // 100 mil grãos no telemóvel, 296 mil no computador: os mesmos em todos, para a mancha ficar sempre fina
+  const LADO = innerWidth <= 900 ? 320 : 544;
   const N = LADO * LADO;
   const gpu = new GPUComputationRenderer(LADO, LADO, renderer);
   const pos0 = gpu.createTexture(), vel0 = gpu.createTexture(), casa = gpu.createTexture();
@@ -290,29 +289,25 @@ export function criarObjeto(canvas, fases, lados) {
 
   const passo = () => gpu.compute();
   let W = 0, H = 0, antes = null, aquecer = 90;
-  // qualidade adaptativa: se o computador não aguenta ~36 imagens por segundo, desenha-se um pouco menos
-  // (resolução e quantidade de grãos), sem mudar a forma, as cores nem o movimento. Nunca volta a subir.
-  let nivel = 0, soma = 0, amostras = 0, ignorar = 40, compensa = 1;
-  const afinar = () => {
-    nivel += 1;
-    dpr = Math.min(dpr, nivel === 1 ? 1.25 : 1);
-    renderer.setPixelRatio(dpr);
-    W = 0; // força o redimensionamento
-    const parte = nivel === 1 ? 0.72 : 0.48;
-    geometria.setDrawRange(0, Math.floor(N * parte));
-    compensa = 1 / Math.sqrt(parte); // grãos um pouco maiores para a mancha não ficar rala
-  };
+  // qualidade adaptativa: se o computador não aguenta ~36 imagens por segundo, o 3D passa a ser calculado
+  // e desenhado só a cada 2 ou 3 quadros. Os grãos, o tamanho deles e a resolução não mudam: só a
+  // fluidez do movimento. Nunca volta a subir.
+  let nivel = 0, soma = 0, amostras = 0, ignorar = 40, quadros = 0, ultimo = null;
   return (tempo, k, m, u) => {
-    if (antes !== null && nivel < 2) {
-      const d = tempo - antes;
+    if (ultimo !== null && nivel < 2) {
+      const d = tempo - ultimo;
       if (d > 0 && d < 0.25) {
         if (ignorar > 0) ignorar -= 1;
         else { soma += d; amostras += 1; }
-        if (amostras >= 45) { if (soma / amostras > 0.028) { afinar(); ignorar = 20; } soma = 0; amostras = 0; }
+        if (amostras >= 45) { if (soma / amostras > 0.028) { nivel += 1; ignorar = 20; } soma = 0; amostras = 0; }
       }
     }
+    ultimo = tempo;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
+    // nos quadros saltados fica no ecrã a última imagem
+    quadros += 1;
+    if (quadros % (nivel + 1) !== 0 && w === W && h === H) return;
     if (w !== W || h !== H) {
       W = w; H = h;
       renderer.setSize(w, h, false);
@@ -320,7 +315,7 @@ export function criarObjeto(canvas, fases, lados) {
       camera.updateProjectionMatrix();
     }
     const t = parado ? 0 : tempo;
-    const dt = antes === null ? 1 : clamp((tempo - antes) * 60, 0.2, 1.6);
+    const dt = antes === null ? 1 : clamp((tempo - antes) * 60, 0.2, 2.5);
     antes = tempo;
     comum.uK.value = k;
     comum.uM.value = m * m * (3 - 2 * m);
@@ -345,7 +340,7 @@ export function criarObjeto(canvas, fases, lados) {
     const escala = estreito ? Math.min(0.62, meiaLargura / 2.7) : Math.min(1, meiaLargura / 5.2);
     grupo.position.set(x, (estreito ? meiaAltura * 0.4 + desce * 0.5 : 1.0 - 0.65 * clamp((u - 2.5) / 2.5) + desce) + Math.sin(t * 0.9) * 0.07, Math.abs(vai) * 0.7);
     grupo.scale.setScalar(escala);
-    material.uniforms.uTam.value = dpr * 1.55 * compensa * escala * Math.min(1.15, H / 750);
+    material.uniforms.uTam.value = dpr * 1.55 * escala * Math.min(1.15, H / 750);
 
     // a árvore só balança de leve, um pouco inclinada para se verem os anéis do chão
     rato.sx += (rato.x - rato.sx) * 0.05;

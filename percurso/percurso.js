@@ -179,7 +179,7 @@ if (host) {
     if (carregada || minimo) return;
     carregada = true;
     try {
-      const { criarObjeto } = await import('./objeto.js?v=49');
+      const { criarObjeto } = await import('./objeto.js?v=50');
       desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
