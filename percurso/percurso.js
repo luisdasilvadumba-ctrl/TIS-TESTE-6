@@ -31,6 +31,20 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const minimo = window.__nivel === 'minimo'; // sem aceleração gráfica: só os textos, sem 3D
 const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Computador fraco: pouca memória ou poucos núcleos, sem placa gráfica, ou gráficos integrados Intel HD/UHD.
+// Para experimentar: ?3d=imagens força as imagens e ?3d=vivo força o 3D.
+const computadorFraco = () => {
+  const forcado = new URLSearchParams(location.search).get('3d');
+  if (forcado) return forcado === 'imagens';
+  if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) return true;
+  const gl = document.createElement('canvas').getContext('webgl');
+  if (!gl) return true;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return /swiftshader|llvmpipe|software|basic render|intel.*\bu?hd graphics/i.test(placa);
+};
+
 if (host) {
   const reveal = host.closest('.reveal');
   const root = document.createElement('div');
@@ -109,6 +123,44 @@ if (host) {
 
   window.percurso = { tour: (t) => { alvo = paraFase(t); } };
 
+  // Nos computadores fracos, cada forma é uma imagem tirada do próprio 3D. Segue o mesmo caminho
+  // (lado a lado, com um mergulho a meio) e passa suavemente à seguinte; só se mexem posição e opacidade.
+  function formasEmImagem() {
+    const palco = document.createElement('div');
+    palco.className = 'perc__imagens';
+    palco.setAttribute('aria-hidden', 'true');
+    const imagens = FASES.map((_, i) => {
+      const img = new Image();
+      img.src = `assets/percurso-fases/fase-${i}.webp`;
+      img.alt = '';
+      img.decoding = 'async';
+      palco.appendChild(img);
+      return img;
+    });
+    root.querySelector('canvas').replaceWith(palco);
+    const meia = 12 * Math.tan(Math.PI / 12); // meia altura visível da cena 3D, em unidades dela
+    const desvio = (i) => 1 - 0.65 * clamp((i - 2.5) / 2.5); // altura a que cada imagem foi tirada
+    return (tempo, k, m, u) => {
+      const W = palco.clientWidth, H = palco.clientHeight;
+      if (!W || !H) return;
+      const estreito = W <= 900;
+      const escala = Math.min(estreito ? 0.62 : 1, (meia * W) / H / (estreito ? 2.7 : 5.2));
+      const onda = Math.cos(Math.PI * u), mergulho = -Math.abs(Math.sin(Math.PI * u)) * (estreito ? 0.55 : 0.15);
+      const x = onda * W * (estreito ? 0.06 : 0.23);
+      const alvoY = estreito ? meia * 0.4 + mergulho * 0.5 : desvio(u) + mergulho;
+      const mistura = m * m * (3 - 2 * m);
+      imagens.forEach((img, i) => {
+        const o = i === k ? 1 - mistura : i === k + 1 ? mistura : 0;
+        img.style.visibility = o > 0.001 ? 'visible' : 'hidden';
+        if (o <= 0.001) return;
+        const y = -((alvoY - desvio(i) * escala) / (2 * meia)) * H;
+        img.style.opacity = o.toFixed(3);
+        img.style.height = `${(H * escala).toFixed(1)}px`;
+        img.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(0.94 + 0.06 * o).toFixed(3)})`;
+      });
+    };
+  }
+
   let desenhar = null;
   let activa = -1;
   function pintar(tempo, dt) {
@@ -178,6 +230,7 @@ if (host) {
   const carregar = async () => {
     if (carregada || minimo) return;
     carregada = true;
+    if (computadorFraco()) { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     try {
       const { criarObjeto } = await import('./objeto.js?v=50');
       desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
