@@ -16,6 +16,27 @@
   const mm = gsap.matchMedia();
   if (minimo) mm.add = () => mm; // nenhuma animação de scroll é montada
 
+  // Computador que passou por capaz mas não aguenta (menos de ~22 imagens por segundo durante 40
+  // quadros): passa a leve a meio da visita, sem recarregar
+  if (window.__nivel === "normal") {
+    let soma = 0, n = 0, antes = 0;
+    const medir = (time) => {
+      const agora = performance.now(), dt = agora - antes;
+      antes = agora;
+      // não contam o arranque nem a janela em segundo plano (o navegador abranda-a de propósito)
+      if (time < 3 || document.hidden || !document.hasFocus() || dt > 500) return;
+      soma += Math.min(dt, 200);
+      if (++n < 40) return;
+      if (soma / n > 45) {
+        window.__nivel = "leve";
+        document.documentElement.classList.replace("q-normal", "q-leve");
+        gsap.ticker.remove(medir);
+      }
+      soma = n = 0;
+    };
+    gsap.ticker.add(medir);
+  }
+
   // Abertura do hero: surge uma linha fina no meio do título, que se torna um círculo
   // e depois uma cápsula com a foto, afastando "Construindo" e "Inovação" para os lados.
   // As medidas finais vêm do CSS (estado sem animação); aqui só se anima até lá.
@@ -694,7 +715,7 @@ void main(){
       const visto = (media.style.visibility !== "hidden" || naFace) && !(st && window.scrollY > st.end + window.innerHeight);
       if (visto && img.paused) img.play().catch(() => {});
       else if (!visto && !img.paused) img.pause();
-      if (naFace) copiarFotograma();
+      if (naFace && window.__nivel === "normal") copiarFotograma(); // nos modos leves a foto está parada
     };
     gsap.ticker.add(drive);
 
@@ -847,7 +868,11 @@ void main(){
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       // a esteira só aceita rato/toque depois de o painel de texto ter saído
-      onUpdate: () => frame.classList.toggle("is-live", tl.time() > 4.25 + ESPERA && tl.time() < 10.9 + ESPERA),
+      onUpdate: () => {
+        const t = tl.time() - ESPERA;
+        frame.classList.toggle("is-live", t > 4.25 && t < 10.9);
+        if (window.percurso) window.percurso.perto = t > 2.4 && t < 12.3; // só então o 3D trabalha
+      },
       scrollTrigger: {
         trigger: section,
         start: `top top+=${header}`,

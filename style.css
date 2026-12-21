@@ -530,3 +530,6 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 .q-minimo .path { min-height: 620px; }
 .q-minimo .paths__outro { position: static; width: auto; box-shadow: none; grid-column: 1 / -1; padding-block: 96px 40px; }
 .q-minimo .paths__outro-text { margin-top: 0; align-self: flex-start; }
+/* prisma nos computadores fracos: sem a segunda cópia desfocada das fotos nem os brilhos do símbolo */
+:is(.q-leve, .q-minimo) .card__img::after { display: none; }
+:is(.q-leve, .q-minimo) .card__mark { filter: none; }
