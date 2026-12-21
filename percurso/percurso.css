@@ -50,9 +50,8 @@
 /* overflow: hidden no bloco dos percursos impedia a secção de ficar presa quando não há pin */
 .paths:not(:has(.reveal.is-pinned)) { overflow: clip; }
 
-/* Organização do Figma (quadro de 1920 px): texto na mesma coluna das outras secções e pontilhado no canto */
+/* Organização do Figma (quadro de 1920 px): texto na mesma coluna das outras secções */
 @media (min-width: 901px) {
-  .perc::after { content: ""; position: absolute; z-index: 2; top: 0; right: 0; width: 25.7%; aspect-ratio: 493 / 835; transform: translateY(-18%); background: url(../assets/percurso-figma/pontos.svg) left center / auto 100% no-repeat; pointer-events: none; }
   .perc__bloco { left: clamp(24px, 13.4vw, 260px); }
   .perc__bloco:nth-child(2n) { left: auto; right: clamp(24px, 13.4vw, 260px); }
   .perc__bloco--abre { width: min(620px, 42%, max(380px, 31.2vw)); }
