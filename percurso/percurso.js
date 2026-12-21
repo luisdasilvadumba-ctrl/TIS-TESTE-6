@@ -196,21 +196,6 @@ if (host) {
     antes = agora;
     pintar(agora / 1000, dt);
   };
-  // O 3D é preparado cedo, numa pausa (3 s depois de a página abrir e sem ninguém a fazer scroll),
-  // para essa preparação não calhar em cima das animações que vêm antes do percurso
-  if (pinned) {
-    let espera = 0;
-    const preparar = async () => {
-      removeEventListener('scroll', agendar);
-      if (carregada) return;
-      await carregar();
-      let n = 40; // o aquecimento das partículas e a compilação ficam feitos já
-      const aquecer = () => { pintar(performance.now() / 1000, 0.016); if (--n) requestAnimationFrame(aquecer); };
-      requestAnimationFrame(aquecer);
-    };
-    const agendar = () => { clearTimeout(espera); espera = setTimeout(preparar, 700); };
-    setTimeout(() => { addEventListener('scroll', agendar, { passive: true }); agendar(); }, 3000);
-  }
   new IntersectionObserver((entradas) => {
     const ver = entradas[entradas.length - 1].isIntersecting;
     if (ver && !pinned) carregar();
