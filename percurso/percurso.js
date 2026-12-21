@@ -173,26 +173,32 @@ if (host) {
 
   // só anima quando está perto do ecrã
   let ligado = false, antes = 0, quadro = 0;
+  const pinned = !minimo && matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches;
+  let carregada = false;
+  const carregar = async () => {
+    if (carregada || minimo) return;
+    carregada = true;
+    try {
+      const { criarObjeto } = await import('./objeto.js?v=48');
+      desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
+    } catch (erro) {
+      console.error('[percurso] sem vista 3D:', erro);
+    }
+  };
   const ciclo = (agora) => {
+    quadro = requestAnimationFrame(ciclo);
+    // na esteira, a secção está no ecrã muito antes de o percurso aparecer: só se carrega, calcula
+    // e desenha o 3D quando ele está prestes a ver-se (main.js avisa em window.percurso.perto)
+    if (pinned && !window.percurso.perto) { antes = agora; return; }
+    carregar();
     // o relógio do primeiro quadro pode vir antes de `antes`: o passo nunca é negativo
     const dt = clamp((agora - antes) / 1000 || 0.016, 0, 0.05);
     antes = agora;
     pintar(agora / 1000, dt);
-    quadro = requestAnimationFrame(ciclo);
   };
-  const pinned = !minimo && matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches;
-  let carregada = false;
-  new IntersectionObserver(async (entradas) => {
+  new IntersectionObserver((entradas) => {
     const ver = entradas[entradas.length - 1].isIntersecting;
-    if (ver && !carregada && !minimo) {
-      carregada = true;
-      try {
-        const { criarObjeto } = await import('./objeto.js?v=48');
-        desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
-      } catch (erro) {
-        console.error('[percurso] sem vista 3D:', erro);
-      }
-    }
+    if (ver && !pinned) carregar();
     if (ver && !ligado) { ligado = true; antes = performance.now(); quadro = requestAnimationFrame(ciclo); }
     if (!ver && ligado) { ligado = false; cancelAnimationFrame(quadro); }
   }, { rootMargin: '60% 0px' }).observe(pinned ? host.closest('.paths') : reveal);
