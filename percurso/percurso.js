@@ -33,7 +33,7 @@ const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matche
 
 // Como mostrar as formas neste computador:
 //  'vivo'    3D com todas as partículas
-//  'leve'    3D com metade, num computador fraco (pouca memória, poucos núcleos ou gráficos Intel HD/UHD)
+//  'leve'    3D com menos partículas, mais grossas, num computador fraco (pouca memória, poucos núcleos ou gráficos Intel HD/UHD)
 //  'imagens' imagens paradas das formas, quando não há placa gráfica (o 3D ali prenderia o navegador)
 // Para experimentar qualquer um: ?3d=vivo, ?3d=leve ou ?3d=imagens.
 const modo3D = () => {
@@ -238,7 +238,7 @@ if (host) {
     const modo = modo3D();
     if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     try {
-      const { criarObjeto } = await import('./objeto.js?v=51');
+      const { criarObjeto } = await import('./objeto.js?v=52');
       desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO, modo === 'leve');
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
