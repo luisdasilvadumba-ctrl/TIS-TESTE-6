@@ -109,7 +109,7 @@ def banda(r, caminho):
 def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, classe=""):
     """caminho: 'programas/' -> programas/index.html; base: prefixo fixo (só na 404)."""
     r = "../" * caminho.count("/") if base is None else base
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=7", *scripts))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=8", *scripts))
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -120,8 +120,8 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=205">
-  <link rel="stylesheet" href="{r}paginas.css?v=39">
+  <link rel="stylesheet" href="{r}style.css?v=227">
+  <link rel="stylesheet" href="{r}paginas.css?v=42">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -169,6 +169,10 @@ def lista(itens):
     return '<ul class="lista">' + "".join(f"<li><strong>{a}</strong><span>{b}</span></li>" for a, b in itens) + "</ul>"
 
 
+def ul(xs, tag="ul"):
+    return f"<{tag}>" + "".join(f"<li>{x}</li>" for x in xs) + f"</{tag}>"
+
+
 def faq(itens):
     return '<div class="faq">' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in itens) + "</div>"
 
@@ -213,30 +217,122 @@ FASES = [
 ]
 
 
-def percurso(r):
-    indice = lista([(f'<a class="ligacao-fase" href="#{i}">{n:02d} · {nome}</a>', frase) for n, (i, nome, frase, *_) in enumerate(FASES, 1)])
-    saida = sec('<p class="eyebrow">Percurso</p><h2>Da primeira ideia ao primeiro cliente.</h2>'
-                '<p class="pg-sec__intro">Não é preciso começar do zero: entra-se no ponto em que a solução está.</p>' + indice, "claro").replace('<section ', '<section id="percurso" ', 1)
-    for n, (i, nome, frase, entra, sai, texto, passos) in enumerate(FASES, 1):
-        botoes = "".join(f'<a class="btn btn--{"blue" if k == 0 else "linha"}" href="{r}{u}">{t}{" " + SETA if k == 0 else ""}</a>' for k, (u, t) in enumerate(passos))
-        saida += sec(f'<p class="eyebrow">Fase {n:02d} · {nome}</p><h2>{frase}</h2><p class="pg-sec__intro">{texto}</p>'
-                     + lista([("Entra", entra), ("Sai", sai)]) + f'<div class="acoes">{botoes}</div>', "claro" if n % 2 == 0 else "").replace('<section ', f'<section id="{i}" ', 1)
-    return saida
+# ================= Guias das cinco fases (secções da Incubadora, destino dos botões da página inicial) =================
+# Orientações de trabalho, sem prazos nem números: a redacção final aguarda validação pela área.
+GUIAS = {
+    "descoberta": dict(
+        titulo="Definir o problema certo",
+        lead="Antes de construir, confirme que o problema existe, que alguém o sente e que vale a pena resolvê-lo.",
+        passos=[("Descrever o problema", "Uma ou duas frases sobre o que corre mal hoje, sem falar ainda da solução."),
+                ("Falar com quem o sente", "Conversas curtas com pessoas que vivem o problema no dia-a-dia."),
+                ("Ver como se resolve hoje", "O que as pessoas já fazem para o contornar e o que lhes custa."),
+                ("Escolher o que testar primeiro", "A suposição que, se estiver errada, deita a ideia abaixo.")],
+        papeis=[("A sua equipa", "Ouve, regista o que ouviu e separa factos de opiniões."),
+                ("A TIS", "Ajuda a formular perguntas e a escolher a hipótese mais arriscada, dentro de um programa."),
+                ("Quem tem o problema", "Conta como trabalha hoje. Não precisa de comprar nada.")],
+        preparar=["Uma frase que diga quem tem o problema e qual é.", "Notas das conversas já feitas, mesmo poucas.", "O que já existe para resolver o problema e porque não chega."],
+        pronto=["Consegue explicar o problema sem mencionar o produto.", "Sabe dizer quem o sente e com que frequência.", "Tem uma hipótese principal para testar."],
+        duvidas=[("Preciso de ter código?", "Não. Nesta fase o trabalho é perceber o problema."),
+                 ("E se a ideia mudar?", "É normal e é um bom sinal: significa que aprendeu algo antes de investir.")],
+        cta=("programas/incubacao/", "Ver como entrar na incubação")),
+    "incubacao": dict(
+        titulo="Construir um protótipo que se possa testar",
+        lead="Com o problema definido, constrói-se a versão mais simples que permita aprender com utilizadores reais.",
+        passos=[("Escolher o essencial", "Decidir a única tarefa que o protótipo tem de fazer bem."),
+                ("Desenhar o percurso do utilizador", "Do primeiro contacto ao resultado que a pessoa procura."),
+                ("Construir com apoio técnico", "Mentoria e engenharia TIS acompanham as decisões."),
+                ("Experimentar e corrigir", "Mostrar a utilizadores, observar e ajustar.")],
+        papeis=[("A sua equipa", "Constrói, fala com utilizadores e participa no acompanhamento."),
+                ("A TIS", "Dá mentoria e engenharia e ajuda a manter o protótipo pequeno."),
+                ("Os utilizadores", "Experimentam e dizem onde ficam presos.")],
+        preparar=["O problema e o público já definidos.", "Quem na equipa responde pelo produto.", "Disponibilidade para ouvir utilizadores e mudar o que for preciso."],
+        pronto=["Há um protótipo que se pode mostrar.", "Utilizadores conseguem fazer a tarefa principal.", "Sabe o que ainda falta antes de um cliente o testar."],
+        duvidas=[("É pago?", "A entrada prevista na incubação é gratuita e sem cedência de capital (redacção por confirmar)."),
+                 ("Quando me posso candidatar?", "Apenas dentro de uma chamada publicada em Oportunidades.")],
+        cta=("oportunidades/", "Ver chamadas de candidatura")),
+    "validacao": dict(
+        titulo="Provar o valor com um cliente real",
+        lead="Uma prova de conceito (PoC) é um teste acordado com um cliente, com um objectivo e uma medida de resultado combinados antes de começar.",
+        passos=[("Escolher o desafio", "Um problema concreto de uma organização a que o seu produto responda."),
+                ("Combinar o teste", "O que se vai testar, com quem, durante que período e como se mede."),
+                ("Fazer o piloto", "O cliente usa a solução no seu contexto e a equipa acompanha."),
+                ("Ler o resultado", "Comparar o que aconteceu com o que se tinha combinado.")],
+        papeis=[("A sua equipa", "Adapta o que for necessário, acompanha o uso e regista resultados."),
+                ("A TIS", "Aproxima as partes e apoia com mentoria e engenharia durante o piloto."),
+                ("O cliente", "Indica o problema, dá acesso a quem o vive e avalia o resultado.")],
+        preparar=["Um protótipo ou produto que funcione sem a equipa ao lado.", "Uma ideia clara do resultado que o cliente deve obter.", "Cuidado com os dados que o cliente partilha."],
+        pronto=["O objectivo combinado foi avaliado, com data e fonte.", "O cliente sabe dizer se a solução responde ao que precisa.", "A equipa sabe o que corrigir antes de operar."],
+        duvidas=[("Propor um desafio garante uma PoC?", "Não. A equipa da Incubadora avalia primeiro o enquadramento."),
+                 ("E se o teste falhar?", "O resultado continua a ser útil: mostra o que mudar antes de crescer.")],
+        cta=("parcerias/propor/?tipo=desafio", "Propor um desafio como cliente")),
+    "aceleracao": dict(
+        titulo="Preparar o produto para funcionar a sério",
+        lead="O que a prova ensinou passa a plano: corrigir, tornar fiável e preparar o apoio a quem vai usar a solução todos os dias.",
+        passos=[("Decidir o que corrigir", "Ordenar o que o piloto mostrou pelo efeito que tem no cliente."),
+                ("Tornar o produto fiável", "Estabilidade, segurança dos dados e recuperação de falhas."),
+                ("Preparar quem usa", "Instruções simples, formação e um canal de ajuda."),
+                ("Definir as condições", "Quem faz o quê, quanto custa manter e como se presta apoio.")],
+        papeis=[("A sua equipa", "Afina o produto e assume o apoio ao cliente."),
+                ("A TIS", "Acompanha as decisões técnicas e de entrada em operação."),
+                ("O cliente", "Confirma as condições de uso e quem o representa.")],
+        preparar=["Os resultados da prova de conceito.", "Um produto demonstrável e um desafio de cliente, para quem entra pelo Fast Track.", "Uma lista do que pode correr mal em operação."],
+        pronto=["O produto aguenta o uso diário do cliente.", "Há quem responda quando algo falha.", "As condições estão escritas e aceites pelas partes."],
+        duvidas=[("Posso entrar directamente aqui?", "Sim, pelo Fast Track, se já tiver um produto demonstrável e um desafio de cliente."),
+                 ("O Fast Track é o mesmo que a aceleração?", "O Fast Track é a via de entrada; a aceleração é a fase do percurso.")],
+        cta=("programas/fast-track/", "Ver como entrar pelo Fast Track")),
+    "escala": dict(
+        titulo="Levar a solução a mais organizações",
+        lead="Depois do primeiro cliente, o desafio é repetir o resultado sem começar tudo de novo de cada vez.",
+        passos=[("Perceber o que se repete", "O que foi igual ao que outros clientes precisam e o que era só daquele."),
+                ("Simplificar a entrada", "Instalação, configuração e formação que não dependam dos fundadores."),
+                ("Medir com método", "Poucos indicadores, cada um com período e fonte."),
+                ("Crescer com parceiros", "Organizações que ajudam a chegar a novos clientes ou a acolher equipas.")],
+        papeis=[("A sua equipa", "Organiza o produto e o apoio para servir vários clientes."),
+                ("A TIS", "Ajuda a ler os resultados e a identificar ligações no ecossistema."),
+                ("Clientes e parceiros", "Usam, avaliam e, quando autorizam, permitem publicar o caso.")],
+        preparar=["Resultados do primeiro cliente, com autorização para os partilhar.", "Os custos de servir mais um cliente.", "Os indicadores que vai acompanhar."],
+        pronto=["Um novo cliente começa a usar sem um projecto feito de raiz.", "Os resultados são medidos da mesma forma em cada cliente.", "Sabe que apoio precisa para continuar a crescer."],
+        duvidas=[("A TIS garante novos clientes?", "Não há garantia. O apoio e as ligações dependem de cada caso."),
+                 ("Onde vejo resultados de projectos?", "Em Projectos e impacto, apenas com casos autorizados.")],
+        cta=("impacto/", "Ver como se mede o impacto")),
+}
+
+
+def percurso_fases(r):
+    """Percurso na própria página: menu das fases e uma secção por fase (#descoberta … #escala)."""
+    nav = '<nav class="fg-nav" aria-label="Fases do percurso"><ol>' + "".join(
+        f'<li><a href="#{x[0]}"><small>0{k}</small>{x[1]}</a></li>' for k, x in enumerate(FASES, 1)) + "</ol></nav>"
+    saida = ('\n    <section id="percurso" class="pg-sec fg-abre"><div class="pg-sec__in"><h2>O percurso, passo a passo.</h2>'
+             '<p class="pg-sec__intro">Não é preciso começar do zero: entra-se no ponto em que a solução está.</p></div></section>'
+             '\n    <div class="fg">' + nav)
+    for n, fase in enumerate(FASES, 1):
+        i, nome, frase, entra, sai = fase[:5]
+        g = GUIAS[i]
+        passos = '<ol class="fg-passos">' + "".join(f"<li><h4>{t}</h4><p>{d}</p></li>" for t, d in g["passos"]) + "</ol>"
+        papeis = "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in g["papeis"])
+        u, t = g["cta"]
+        seguinte = (f'<a class="btn btn--linha" href="#{FASES[n][0]}">Fase seguinte: {FASES[n][1]}</a>' if n < len(FASES)
+                    else '<a class="btn btn--linha" href="#percurso">Voltar ao início do percurso</a>')
+        saida += sec(f'<header class="fg-cab"><p class="eyebrow">Fase {n:02d} de 05 · {nome}</p><h2>{g["titulo"]}</h2><p class="pg-sec__intro">{g["lead"]}</p>'
+                     f'<p class="fg-fluxo"><span>Entra: <b>{entra}</b></span><span>Sai: <b>{sai}</b></span></p></header>'
+                     f'<h3 class="fg-sub">O que acontece</h3>{passos}'
+                     f'<div class="fg-tres"><div><h3 class="fg-sub">O que preparar</h3>{ul(g["preparar"])}</div>'
+                     f'<div><h3 class="fg-sub">Quem faz o quê</h3><dl>{papeis}</dl></div>'
+                     f'<div><h3 class="fg-sub">Pode avançar quando</h3>{ul(g["pronto"])}</div></div>'
+                     + faq(g["duvidas"])
+                     + f'<div class="acoes"><a class="btn btn--blue" href="{r}{u}">{t} {SETA}</a>{seguinte}</div>',
+                     "claro" if n % 2 else "").replace('<section ', f'<section id="{i}" ', 1)
+    return saida + '\n    <p class="pg-sec__in aviso fg-aviso">Orientações de trabalho. Critérios, condições e prazos são os publicados em cada chamada.</p></div>'
 
 
 # ================= A Incubadora =================
 def incubadora(r):
-    situacoes = [("Tenho uma ideia", "Ainda sem código. Comece por definir o problema e quem o sente.", "#descoberta", "Ver a Descoberta"),
-                 ("Tenho um protótipo", "Falta testá-lo com um cliente real, com objectivo e medida de resultado.", "#validacao", "Ver a Validação"),
+    situacoes = [("Tenho uma ideia", "Ainda sem código. Comece por definir o problema e quem o sente.", "#descoberta", "Começar pela Descoberta"),
+                 ("Tenho um protótipo", "Falta testá-lo com um cliente real, com objectivo e medida de resultado.", "#validacao", "Preparar a validação"),
                  ("Tenho um produto e um desafio de cliente", "Pode entrar pelo Fast Track.", f"{r}programas/fast-track/", "Ver o Fast Track"),
                  ("Sou uma organização com um problema", "Não precisa de ter startup. Proponha o desafio.", f"{r}parcerias/propor/?tipo=desafio", "Propor um desafio")]
     cartas = "".join(f'<a class="ip-situ" href="{u}"><h3>{t}</h3><p>{p}</p><span>{l} {SETA}</span></a>' for t, p, u, l in situacoes)
-    passos_html = ""
-    for n, (i, nome, frase, entra, sai, texto, passos) in enumerate(FASES, 1):
-        botoes = "".join(f'<a class="btn btn--{"blue" if k == 0 else "linha"}" href="{r}{u}">{t}{" " + SETA if k == 0 else ""}</a>' for k, (u, t) in enumerate(passos))
-        passos_html += (f'<li id="{i}"><div class="ip-tl__marca" aria-hidden="true"><span>{n}</span></div><div class="ip-tl__corpo"><h3>{nome}</h3>'
-                        f'<p class="ip-tl__lema">{frase}</p><p>{texto}</p><p class="ip-tl__fluxo"><span>{entra}</span> <b aria-hidden="true">→</b> <span>{sai}</span></p>'
-                        f'<div class="acoes">{botoes}</div></div></li>')
+    fases_html = percurso_fases(r)
     def trio(itens, cls):
         return f'<div class="{cls}">' + "".join(f"<article><h3>{t}</h3><p>{p}</p></article>" for t, p in itens) + "</div>"
     traz = [("Mentoria", "Acompanhamento para definir o problema e testar hipóteses."), ("Engenharia", "Apoio técnico para construir e preparar o produto."), ("Acesso a clientes", "Ligação a organizações dispostas a testar uma solução.")]
@@ -248,10 +344,9 @@ def incubadora(r):
                      ("Uma empresa pode propor um problema sem ter startup?", "Sim. Use “Propor um desafio”. A recepção do pedido não constitui aceitação de uma PoC.")])
     return (topo(r, "A Incubadora", "Ligar quem cria soluções a quem tem o problema.",
                  "A Incubadora junta startups e equipas angolanas a organizações com desafios reais, com mentoria e engenharia da TIS.", foto="incubadora")
-            + '\n    <section class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Onde está a sua solução hoje?</h2><p class="pg-sec__intro">Escolha a situação mais parecida com a sua e siga para o passo certo.</p>'
+            + '\n    <section id="onde" class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Onde está a sua solução hoje?</h2><p class="pg-sec__intro">Escolha a situação mais parecida com a sua e siga para o passo certo.</p>'
               f'<div class="ip-situs">{cartas}</div></div></section>'
-            + '\n    <section id="percurso" class="pg-sec"><div class="pg-sec__in"><h2>O percurso, passo a passo.</h2><p class="pg-sec__intro">Não é preciso começar do zero: entra-se no ponto em que a solução está.</p>'
-              f'<ol class="ip-tl">{passos_html}</ol></div></section>'
+            + fases_html
             + f'\n    <section class="pg-sec pg-sec--claro"><div class="pg-sec__in ip-duas"><div><h2>O que a TIS traz.</h2></div>{trio(traz, "ip-lista")}</div></section>'
             + '\n    <section class="pg-sec"><div class="pg-sec__in ip-duas"><div><h2>Validar antes de crescer.</h2><p class="pg-sec__intro">Ajudar equipas angolanas a validar soluções digitais com clientes, antes de crescer.</p>'
               '<p class="aviso">Texto de trabalho. A missão, os valores e o nome da unidade aguardam validação institucional.</p></div>'
@@ -340,10 +435,6 @@ def accao(r, c):
     return (f'<div data-quando="aberta" hidden><a class="btn btn--blue" href="{base}{c["slug"]}/candidatar/">Candidatar-me {SETA}</a></div>'
             f'<div data-quando="anunciada" hidden><p class="nota">As candidaturas abrem a {c["abre_txt"]}.</p><a class="btn btn--linha" href="{base}">Ver outras oportunidades</a></div>'
             f'<div data-quando="encerrada" hidden><p class="nota">Encerrada a {c["fecha_txt"]}.</p><a class="btn btn--linha" href="{base}">Ver outras oportunidades</a></div>')
-
-
-def ul(xs, tag="ul"):
-    return f"<{tag}>" + "".join(f"<li>{x}</li>" for x in xs) + f"</{tag}>"
 
 
 for c in CHAMADAS:
