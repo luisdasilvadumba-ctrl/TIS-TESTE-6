@@ -205,7 +205,7 @@
     const photoFace = document.createElement("div");
     photoFace.className = "hero__photo-face";
     photoFace.setAttribute("aria-hidden", "true");
-    // a face mostra o mesmo fotograma do vídeo (uma tela copiada a cada frame, sem um 2.º vídeo)
+    // a face mostra o mesmo fotograma do vídeo (uma tela copiada quando o prisma começa a rodar)
     const photoImg = document.createElement("canvas");
     photoImg.width = 1920; // passa a ter o tamanho real do vídeo (ver copiarFotograma)
     photoImg.height = 944;
@@ -442,6 +442,7 @@ void main(){
         el.style.transform = `translate3d(0,${((1 - v) * 28).toFixed(1)}px,0)`;
       });
     };
+    let copiada = false; // a foto já passou para a face do prisma
     const render2 = () => {
       const q = q2;
       // t: progresso desta etapa
@@ -467,7 +468,8 @@ void main(){
         media.style.visibility = u > 0 ? "hidden" : "";
         photoFace.style.visibility = u > 0 ? "visible" : "hidden";
         photoImg.style.transform = `scale(${k})`;
-        if (u > 0) copiarFotograma();
+        if (u > 0 && !copiada) { copiarFotograma(); copiada = img.readyState >= 2; }
+        if (u === 0) copiada = false;
         photoFace.style.opacity = (1 - ss(seg(u, 0.62, 1))).toFixed(3);
       } else photoFace.style.visibility = "hidden";
       if (t === 0) {
@@ -683,12 +685,10 @@ void main(){
       // (a foto aberta tapa-os; quando ela começa a encolher até virar card, já não estão lá)
       const rimA = q2 > T.turn[0] ? 0 : (+gsap.getProperty(img, "opacity") || 0) * (1 - seg(p, 0.85, 1));
       drawRim(rimA, time, dt / 1000);
-      // o vídeo só corre enquanto se vê (nele próprio ou na face do prisma)
-      const naFace = photoFace.style.visibility === "visible";
-      const visto = (media.style.visibility !== "hidden" || naFace) && !(st && window.scrollY > st.end + window.innerHeight);
+      // a foto só se anima enquanto se vê parada; com o prisma a rodar fica o último fotograma
+      const visto = media.style.visibility !== "hidden" && !(st && window.scrollY > st.end + window.innerHeight);
       if (visto && img.paused) img.play().catch(() => {});
       else if (!visto && !img.paused) img.pause();
-      if (naFace && window.__nivel === "normal") copiarFotograma(); // nos modos leves a foto está parada
     };
     let heroNoEcra = true;
     const vigiaHero = new IntersectionObserver(([e]) => {
