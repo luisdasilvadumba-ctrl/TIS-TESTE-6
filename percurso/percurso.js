@@ -33,7 +33,7 @@ const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matche
 
 // Como mostrar as formas neste computador:
 //  'vivo'    3D com as partículas a fervilhar
-//  'pontos'  3D leve, de pontos parados, num computador fraco: gráficos integrados Intel HD/UHD ou AMD, ou
+//  'pontos'  3D leve, de pontos parados, num computador fraco: gráficos integrados Intel ou AMD, ou
 //            pouca memória ou poucos núcleos
 //  'imagens' imagens das formas, quando não há placa gráfica
 // Para experimentar: ?3d=vivo, ?3d=pontos ou ?3d=imagens.
@@ -48,8 +48,13 @@ const modo3D = () => {
   const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   if (/swiftshader|llvmpipe|software|basic render/i.test(placa)) return (modoVisto = 'imagens');
-  const integrada = /intel.*\bu?hd graphics|radeon(\(tm\))?( r\d| vega \d+)? graphics/i; // Iris Xe e Arc ficam com 3D completo
-  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || integrada.test(placa);
+  // todos os gráficos Intel (HD, UHD, Iris, «Intel Graphics», Arc integrado) e os AMD integrados;
+  // só as placas dedicadas médias e altas e os Mac com chip Apple ficam com o 'vivo'
+  const integrada = /intel(?!.*\barc(\(tm\))? a\d{3})|radeon(\(tm\))?( r\d| vega \d+| \d{3}m)? graphics/i;
+  // um pouco acima: placas dedicadas de entrada (GeForce MX, GT e séries M, GTX 9xx, 1050 e 1650,
+  // Radeon 500 e Intel Arc A3) também ficam no 3D leve
+  const entrada = /geforce (mx ?\d|gt ?\d|\d{3}mx?\b|gtx ?\d{3}m?\b|gtx ?(1050|1650))|radeon( \(tm\))?( rx)? 5\d{2}\b|arc(\(tm\))? a3\d{2}/i;
+  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || integrada.test(placa) || entrada.test(placa);
   return (modoVisto = fraco ? 'pontos' : 'vivo');
 };
 
