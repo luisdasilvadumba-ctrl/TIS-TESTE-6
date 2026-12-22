@@ -497,3 +497,11 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .fg-aviso { margin-block: 24px; }
 @media (max-width: 900px) { .fg-passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fg-tres { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 @media (max-width: 560px) { .fg-passos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Incubadora: cada fase mostra o resumo; o detalhe abre a pedido (ou quando se chega por um botão) */
+.fg-mais { margin-top: 24px; }
+.fg-mais > summary { display: inline-flex; align-items: center; gap: .6rem; cursor: pointer; list-style: none; font-weight: 600; color: var(--blue-ink); padding: 8px 0; }
+.fg-mais > summary::-webkit-details-marker { display: none; }
+.fg-mais > summary::after { content: "+"; font-size: 1.3rem; font-weight: 300; line-height: 1; }
+.fg-mais[open] > summary::after { content: "−"; }
+.ip-prior { margin-top: 1.6rem; color: var(--muted); }

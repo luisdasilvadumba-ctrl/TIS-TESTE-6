@@ -173,3 +173,15 @@
   addEventListener('scroll', marca, { passive: true });
   marca();
 })();
+
+/* Percurso: abre o detalhe da fase a que se chega (botões da página inicial, menu das fases, "A seguir"). */
+(() => {
+  if (!document.querySelector('.fg-mais')) return;
+  const abre = (hash) => {
+    const d = hash.length > 1 && document.getElementById(hash.slice(1))?.querySelector('.fg-mais');
+    if (d) d.open = true;
+  };
+  addEventListener('hashchange', () => abre(location.hash));
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a) abre(a.getAttribute('href')); });
+  abre(location.hash);
+})();

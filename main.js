@@ -622,33 +622,15 @@
     return () => undo.forEach((u) => u());
   });
 
-  // Faixa horizontal de "Programas" (como a secção de etapas da NRG): as três vias correm na
-  // horizontal; a via à vista acende-se e as outras ficam esbatidas. É conduzida pela linha de tempo
-  // da secção dos percursos, por isso entra pela direita logo a seguir à esteira
+  // "Programas" em ecrã largo: as três vias lado a lado, a caber num só ecrã, sem scroll horizontal próprio
   const programsStage = (sec) => {
-    const stage = sec.querySelector(".programs__stage");
-    const grid = sec.querySelector(".programs__grid");
     const cards = [...sec.querySelectorAll(".program")];
     sec.classList.add("is-stage");
-    const clamp01 = (v) => Math.min(1, Math.max(0, v));
-    let maxShift = 0;
+    cards.forEach((c) => c.classList.add("is-active"));
     return {
-      // no fim, o conteúdo da última via alinha-se com a margem do título (a primeira via já está nela)
-      layout() { const last = cards[cards.length - 1]; maxShift = Math.max(0, last.offsetLeft + (parseFloat(getComputedStyle(last).paddingLeft) || 0)); },
-      update(p) {
-        const s = clamp01(p);
-        gsap.set(grid, { x: -maxShift * s });
-        const t = s * (cards.length - 1);
-        cards.forEach((c, i) => {
-          const k = clamp01(1 - Math.abs(t - i) * 0.9);
-          c.style.opacity = (0.32 + 0.68 * k).toFixed(3);
-          c.classList.toggle("is-active", Math.abs(t - i) < 0.55);
-        });
-      },
       destroy() {
         sec.classList.remove("is-stage");
-        gsap.set(grid, { clearProps: "transform" });
-        cards.forEach((c) => { c.style.opacity = ""; c.classList.remove("is-active"); });
+        cards.forEach((c) => c.classList.remove("is-active"));
       },
     };
   };
@@ -680,7 +662,6 @@
     const swHead = sweepPrep(document.getElementById("paths-title"));
     const swOutro = sweepPrep(document.getElementById("reveal-title"));
 
-    const progState = { p: 0 };
     // Os painéis só entram quando a luz acabar de preencher o título (a luz termina em 0,54):
     // tudo o que vem depois do título é adiado este tempo na linha de tempo
     const ESPERA = 0.8; // inclui uma pausa para ler depois da luz (cerca de um ecrã de scroll)
@@ -696,7 +677,6 @@
         trigger: section,
         start: `top top+=${header}`,
         end: () => "+=" + Math.round(window.innerHeight * 1.6 * tl.duration()),
-        onRefresh: () => { prog.layout(); prog.update(progState.p); },
         pin: true,
         scrub: 0.8,
         anticipatePin: 1,
@@ -746,12 +726,11 @@
     tl.to({}, { duration: 0.1 });
 
     // 10.9 → 12.2: depois do percurso, o painel "Programas" entra pela direita, na horizontal
-    // 12.3 → 14.7: as três vias correm na horizontal, uma a uma
+    // depois de assentar, uma pausa curta para ler e a secção sobe inteira, na vertical
     tl.fromTo(progSec, { xPercent: 0 }, { xPercent: -100, duration: 1.3, immediateRender: false }, 10.9)
       .to(progSec, { borderTopLeftRadius: 0, borderBottomLeftRadius: 0, boxShadow: "0 0 0 rgba(10,22,48,0)", duration: 0.5, immediateRender: false }, 11.7) // ao chegar, o painel assenta sem cantos nem sombra
       .to(swProg.parts, { backgroundPosition: "0% 50%", duration: 0.9, stagger: 0.2 }, 11.5)
-      .to(progState, { p: 1, duration: 1.2, onUpdate: () => prog.update(progState.p) }, 12.3)
-      .to({}, { duration: 0.15 });
+      .to({}, { duration: 0.6 }, 12.2);
     tl.shiftChildren(ESPERA, false, 0.44); // adia tudo a partir da entrada dos painéis (0,45)
 
     // Quando a secção deixa de estar fixa e começa a subir, o conteúdo esbate-se e desfoca-se
