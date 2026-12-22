@@ -54,7 +54,14 @@ const modo3D = () => {
   // um pouco acima: placas dedicadas de entrada (GeForce MX, GT e séries M, GTX 9xx, 1050 e 1650,
   // Radeon 500 e Intel Arc A3) também ficam no 3D leve
   const entrada = /geforce (mx ?\d|gt ?\d|\d{3}mx?\b|gtx ?\d{3}m?\b|gtx ?(1050|1650))|radeon( \(tm\))?( rx)? 5\d{2}\b|arc(\(tm\))? a3\d{2}/i;
-  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || integrada.test(placa) || entrada.test(placa);
+  // nível i7 de 10.ª a 13.ª geração (UHD ou Iris Xe com 8 ou mais processadores) e AMD equivalente
+  // (Radeon integrada com 12 ou mais) aguentam o 'vivo'. Os Core Ultra («Intel Graphics») ficam no leve
+  const n = navigator.hardwareConcurrency || 8;
+  const forte = (/intel.*\b(uhd graphics|iris(\(r\))? xe)/i.test(placa) && n >= 8) || (/radeon(?!.*\br\d).*graphics/i.test(placa) && n >= 12);
+  // Mac com Intel de 2018 para cima (Core i7 ou i9: 8 ou mais processadores) também aguenta o 'vivo';
+  // o navegador não diz o processador, por isso reconhecem-se os gráficos desses modelos
+  const macForte = /mac/i.test(navigator.userAgent || '') && n >= 8 && /iris(\(tm\))? plus|uhd graphics 630|radeon pro (5\d\dx|vega|5[3-7]00)/i.test(placa);
+  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || (!macForte && ((integrada.test(placa) && !forte) || entrada.test(placa)));
   return (modoVisto = fraco ? 'pontos' : 'vivo');
 };
 
