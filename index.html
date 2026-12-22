@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incubadora TIS — Ligamos startups angolanas a clientes com desafios reais</title>
-  <meta name="description" content="Mentoria, engenharia TIS e acesso a organizações para startups angolanas.">
+  <title>Incubadora TIS — Da sua ideia ao primeiro cliente</title>
+  <meta name="description" content="Para startups angolanas: mentoria, engenharia TIS e um cliente real para pôr a sua solução à prova.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=Libre+Baskerville:ital,wght@1,700&family=Outfit:wght@400;500&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
   <script>try{if(sessionStorage.getItem("tis-volta-go")){var g=JSON.parse(sessionStorage.getItem("tis-volta")),r=document.documentElement,s=r.style;if(g&&g.rect){r.classList.add("volta");s.setProperty("--v-l",g.rect[0]+"px");s.setProperty("--v-t",g.rect[1]+"px");s.setProperty("--v-w",g.rect[2]+"px");s.setProperty("--v-h",g.rect[3]+"px");s.setProperty("--v-bg",g.bg);s.setProperty("--v-pos",g.pos);s.setProperty("--v-sombra",g.sombra?"linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)":"linear-gradient(transparent,transparent)")}}}catch(e){}</script>
   <script>/* Todos os computadores recebem a página completa. Só para testar: ?qualidade=leve ou ?qualidade=minimo */(function(){var n="normal",q=new URLSearchParams(location.search).get("qualidade");if(q==="leve"||q==="minimo")n=q;window.__nivel=n;document.documentElement.classList.add("q-"+n);if(n==="minimo"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("parado")})()</script>
     <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(window.__nivel!=="minimo"&&!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
-<link rel="stylesheet" href="style.css?v=233">
+<link rel="stylesheet" href="style.css?v=243">
   <link rel="stylesheet" href="percurso/percurso.css?v=37">
   <link rel="stylesheet" href="paginas.css?v=42">
 </head>
@@ -56,18 +56,18 @@
         <canvas class="hero__viva" data-foto="assets/hero-figma/hero-nitida.webp" width="1920" height="944" aria-hidden="true"></canvas>
         <!-- Textos de impacto: aparecem por cima da foto quando ela acaba de abrir -->
         <div class="hero__impact">
-          <h2 class="hero__impact-title"><span>Ligamos startups a clientes</span> <span>com desafios <em>reais</em></span></h2>
+          <h2 class="hero__impact-title"><span>A sua ideia merece</span> <span>um cliente <em>real</em></span></h2>
           <div class="hero__impact-lead">
-            <p>As equipas recebem mentoria e engenharia da TIS e testam a sua solução com um cliente.</p>
+            <p>Traga o que tem: uma ideia, um protótipo, um produto. Damos-lhe mentoria e engenharia, e um cliente diz se funciona.</p>
             <div class="hero__accoes">
-              <a class="btn hero__cta" href="oportunidades/">Ver oportunidades <img src="assets/hero-figma/seta.svg" alt="" width="14" height="14"></a>
+              <a class="btn hero__cta" href="oportunidades/">Ver as chamadas <img src="assets/hero-figma/seta.svg" alt="" width="14" height="14"></a>
               <a class="btn hero__cta hero__cta--sec" href="parcerias/propor/?tipo=desafio">Propor um desafio</a>
             </div>
           </div>
         </div>
       </div>
       <!-- 2.ª fase (só com animação): a foto roda 90° e vira o 1.º card; depois os 5 cards giram num prisma 3D -->
-      <div class="hero__marquee" aria-hidden="true"><div>Mentoria<i></i>Engenharia TIS<i></i>Teste com um cliente<i></i>Mentoria<i></i>Engenharia TIS<i></i>Teste com um cliente<i></i>Mentoria</div></div>
+      <div class="hero__marquee" aria-hidden="true"><div>Mentoria que desafia<i></i>Engenharia que constrói<i></i>Clientes que testam<i></i>Mentoria que desafia<i></i>Engenharia que constrói<i></i>Clientes que testam<i></i>Mentoria que desafia</div></div>
       <div class="hero__stage"><div class="hero__view"></div></div>
     </section>
 
@@ -80,10 +80,10 @@
           <span class="card__deco" aria-hidden="true"><span class="deco deco--pe"><img src="assets/card-figma/pontos-esq.png" alt=""></span><span class="deco deco--pd"><img src="assets/card-figma/pontos-dir.png" alt=""></span><span class="deco deco--a"><img src="assets/card-figma/forma-a.svg" alt=""></span></span>
           <div class="card__body">
             <span class="card__n">Incubadora</span>
-            <h3>O que é a Incubadora?</h3>
-            <p>É o espaço da TIS que liga startups angolanas a clientes <br>com desafios reais, com mentoria e engenharia ao lado.</p>
+            <h3>Onde as ideias ganham raízes</h3>
+            <p>Aqui, uma startup angolana não fica sozinha: tem a TIS <br>ao lado e um caminho até um cliente a sério.</p>
           </div>
-          <a class="card__link" href="incubadora/" aria-label="Abrir a página Incubadora"></a>
+          <a class="card__link" href="incubadora/" aria-label="Conhecer a Incubadora"></a>
         </article>
         <article class="card card--2">
           <i class="card__img"></i>
@@ -91,10 +91,10 @@
           <span class="card__deco" aria-hidden="true"><span class="deco deco--pe"><img src="assets/card-figma/pontos-esq.png" alt=""></span><span class="deco deco--pd"><img src="assets/card-figma/pontos-dir.png" alt=""></span><span class="deco deco--a"><img src="assets/card-figma/forma-a.svg" alt=""></span></span>
           <div class="card__body">
             <span class="card__n">Programas</span>
-            <h3>O que são os programas</h3>
-            <p>Três vias, conforme a maturidade da sua solução: <br>Incubação, Fast Track e Studio.</p>
+            <h3>Em que fase está a sua?</h3>
+            <p>Da primeira ideia ao produto pronto, há um caminho <br>à sua medida: Incubação, Fast Track ou Studio.</p>
           </div>
-          <a class="card__link" href="programas/" aria-label="Abrir a página Programas"></a>
+          <a class="card__link" href="programas/" aria-label="Comparar os programas"></a>
         </article>
         <article class="card card--3">
           <i class="card__img"></i>
@@ -102,20 +102,20 @@
           <span class="card__deco" aria-hidden="true"><span class="deco deco--pe"><img src="assets/card-figma/pontos-esq.png" alt=""></span><span class="deco deco--pd"><img src="assets/card-figma/pontos-dir.png" alt=""></span><span class="deco deco--a"><img src="assets/card-figma/forma-a.svg" alt=""></span></span>
           <div class="card__body">
             <span class="card__n">Oportunidades</span>
-            <h3>O que são as oportunidades?</h3>
-            <p>Chamadas e desafios abertos a candidatura, com critérios <br>e datas, para a sua equipa concorrer.</p>
+            <h3>Há uma chamada para si?</h3>
+            <p>Desafios reais, regras claras e prazos à vista. <br>Encontre o seu e candidate a equipa.</p>
           </div>
-          <a class="card__link" href="oportunidades/" aria-label="Abrir a página Oportunidades"></a>
+          <a class="card__link" href="oportunidades/" aria-label="Ver as chamadas de candidatura"></a>
         </article>
         <article class="card card--5">
           <svg class="card__mark" viewBox="470 314 452 452" aria-hidden="true"><g><path d="M874.24 501.8C858.05 500.99 843.93 510.26 837.59 523.87C835.9 527.51 832.24 529.82 828.23 529.82L828.16 529.82C824.18 529.82 820.5 527.58 818.83 523.97C815.02 515.72 808.35 509.06 800.1 505.26C796.49 503.6 794.24 499.91 794.24 495.94L794.24 495.9C794.24 491.88 796.56 488.22 800.2 486.53C813.83 480.2 823.11 466.08 822.31 449.88C821.33 430.35 805.46 414.54 785.93 413.63C763.98 412.62 745.86 430.11 745.86 451.84C745.86 467.25 754.98 480.53 768.11 486.58C771.72 488.24 773.98 491.92 773.98 495.9L773.98 495.94C773.98 499.96 771.66 503.61 768.02 505.3C754.38 511.64 745.1 525.76 745.91 541.96C746.88 561.44 762.68 577.23 782.16 578.2C798.37 579.0 812.5 569.71 818.82 556.06C820.51 552.41 824.17 550.09 828.19 550.09L828.19 550.09C832.17 550.09 835.85 552.35 837.51 555.96C843.56 569.11 856.85 578.25 872.27 578.25C894.0 578.25 911.49 560.13 910.47 538.18C909.57 518.65 893.76 502.78 874.24 501.8Z"/><path d="M646.07 538.04C645.1 518.57 629.32 502.78 609.85 501.8C593.54 500.98 579.33 510.39 573.06 524.16C571.48 527.64 567.97 529.82 564.15 529.82L563.43 529.82C559.61 529.82 556.1 527.64 554.52 524.16C548.25 510.39 534.04 500.98 517.74 501.8C498.27 502.78 482.49 518.57 481.51 538.04C480.7 554.23 489.98 568.35 503.6 574.69C507.25 576.39 509.58 580.05 509.58 584.08L509.58 584.08C509.58 588.11 507.25 591.78 503.6 593.47C489.98 599.81 480.71 613.93 481.51 630.12C482.48 649.65 498.36 665.46 517.89 666.37C539.84 667.38 557.96 649.89 557.96 628.16C557.96 612.76 548.85 599.49 535.72 593.43C532.1 591.76 529.84 588.07 529.84 584.08C529.84 580.1 532.1 576.41 535.72 574.74C543.99 570.92 550.66 564.24 554.47 555.96C556.1 552.42 559.57 550.09 563.47 550.09L564.11 550.09C568.01 550.09 571.49 552.42 573.12 555.96C576.92 564.24 583.6 570.92 591.87 574.74C595.48 576.41 597.74 580.1 597.74 584.08L597.74 584.08C597.74 588.11 595.41 591.78 591.76 593.47C578.14 599.81 568.87 613.93 569.67 630.12C570.65 649.65 586.52 665.46 606.05 666.37C628.0 667.38 646.12 649.89 646.12 628.16C646.12 612.76 637.01 599.49 623.88 593.43C620.26 591.76 618.01 588.07 618.01 584.08L618.01 584.08C618.01 580.05 620.33 576.39 623.98 574.69C637.61 568.35 646.88 554.23 646.07 538.04Z"/><path d="M734.19 363.68C734.19 341.95 716.08 324.45 694.13 325.47C674.59 326.38 658.72 342.19 657.75 361.72C656.94 377.92 666.22 392.04 679.85 398.37C683.49 400.06 685.81 403.72 685.81 407.73L685.81 407.78C685.81 411.75 683.56 415.43 679.95 417.1C666.82 423.15 657.7 436.43 657.7 451.84C657.7 467.25 666.82 480.52 679.95 486.58C683.56 488.24 685.81 491.93 685.81 495.9L685.81 495.94C685.81 499.91 683.56 503.59 679.95 505.26C666.82 511.31 657.7 524.59 657.7 540.0C657.7 555.41 666.82 568.69 679.95 574.74C683.56 576.41 685.81 580.09 685.81 584.06L685.81 584.1C685.81 588.07 683.56 591.76 679.95 593.42C666.82 599.48 657.7 612.75 657.7 628.16C657.7 643.57 666.82 656.85 679.95 662.9C683.56 664.57 685.81 668.25 685.81 672.22L685.81 672.26C685.81 676.28 683.49 679.94 679.85 681.63C666.22 687.96 656.94 702.08 657.75 718.28C658.72 737.81 674.59 753.62 694.13 754.53C716.08 755.55 734.19 738.05 734.19 716.32C734.19 700.91 725.08 687.64 711.94 681.58C708.33 679.92 706.08 676.24 706.08 672.26L706.08 672.22C706.08 668.25 708.33 664.57 711.94 662.9C725.08 656.85 734.19 643.57 734.19 628.16C734.19 612.75 725.08 599.48 711.94 593.42C708.33 591.76 706.08 588.07 706.08 584.1L706.08 584.06C706.08 580.09 708.33 576.4 711.94 574.74C725.08 568.69 734.19 555.41 734.19 540.0C734.19 524.59 725.08 511.31 711.94 505.26C708.33 503.59 706.08 499.91 706.08 495.94L706.08 495.9C706.08 491.92 708.33 488.24 711.94 486.58C725.08 480.52 734.19 467.25 734.19 451.84C734.19 436.43 725.08 423.15 711.94 417.1C708.33 415.43 706.08 411.75 706.08 407.78L706.08 407.74C706.08 403.76 708.33 400.08 711.94 398.42C725.08 392.36 734.19 379.09 734.19 363.68Z"/></g></svg>
           <span class="card__deco" aria-hidden="true"><span class="deco deco--pe"><img src="assets/card-figma/pontos-esq.png" alt=""></span><span class="deco deco--pd"><img src="assets/card-figma/pontos-dir.png" alt=""></span><span class="deco deco--a"><img src="assets/card-figma/forma-a.svg" alt=""></span></span>
           <div class="card__body">
             <span class="card__n">Empresas e parceiros</span>
-            <h3>O que ganham empresas e parceiros?</h3>
-            <p>Trazem um desafio da sua organização e encontram a startup que o resolve.</p>
+            <h3>Tem um problema por resolver?</h3>
+            <p>Traga o que trava a sua empresa e experimente uma solução antes de apostar nela.</p>
           </div>
-          <a class="card__link" href="parcerias/" aria-label="Abrir a página Empresas e parceiros"></a>
+          <a class="card__link" href="parcerias/" aria-label="Ver como colaborar com a TIS"></a>
         </article>
       </div>
     </section>
@@ -126,9 +126,9 @@
         <header class="paths__head">
           <div>
             <p class="eyebrow">Comece por aqui</p>
-            <h2 id="paths-title"><span class="line"><span>Qual é o seu</span></span> <span class="line"><span>próximo passo?</span></span></h2>
+            <h2 id="paths-title"><span class="line"><span>Por onde quer</span></span> <span class="line"><span>começar?</span></span></h2>
           </div>
-          <p class="paths__intro">Escolha o percurso que melhor representa o que procura. Cada caminho conduz a uma acção concreta.</p>
+          <p class="paths__intro">Construir, resolver ou apoiar: há um lugar para si. Escolha-o e avance.</p>
         </header>
       </div>
       <div class="paths__shade" aria-hidden="true"></div>
@@ -139,34 +139,34 @@
           <div class="path__body">
             <div class="path__top"><span class="path__n">01</span><span class="path__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/></svg></span></div>
             <h3>Tenho uma startup</h3>
-            <p>Encontre o programa certo para a fase da sua equipa e consulte chamadas abertas.</p>
-            <a class="link" href="programas/">Ver programas <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <p>A sua equipa está pronta para crescer. Veja que programa a leva mais longe.</p>
+            <a class="link" href="programas/">Encontrar o meu programa <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </div>
         </article>
         <article class="path path--2">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
             <div class="path__top"><span class="path__n">02</span><span class="path__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg></span></div>
-            <h3>Quero testar uma solução</h3>
-            <p>Partilhe um desafio da sua organização e o resultado que espera de um piloto.</p>
-            <a class="link" href="parcerias/propor/?tipo=desafio">Propor um desafio <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <h3>Tenho um desafio</h3>
+            <p>Há um problema que lhe custa tempo ou dinheiro? Conte-o e vamos procurar quem o resolva.</p>
+            <a class="link" href="parcerias/propor/?tipo=desafio">Contar o meu desafio <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </div>
         </article>
         <article class="path path--3">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
             <div class="path__top"><span class="path__n">03</span><span class="path__icon"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.1-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg></span></div>
-            <h3>Quero ser parceiro</h3>
-            <p>Contribua com talento, espaço, mentoria, conhecimento ou patrocínio.</p>
-            <a class="link" href="parcerias/">Ver modalidades <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <h3>Quero apoiar</h3>
+            <p>O que sabe ou tem pode mudar o rumo de uma equipa: talento, espaço, mentoria ou patrocínio.</p>
+            <a class="link" href="parcerias/">Escolher como apoiar <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </div>
         </article>
 
         <!-- O scroll horizontal continua até este texto, que introduz a secção seguinte -->
         <header class="paths__outro">
           <p class="eyebrow">O processo</p>
-          <h2 id="reveal-title"><span class="line"><span>Do envio à</span></span> <span class="line"><span>implementação.</span></span></h2>
-          <p class="paths__outro-text">Acompanhe cada projecto ao longo das cinco etapas do percurso: descoberta, incubação, validação com cliente, aceleração e escala.</p>
+          <h2 id="reveal-title"><span class="line"><span>Da semente</span></span> <span class="line"><span>à floresta.</span></span></h2>
+          <p class="paths__outro-text">Nenhuma solução nasce feita. Veja-a crescer em cinco fases, da primeira pergunta até chegar a muitos clientes.</p>
         </header>
       </div>
 
@@ -186,7 +186,7 @@
         <header class="programs__head">
           <div>
             <p class="eyebrow">Programas</p>
-            <h2 id="programs-title">Três vias, conforme a maturidade da solução.</h2>
+            <h2 id="programs-title">Três caminhos. Um deles é o seu.</h2>
           </div>
         </header>
         <div class="programs__stage">
@@ -194,35 +194,35 @@
           <article class="program" data-reveal>
             <div class="program__top"><span class="program__n">01</span><span class="program__state">Disponível</span></div>
             <h3>Incubação</h3>
-            <p class="program__lead">Para validar o problema e o produto antes de investir em escala.</p>
+            <p class="program__lead">Tem uma ideia? Prove que o problema existe antes de investir a sério.</p>
             <dl class="program__facts">
               <div><dt>Entrada</dt><dd>Ideia ou protótipo inicial</dd></div>
               <div><dt>Apoio</dt><dd>Mentoria e engenharia TIS</dd></div>
               <div><dt>Condições</dt><dd>Entrada gratuita, sem cedência de capital</dd></div>
             </dl>
-            <a class="link link--ink" href="programas/incubacao/">Ver a incubação <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="link link--ink" href="programas/incubacao/">Começar pela incubação <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </article>
           <article class="program program--feature" data-reveal>
             <div class="program__top"><span class="program__n">02</span><span class="program__state">Disponível</span></div>
             <h3>Fast Track</h3>
-            <p class="program__lead">Para equipas com um produto demonstrável e um desafio de cliente.</p>
+            <p class="program__lead">Já tem produto? Leve-o directamente a um cliente com um desafio.</p>
             <dl class="program__facts">
               <div><dt>Entrada</dt><dd>Produto demonstrável</dd></div>
               <div><dt>Apoio</dt><dd>Ligação directa ao cliente e prova de conceito</dd></div>
               <div><dt>Condições</dt><dd>Evidência de produto, segundo a ficha</dd></div>
             </dl>
-            <a class="link" href="programas/fast-track/">Ver o Fast Track <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="link" href="programas/fast-track/">Levar o produto a um cliente <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </article>
           <article class="program" data-reveal>
             <div class="program__top"><span class="program__n">03</span><span class="program__state program__state--soft">Por selecção</span></div>
             <h3>Studio</h3>
-            <p class="program__lead">Co-criação selectiva de novos produtos com a TIS.</p>
+            <p class="program__lead">Criamos juntos um produto novo, com equipas escolhidas pela TIS.</p>
             <dl class="program__facts">
               <div><dt>Entrada</dt><dd>Por convite ou selecção</dd></div>
               <div><dt>Apoio</dt><dd>Equipa e engenharia partilhadas</dd></div>
               <div><dt>Condições</dt><dd>A definir caso a caso</dd></div>
             </dl>
-            <a class="link link--ink" href="programas/#studio" aria-label="Saber mais sobre o Studio"><span class="roll"><span>Saber mais</span></span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="link link--ink" href="programas/#studio" aria-label="Conhecer o Studio"><span class="roll"><span>Conhecer o Studio</span></span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </article>
         </div>
         </div>
@@ -234,8 +234,8 @@
       <div class="call__inner">
         <div class="call__copy" data-reveal>
           <p class="eyebrow">Chamada em destaque</p>
-          <h2 id="call-title">Uma oportunidade para passar da hipótese ao teste.</h2>
-          <p class="call__text">Consulte os requisitos antes de começar. Não é necessário criar uma conta.</p>
+          <h2 id="call-title">A próxima prova pode ser a sua.</h2>
+          <p class="call__text">Há um desafio à espera de uma boa equipa. Veja se é a sua. Candidata-se sem criar conta.</p>
           <div data-chamada="desafio-piloto-pme" data-abre="2026-12-01T09:00:00+01:00" data-fecha="2027-02-28T17:00:00+01:00">
             <p class="call__text" data-quando="anunciada encerrada" hidden>Neste momento esta chamada não recebe candidaturas. A próxima abertura é publicada em <a class="seta" href="oportunidades/">Oportunidades</a>; entretanto, veja <a class="seta" href="programas/incubacao/">como funciona a incubação</a>.</p>
           </div>
@@ -261,22 +261,22 @@
         <header class="impact__head">
           <div>
             <p class="eyebrow">Impacto e confiança</p>
-            <h2 id="impact-title">Medir antes de afirmar.</h2>
+            <h2 id="impact-title">Provas, não promessas.</h2>
           </div>
-          <p class="impact__intro">Como ainda não há casos autorizados nesta proposta, apresentamos as dimensões que a Incubadora pretende acompanhar.</p>
+          <p class="impact__intro">Só contamos o que se pode verificar. Ainda não há casos autorizados, mas já dizemos o que vamos medir.</p>
         </header>
 
         <div class="impact__body">
           <div class="impact__card" data-reveal>
             <p class="impact__label">Resultados a medir</p>
-            <h3>Transformar problemas concretos em aprendizagem verificável.</h3>
-            <div class="impact__accoes"><a class="btn btn--outline-light" href="impacto/">Conhecer o modelo de impacto</a><a class="btn btn--outline-light" href="incubadora/">Conhecer a Incubadora</a></div>
+            <h3>Um bom resultado tem data, medida e fonte.</h3>
+            <div class="impact__accoes"><a class="btn btn--outline-light" href="impacto/">Ver o que vamos medir</a><a class="btn btn--outline-light" href="incubadora/">Conhecer quem está por trás</a></div>
           </div>
           <ol class="impact__list">
-            <li data-reveal><span class="impact__n">01</span><span class="impact__title">Problemas validados com utilizadores</span><span class="impact__tag">Indicador proposto — não medido</span></li>
-            <li data-reveal><span class="impact__n">02</span><span class="impact__title">Soluções testadas em contexto real</span><span class="impact__tag">Indicador proposto — não medido</span></li>
-            <li data-reveal><span class="impact__n">03</span><span class="impact__title">Capacidade técnica desenvolvida</span><span class="impact__tag">Indicador proposto — não medido</span></li>
-            <li data-reveal><span class="impact__n">04</span><span class="impact__title">Ligações activadas no ecossistema</span><span class="impact__tag">Indicador proposto — não medido</span></li>
+            <li data-reveal><span class="impact__n">01</span><span class="impact__title">Problemas que as pessoas confirmam ter</span><span class="impact__tag">Indicador proposto — não medido</span></li>
+            <li data-reveal><span class="impact__n">02</span><span class="impact__title">Soluções postas à prova no terreno</span><span class="impact__tag">Indicador proposto — não medido</span></li>
+            <li data-reveal><span class="impact__n">03</span><span class="impact__title">Talento técnico que sai mais forte</span><span class="impact__tag">Indicador proposto — não medido</span></li>
+            <li data-reveal><span class="impact__n">04</span><span class="impact__title">Ligações que viram trabalho conjunto</span><span class="impact__tag">Indicador proposto — não medido</span></li>
           </ol>
         </div>
       </div>
@@ -287,14 +287,14 @@
       <div class="partners__inner">
         <header class="partners__head" data-reveal>
           <p class="eyebrow">Empresas e parceiros</p>
-          <h2 id="partners-title">Quatro formas de trabalhar com a TIS.</h2>
-          <p class="partners__intro">A intenção que escolher segue pré-seleccionada no formulário. A recepção de um pedido não constitui aceitação de uma PoC.</p>
+          <h2 id="partners-title">Quatro portas para construir connosco.</h2>
+          <p class="partners__intro">Escolha a sua e o formulário já abre preparado para ela. Enviar um pedido não garante uma prova de conceito.</p>
         </header>
         <ol class="partners__list">
-          <li data-reveal><span class="partners__n">01</span><div><h3>Propor um desafio</h3><p>Descreva um problema da sua organização e o resultado esperado de um piloto.</p></div><a class="partners__go" href="parcerias/propor/?tipo=desafio" aria-label="Propor um desafio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-          <li data-reveal><span class="partners__n">02</span><div><h3>Parceria institucional</h3><p>Contribua com talento, mentoria, conhecimento ou patrocínio.</p></div><a class="partners__go" href="parcerias/propor/?tipo=institucional" aria-label="Parceria institucional"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-          <li data-reveal><span class="partners__n">03</span><div><h3>Incubação nas suas instalações</h3><p>Acolha equipas no seu espaço. Indique o local e os recursos que pode disponibilizar e peça uma conversa de enquadramento.</p></div><a class="partners__go" href="parcerias/propor/?tipo=onpremises" aria-label="Incubação nas suas instalações"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-          <li data-reveal><span class="partners__n">04</span><div><h3>Preciso de uma solução digital (PME)</h3><p>Descreva a necessidade e peça contacto para encontrar quem a possa resolver.</p></div><a class="partners__go" href="parcerias/propor/?tipo=pme" aria-label="Necessidade de PME"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+          <li data-reveal><span class="partners__n">01</span><div><h3>Propor um desafio</h3><p>Diga o que trava a sua organização e que resultado esperaria de um piloto.</p></div><a class="partners__go" href="parcerias/propor/?tipo=desafio" aria-label="Propor um desafio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+          <li data-reveal><span class="partners__n">02</span><div><h3>Parceria institucional</h3><p>Ponha talento, mentoria, conhecimento ou patrocínio ao serviço das equipas.</p></div><a class="partners__go" href="parcerias/propor/?tipo=institucional" aria-label="Parceria institucional"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+          <li data-reveal><span class="partners__n">03</span><div><h3>Incubação nas suas instalações</h3><p>Tem espaço? Traga a inovação para dentro de casa. Indique o local e os recursos e peça uma conversa.</p></div><a class="partners__go" href="parcerias/propor/?tipo=onpremises" aria-label="Incubação nas suas instalações"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+          <li data-reveal><span class="partners__n">04</span><div><h3>Preciso de uma solução digital (PME)</h3><p>Explique o que precisa e ajudamos a procurar quem o possa resolver.</p></div><a class="partners__go" href="parcerias/propor/?tipo=pme" aria-label="Necessidade de PME"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
         </ol>
       </div>
     </section>
@@ -306,9 +306,9 @@
       <div class="site-footer__top">
         <div class="site-footer__lead">
           <p class="eyebrow eyebrow--light">Contactos</p>
-          <h2 id="footer-title">Fale com a equipa da Incubadora.</h2>
-          <p>Indique o motivo e use o formulário certo para uma candidatura ou parceria. Não envie dados sensíveis na mensagem.</p>
-          <a class="btn btn--blue" href="contactos/">Contactar a equipa <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <h2 id="footer-title">Vamos conversar?</h2>
+          <p>Diga-nos o motivo. Para candidaturas e parcerias há formulários próprios. Não envie dados sensíveis.</p>
+          <a class="btn btn--blue" href="contactos/">Falar com a equipa <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
         <nav class="site-footer__nav" aria-label="Rodapé">
           <div><h3>Explorar</h3><a href="incubadora/">A Incubadora</a><a href="programas/">Programas</a><a href="oportunidades/">Oportunidades</a><a href="parcerias/">Empresas e parceiros</a><a href="impacto/">Projectos e impacto</a></div>
@@ -326,9 +326,9 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script type="module" src="percurso/percurso.js?v=103"></script>
+  <script type="module" src="percurso/percurso.js?v=104"></script>
   <script src="hero-viva.js?v=5" defer></script>
-  <script src="main.js?v=214" defer></script>
+  <script src="main.js?v=215" defer></script>
   <script src="site.js?v=8" defer></script>
 </body>
 </html>
