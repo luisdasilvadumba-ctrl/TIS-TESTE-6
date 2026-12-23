@@ -17,6 +17,8 @@
 .of__objecto { position: absolute; right: 24px; top: 0; width: 180px; height: 180px; pointer-events: none; transition: transform .55s cubic-bezier(.65,0,.35,1); }
 .of__objecto canvas { width: 100%; height: 100%; display: block; }
 @media (max-width: 1280px) { .of__linha { grid-template-columns: 48px 260px minmax(0, 1fr) 170px; column-gap: 32px; } .of__linha h3 { font-size: 1.6rem !important; } }
+/* as descrições ficam sempre em duas linhas, com a quebra do texto (<br>), em qualquer ecrã */
+@media (min-width: 901px) and (max-width: 1000px) { .of__linha { grid-template-columns: 40px 240px minmax(0, 1fr) 150px; column-gap: 20px; } .of__objecto { width: 150px; height: 150px; } }
 @media (max-width: 900px) {
   .of__cab { display: block; margin-bottom: 40px; }
   .of__cab p { margin-top: 16px; }
@@ -27,6 +29,13 @@
   .of__objecto { right: 8px; width: 112px; height: 112px; }
 }
 @media (prefers-reduced-motion: reduce) { .of__objecto, .of__linha { transition: none; } }
+
+/* telemóvel: a descrição usa a largura toda da linha, por baixo do título e do objecto, para manter as duas linhas */
+@media (max-width: 560px) {
+  .of__linha { align-content: center; min-height: 168px; grid-template-rows: 64px auto; row-gap: 14px; }
+  .of__linha p { grid-column: 1 / -1; font-size: min(1rem, 4.6vw); white-space: nowrap; }
+  .of__objecto { width: 84px; height: 84px; margin-top: -32px; }
+}
 
 /* surgimento */
 .of__mascara { display: inline-block; overflow: hidden; vertical-align: top; padding: .2em .06em .04em; margin: -.2em -.06em -.04em; }
