@@ -634,8 +634,8 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   .figma .on__item a { gap: 20px; padding-left: 32px; }
   .figma .on__ir { gap: 10px; padding-left: 20px; font-size: 12px; }
   .figma .on__ir .ico { width: 24px; height: 24px; }
-  .figma .pg-main .on__item h3 { margin-bottom: 8px; font-size: 26px; line-height: 1.2; }
-  .figma .pg-main .on__item p { font-size: 14px; line-height: 1.35; text-wrap: balance; }
+  .figma .pg-main .on__item h3 { margin-bottom: 8px; font-size: 24px; line-height: 1.2; }
+  .figma .pg-main .on__item p { font-size: 12px; line-height: 1.4; text-wrap: balance; }
   .figma .pg-main .fg-cab h2 { font-size: clamp(30px, 2.8vw, 42px); }
   .figma .pg-main .pg-topo h1 { font-size: clamp(32px, 3.4vw, 50px); }
 }
