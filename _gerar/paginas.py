@@ -128,7 +128,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=227">
-  <link rel="stylesheet" href="{r}paginas.css?v=85">
+  <link rel="stylesheet" href="{r}paginas.css?v=86">
 </head>
 <body{' class="figma"' if classe == 'ip' else ''}>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -278,7 +278,7 @@ def oferta(r, itens):
     linhas = "".join(f'<li class="of__linha{" activa" if n == 1 else ""}" tabindex="0"><span class="of__n">{n:02d}</span><h3>{t}</h3><p>{p}</p></li>'
                      for n, (t, p) in enumerate(itens, 1))
     return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap" rel="stylesheet">'
-            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=3">'
+            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=6">'
             '\n    <section id="oferta" class="of"><div class="of__in"><div class="of__cab"><h2>O que a TIS põe na mesa.</h2>'
             '<p>Três apoios para levar a sua ideia até um cliente: quem a questiona, quem constrói consigo e quem a põe à prova.</p></div>'
             f'<ol class="of__lista">{linhas}<li class="of__objecto" aria-hidden="true"><canvas></canvas></li></ol></div></section>'
@@ -306,10 +306,10 @@ def incubadora(r):
     fases_html = percurso_fases(r)
     def trio(itens, cls):
         return f'<div class="{cls}">' + "".join(f"<article><h3>{t}</h3><p>{p}</p></article>" for t, p in itens) + "</div>"
-    traz = [("Mentoria", "Alguém que faz as perguntas difíceis antes de o mercado as fazer."), ("Engenharia", "Mãos técnicas ao seu lado para construir e preparar o produto."), ("Acesso a clientes", "Organizações dispostas a pôr a sua solução à prova.")]
+    traz = [("Mentoria", "Alguém que faz as perguntas difíceis <br>antes de o mercado as fazer."), ("Engenharia", "Mãos técnicas ao seu lado para <br>construir e preparar o produto."), ("Acesso a clientes", "Organizações dispostas a pôr a sua <br>solução à prova.")]
     valores = [("Rigor", "Uma intenção não é um resultado. Só lhe chamamos resultado depois de medido."), ("Proximidade", "Construímos e testamos junto de quem vive o problema."), ("Independência", "Linguagem apartidária e critérios publicados, iguais para todos.")]
     perguntas = faq([("Preciso de ter uma empresa constituída?", "As condições são publicadas em cada chamada. Consulte os critérios na ficha antes de se candidatar."),
-                     ("A entrada é paga?", "As condições de entrada, incluindo eventuais custos, são publicadas em cada chamada. Consulte a ficha antes de se candidatar."),
+                     ("A entrada é paga?", "A incubação prevê entrada gratuita e sem cedência de capital. As condições de cada chamada estão na respectiva ficha."),
                      ("Posso candidatar-me fora de uma chamada?", "Não. As candidaturas são recebidas apenas dentro do período publicado."),
                      ("Uma empresa pode propor um problema sem ter startup?", "Sim. Use “Propor um desafio”. A recepção do pedido não constitui aceitação de uma PoC.")])
     # ordem da página: o que é, o que oferece, para quem é, como funciona, em que acredita, dúvidas
