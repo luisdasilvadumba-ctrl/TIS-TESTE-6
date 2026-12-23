@@ -116,7 +116,7 @@ def banda(r, caminho):
 def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, classe=""):
     """caminho: 'programas/' -> programas/index.html; base: prefixo fixo (só na 404)."""
     r = "../" * caminho.count("/") if base is None else base
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=29", *scripts))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=30", *scripts))
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -128,7 +128,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=227">
-  <link rel="stylesheet" href="{r}paginas.css?v=89">
+  <link rel="stylesheet" href="{r}paginas.css?v=92">
 </head>
 <body{' class="figma"' if classe == 'ip' else ''}>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -278,7 +278,7 @@ def oferta(r, itens):
     linhas = "".join(f'<li class="of__linha{" activa" if n == 1 else ""}" tabindex="0"><span class="of__n">{n:02d}</span><h3>{t}</h3><p>{p}</p></li>'
                      for n, (t, p) in enumerate(itens, 1))
     return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap" rel="stylesheet">'
-            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=6">'
+            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=7">'
             '\n    <section id="oferta" class="of"><div class="of__in"><div class="of__cab"><h2>O que a TIS põe na mesa.</h2>'
             '<p>Três apoios para levar a sua ideia até um cliente: quem a questiona, quem constrói consigo e quem a põe à prova.</p></div>'
             f'<ol class="of__lista">{linhas}<li class="of__objecto" aria-hidden="true"><canvas></canvas></li></ol></div></section>'
