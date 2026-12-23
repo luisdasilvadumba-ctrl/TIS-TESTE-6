@@ -475,15 +475,17 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .fase__foto { position: relative; grid-column: 1; min-height: 472px; overflow: hidden; }
 .fase__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fase__foto--oportunidades img { height: 114%; } /* corta o botão gravado no fundo da fotografia */
-.fase__texto { grid-column: 3; align-self: center; padding-block: 28px; font-family: Inter, sans-serif; font-size: 1rem; line-height: 1.22; color: rgba(10,22,48,.6); }
+.fase__texto { grid-column: 3; align-self: center; padding-block: 20px; font-family: Inter, sans-serif; font-size: 1rem; line-height: 1.22; color: rgba(10,22,48,.6); }
 .pg-main .fase__passo { display: flex; align-items: center; gap: 17px; margin: 0 0 20px; text-transform: uppercase; }
 .fase__passo::before { content: ""; flex: none; width: 50px; height: 11px; background: radial-gradient(circle 5.5px at 5.5px 50%, #4a9bff 97%, #0000), radial-gradient(circle 5.5px at calc(100% - 5.5px) 50%, #4a9bff 97%, #0000), linear-gradient(#4a9bff, #4a9bff) center / 100% 3px no-repeat; }
 .pg-main .fase__texto h2 { margin: 0 0 24px; font-family: Outfit, sans-serif; font-weight: 600; font-size: clamp(1.375rem, 1.95vw, 1.75rem); line-height: 1.26; letter-spacing: -.37px; text-transform: uppercase; color: #0a1630; }
 .pg-main .fase__lead { margin: 0; }
-.fase__fluxo { display: flex; flex-wrap: wrap; gap: 16px 30px; margin: 28px 0 0; padding-top: 24px; border-top: 1px solid #c3c8d2; }
-.fase__fluxo div { width: 175px; }
-.fase__fluxo dd { margin: 5px 0 0; font-weight: 700; color: rgba(10,22,48,.9); }
-.fase__cta { display: inline-flex; align-items: center; min-height: 54px; margin-top: 40px; padding: 14px 25px 14px 19px; background: linear-gradient(166deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%); color: #fff; transition: filter .2s; }
+.fase__passos { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid #c3c8d2; }
+.pg-main .fase__passos h3 { margin: 0 0 8px; font: inherit; letter-spacing: 0; color: inherit; }
+.fase__passos ol { display: grid; gap: 6px; margin: 0; padding: 0 0 0 1.35em; list-style: decimal; }
+.fase__passos li { font-weight: 600; color: rgba(10,22,48,.9); }
+.fase__passos li::marker { font-weight: 400; color: rgba(10,22,48,.6); }
+.fase__cta { display: inline-flex; align-items: center; min-height: 54px; margin-top: 28px; padding: 14px 25px 14px 19px; background: linear-gradient(166deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%); color: #fff; transition: filter .2s; }
 .fase__cta:hover { filter: brightness(1.08); color: #fff; }
 @media (max-width: 1100px) { .fase__cartao { grid-template-columns: 1fr 40px 1fr 32px; } }
 @media (max-width: 800px) {
@@ -527,7 +529,9 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   .fase__texto { padding-block: 14px; }
   .pg-main .fase__passo { margin-bottom: 12px; }
   .pg-main .fase__texto h2 { margin-bottom: 14px; }
-  .fase__fluxo { margin-top: 18px; padding-top: 16px; }
+  .fase__passos { margin-top: 14px; padding-top: 12px; }
+  .pg-main .fase__passos h3 { margin-bottom: 4px; }
+  .fase__passos ol { gap: 2px; }
   .fase__cta { min-height: 46px; margin-top: 22px; }
 }
 
