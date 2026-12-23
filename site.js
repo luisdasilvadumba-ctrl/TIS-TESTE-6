@@ -172,7 +172,7 @@
   });
 })();
 
-/* Fases em pilha: enquanto o cartão seguinte sobe (um ecrã inteiro de scroll), o que vai ficando tapado encolhe e desfoca. */
+/* Fases em pilha: enquanto o cartão seguinte sobe (a altura de um cartão no ecrã), o que vai ficando tapado encolhe e desfoca. */
 (() => {
   const fases = [...document.querySelectorAll('.fg-pilha .fase')];
   if (!fases.length) return;
@@ -184,7 +184,7 @@
     const tops = fases.map((f) => f.getBoundingClientRect().top);
     fases.forEach((f, i) => {
       // 0 quando o seguinte ainda está um cartão abaixo, 1 quando o tapa por inteiro
-      const p = pilha.matches && i < fases.length - 1 ? Math.min(1, Math.max(0, 1 - (tops[i + 1] - topo) / innerHeight)) : 0;
+      const p = pilha.matches && i < fases.length - 1 ? Math.min(1, Math.max(0, 1 - (tops[i + 1] - topo) / f.offsetHeight)) : 0;
       const cartao = f.firstElementChild;
       cartao.style.transform = p ? `scale(${1 - 0.1 * p})` : '';
       cartao.style.filter = p ? `blur(${(8 * p).toFixed(2)}px)` : '';

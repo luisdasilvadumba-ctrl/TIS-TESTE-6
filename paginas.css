@@ -507,9 +507,7 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   .fg-cab + .fase__ancora { margin-top: calc(-1 * var(--palco)); }
   .fg-cab__in { height: var(--cab); margin-inline: -24px; padding: 48px 24px 0; background: #edf2fa; pointer-events: auto; }
   .fase { position: sticky; top: calc(var(--header-h) + var(--cab)); display: flex; align-items: center; height: var(--palco); }
-  /* de um cartão ao seguinte vai um ecrã inteiro de scroll */
   .fg .fase + .fase__ancora + .fase { margin-top: 0; }
-  .fg .fase + .fase__ancora { margin-top: calc(var(--header-h) + var(--cab)); }
   .fase__ancora { scroll-margin-top: calc(var(--header-h) + var(--cab)); }
   .fase__cartao { width: 100%; transform-origin: 50% 50%; will-change: transform, filter; }
   .fase__foto { min-height: var(--cartao); }
@@ -565,12 +563,14 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .on__ir { display: flex; flex: none; align-items: center; gap: 14px; min-height: 58px; margin-left: auto; padding-left: 33px; border-left: 1px solid #c3c8d2; font-size: .875rem; text-transform: uppercase; white-space: nowrap; }
 .on__ir .ico { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 .on__item.activa::before { transform: none; }
-/* só a frase marcada fica a cheio; o botão aparece apenas com o rato (ou o teclado) em cima */
+/* só a frase marcada fica a cheio e mostra o texto do botão; a seta está sempre à vista nas quatro */
 .on__item { transition: color .5s; }
 @media (min-width: 1001px) { .on__item:not(.activa) { color: rgba(10,22,48,.6); } }
 @media (hover: hover) {
-  .on__ir { opacity: 0; translate: -12px 0; transition: opacity .4s, translate .5s cubic-bezier(.16,1,.3,1); }
-  .on__item.apontado .on__ir, .on__item a:focus-visible .on__ir { opacity: 1; translate: 0 0; }
+  .on__ir { border-color: transparent; transition: border-color .4s; }
+  .on__ir span { opacity: 0; translate: 12px 0; transition: opacity .4s, translate .5s cubic-bezier(.16,1,.3,1); }
+  .on__item:is(.activa, .apontado) .on__ir, .on__item a:focus-visible .on__ir { border-color: #c3c8d2; }
+  .on__item:is(.activa, .apontado) .on__ir span, .on__item a:focus-visible .on__ir span { opacity: 1; translate: 0 0; }
 }
 @media (max-width: 1000px) {
   .on__in { padding-bottom: 64px; }
@@ -604,3 +604,38 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 }
 /* perguntas: o título alinha com o resto da página */
 .ip.ip .pg-sec__in:has(> .faq) { max-width: 1448px; }
+
+/* Página Incubadora: perguntas, faixa final e rodapé com a letra, o tamanho e as margens das secções do Figma
+   (Outfit 600 em maiúsculas nos títulos, Inter no texto, conteúdo a 1400px). */
+.figma :is(.pg-sec, .site-footer), .figma .pg-main .btn { font-family: Inter, sans-serif; }
+.figma :is(.pg-topo__in, .banda__in, .site-footer__inner) { max-width: 1448px; }
+.figma .pg-main .pg-sec:has(.faq) h2, .figma .site-footer .banda h2, .figma .site-footer__lead h2 {
+  font-family: Outfit, sans-serif; font-weight: 600; letter-spacing: -.37px; text-transform: uppercase; }
+.figma .pg-main .pg-sec:has(.faq) h2, .figma .site-footer .banda h2, .figma .site-footer__lead h2 { font-size: clamp(28px, 3.4vw, 49px); line-height: 1.26; }
+.figma .site-footer .banda h2 { max-width: none; }
+.figma .pg-main .faq summary { font-weight: 500; }
+.figma .site-footer .eyebrow.eyebrow {
+  display: flex; align-items: center; gap: 17px; font-family: Inter, sans-serif; font-weight: 400; font-size: 16px; line-height: 1.22; letter-spacing: 0; text-transform: uppercase; }
+.figma .site-footer .eyebrow.eyebrow::before {
+  content: ""; flex: none; width: 50px; height: 11px; background: radial-gradient(circle 5.5px at 5.5px 50%, #4a9bff 97%, #0000), radial-gradient(circle 5.5px at calc(100% - 5.5px) 50%, #4a9bff 97%, #0000), linear-gradient(#4a9bff, #4a9bff) center / 100% 3px no-repeat; }
+.figma .site-footer__nav h3 { font-family: Inter, sans-serif; font-size: 13px; letter-spacing: .04em; }
+/* botões azuis: texto branco com contraste de pelo menos 4,5:1 em todo o degradé */
+.figma .btn.btn--blue, .fase__cta { background: linear-gradient(166deg, #1f6fe6 0%, #1a63dc 42%, #0f4cbd 100%); }
+@media (max-width: 1000px) {
+  .figma .site-footer .eyebrow.eyebrow { font-size: 14px; }
+}
+
+/* topo da Incubadora (Figma, nó 137:18934): desenhado a 1920px; as medidas encolhem com a largura do ecrã */
+.figma .pg-main .pg-topo--incubadora { background: #0a1630 url(assets/card-figma/incubadora-topo.jpg) center / cover no-repeat;
+  background-image: linear-gradient(77.63deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/card-figma/incubadora-topo.jpg); }
+.figma .pg-main .pg-topo__in { padding-block: min(12.55vw, 241px) min(3.2vw, 61px); }
+.figma .pg-main .pg-topo .eyebrow.eyebrow { gap: 25px; font-family: Archivo, sans-serif; font-weight: 300; font-size: clamp(16px, 1.25vw, 24px); line-height: 1.344; letter-spacing: .062em; text-transform: uppercase; color: #fff; }
+.figma .pg-main .pg-topo .eyebrow.eyebrow::before { width: 50px; height: 11px; background: url(assets/card-figma/incubadora-marca.svg) center / 100% 100% no-repeat; }
+.figma .pg-main .pg-topo h1 { max-width: 15.375em; margin-top: 23px; font-family: Archivo, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 64px); line-height: 1.088; letter-spacing: -.008em; text-transform: uppercase; }
+.figma .pg-main .pg-topo p.lead { max-width: 37.25em; margin-top: 19px; font-family: Archivo, sans-serif; font-weight: 300; font-size: clamp(16px, 1.2vw, 20px); line-height: 1.45; letter-spacing: .062em; color: #fff; }
+@media (max-width: 900px) {
+  .figma .pg-main .pg-topo--incubadora { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/card-figma/incubadora-topo.jpg); background-position: 58% 50%; }
+  .figma .pg-main .pg-topo__in { padding-block: 200px 40px; }
+  .figma .pg-main .pg-topo .eyebrow.eyebrow { gap: 17px; }
+  .figma .pg-main .pg-topo p.lead { letter-spacing: .02em; }
+}
