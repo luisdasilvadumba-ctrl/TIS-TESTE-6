@@ -627,15 +627,15 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 
 /* topo da Incubadora (Figma, nó 137:18934): desenhado a 1920px; as medidas encolhem com a largura do ecrã */
 .figma .pg-main .pg-topo--incubadora { background: #0a1630 url(assets/card-figma/incubadora-topo.jpg) center / cover no-repeat;
-  background-image: linear-gradient(77.63deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/card-figma/incubadora-topo.jpg); }
-.figma .pg-main .pg-topo__in { padding-block: min(12.55vw, 241px) min(3.2vw, 61px); }
+  background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/card-figma/incubadora-topo.jpg); }
+.figma .pg-main .pg-topo__in { padding-block: min(7.5vw, 144px) min(4.17vw, 80px); }
 .figma .pg-main .pg-topo .eyebrow.eyebrow { gap: 25px; font-family: Archivo, sans-serif; font-weight: 300; font-size: clamp(16px, 1.25vw, 24px); line-height: 1.344; letter-spacing: .062em; text-transform: uppercase; color: #fff; }
 .figma .pg-main .pg-topo .eyebrow.eyebrow::before { width: 50px; height: 11px; background: url(assets/card-figma/incubadora-marca.svg) center / 100% 100% no-repeat; }
 .figma .pg-main .pg-topo h1 { max-width: 15.375em; margin-top: 23px; font-family: Archivo, sans-serif; font-weight: 600; font-size: clamp(32px, 3.8vw, 64px); line-height: 1.088; letter-spacing: -.008em; text-transform: uppercase; }
 .figma .pg-main .pg-topo p.lead { max-width: 37.25em; margin-top: 19px; font-family: Archivo, sans-serif; font-weight: 300; font-size: clamp(16px, 1.2vw, 20px); line-height: 1.45; letter-spacing: .062em; color: #fff; }
 @media (max-width: 900px) {
   .figma .pg-main .pg-topo--incubadora { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/card-figma/incubadora-topo.jpg); background-position: 58% 50%; }
-  .figma .pg-main .pg-topo__in { padding-block: 200px 40px; }
+  .figma .pg-main .pg-topo__in { padding-block: 144px 48px; }
   .figma .pg-main .pg-topo .eyebrow.eyebrow { gap: 17px; }
   .figma .pg-main .pg-topo p.lead { letter-spacing: .02em; }
 }
