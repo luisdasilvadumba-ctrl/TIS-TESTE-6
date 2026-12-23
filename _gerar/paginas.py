@@ -128,7 +128,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=227">
-  <link rel="stylesheet" href="{r}paginas.css?v=80">
+  <link rel="stylesheet" href="{r}paginas.css?v=82">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -204,13 +204,13 @@ def lista_chamadas(r, via=None):
 
 
 # ---------- As cinco fases do percurso (os "Saber mais" da página inicial chegam aqui) ----------
-# id, nome, frase, entra, sai, o que acontece, próximos passos (endereço, texto)
+# id, nome (o que entra e o que sai de cada fase está na árvore: percurso/percurso.js)
 FASES = [
-    ("descoberta", "Descoberta", "A semente é um bom problema.", "Ideia em bruto", "Problema definido"),
-    ("incubacao", "Incubação", "Criar raízes, com a TIS ao lado.", "Problema definido", "Protótipo"),
-    ("validacao", "Validação com cliente", "O primeiro rebento: um cliente.", "Protótipo", "Solução validada"),
-    ("aceleracao", "Aceleração", "Ganhar tronco para aguentar o uso.", "Solução validada", "Produto pronto a operar"),
-    ("escala", "Escala", "De uma árvore, uma floresta.", "Produto pronto a operar", "Negócio a crescer"),
+    ("descoberta", "Descoberta"),
+    ("incubacao", "Incubação"),
+    ("validacao", "Validação com cliente"),
+    ("aceleracao", "Aceleração"),
+    ("escala", "Escala"),
 ]
 
 
@@ -219,23 +219,28 @@ FASES = [
 GUIAS = {
     "descoberta": dict(
         titulo="Comece pela semente: o problema certo",
-        lead="Antes de construir, confirme que o problema existe, que alguém o sente e que vale a pena resolvê-lo. É aqui que se poupam meses.",
-        cta=("programas/incubacao/", "Quero entrar na incubação")),
+        lead="Antes de construir, confirme que o problema existe e que alguém o sente: é aqui que se poupam meses.",
+        passos=("Falar com quem vive o problema", "Perceber quanto lhe custa hoje", "Escrever o problema numa frase clara"),
+        cta=("programas/incubacao/", "Conhecer a incubação")),
     "incubacao": dict(
         titulo="Dê raízes à ideia: um protótipo que se possa testar",
         lead="Com o problema definido, construa a versão mais simples que já ensine alguma coisa a quem a experimentar.",
+        passos=("Escolher o que testar primeiro", "Construir a versão mais simples", "Pô-la nas mãos de alguém"),
         cta=("oportunidades/", "Ver quando me posso candidatar")),
     "validacao": dict(
         titulo="O teste que conta: um cliente real",
-        lead="Uma prova de conceito (PoC) é um teste acordado com um cliente, com um objectivo e uma medida de resultado combinados antes de começar.",
-        cta=("parcerias/propor/?tipo=desafio", "Sou cliente: propor um desafio")),
+        lead="Uma prova de conceito (PoC) é um teste acordado com um cliente. As regras combinam-se antes de começar.",
+        passos=("Combinar o objectivo com o cliente", "Definir como se mede o resultado", "Testar e decidir com o que se mediu"),
+        cta=("programas/fast-track/", "Testar com um cliente")),
     "aceleracao": dict(
         titulo="Ganhe tronco: um produto que aguenta o dia-a-dia",
-        lead="O que a prova ensinou passa a plano: corrigir, tornar fiável e preparar o apoio a quem vai usar a solução todos os dias.",
-        cta=("programas/fast-track/", "Entrar pelo Fast Track")),
+        lead="O que a prova ensinou passa a plano, para a solução aguentar quem a usa todos os dias.",
+        passos=("Corrigir o que o teste mostrou", "Tornar a solução fiável", "Preparar o apoio a quem a usa"),
+        cta=("contactos/", "Falar com a equipa")),
     "escala": dict(
         titulo="De uma árvore à floresta: chegar a mais clientes",
         lead="Depois do primeiro cliente, o desafio é repetir o resultado sem voltar à semente de cada vez.",
+        passos=("Perceber o que se repete", "Adaptar a solução a novos clientes", "Crescer sem recomeçar do zero"),
         cta=("impacto/", "Ver o que vamos medir")),
 }
 
@@ -254,15 +259,15 @@ def percurso_fases(r):
     """Percurso na própria página: um cartão por fase (#descoberta … #escala)."""
     saida = ('\n    <section id="percurso" class="fg"><div class="fg-pilha">'
              '\n    <div class="fg-cab"><div class="fg-cab__in"><div class="fg-cab__linha"><h2>Da semente à <br>floresta, passo a passo.</h2>'
-             '<p class="pg-sec__intro">Cinco fases, cada uma com o que entra, o que sai e o próximo passo. Entre onde a sua solução já está.</p></div></div></div>')
-    for n, (i, nome, frase, entra, sai) in enumerate(FASES, 1):
+             '<p class="pg-sec__intro">Cinco fases, cada uma com o que vai fazer e o próximo passo. Entre onde a sua solução já está.</p></div></div></div>')
+    for n, (i, nome) in enumerate(FASES, 1):
         g = GUIAS[i]
         u, t = g["cta"]
         foto, alt, foco = FOTOS_FASE[i]
         saida += (f'\n    <span id="{i}" class="fase__ancora"></span><section class="fase"><div class="fase__cartao">'
                   f'<div class="fase__foto fase__foto--{foto}"><img src="{r}assets/card-figma/{foto}.jpg" alt="{alt}" style="object-position:{foco}" loading="lazy"></div>'
                   f'<div class="fase__texto"><p class="fase__passo">Fase {n:02d} de 05 · {nome}</p><h2>{g["titulo"]}</h2><p class="fase__lead">{g["lead"]}</p>'
-                  f'<dl class="fase__fluxo"><div><dt>Entra:</dt><dd>{entra}</dd></div><div><dt>Sai:</dt><dd>{sai}</dd></div></dl>'
+                  f'<div class="fase__passos"><h3>O que vai fazer:</h3><ol>{"".join(f"<li>{x}</li>" for x in g["passos"])}</ol></div>'
                   f'<a class="fase__cta" href="{r}{u}">{t}</a></div></div></section>')
     return saida + '</div></section>'
 
