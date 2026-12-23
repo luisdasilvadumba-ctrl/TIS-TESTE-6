@@ -128,7 +128,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=227">
-  <link rel="stylesheet" href="{r}paginas.css?v=77">
+  <link rel="stylesheet" href="{r}paginas.css?v=79">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -316,7 +316,7 @@ def incubadora(r):
             + oferta(r, traz)
             + onde(r, situacoes)
             + fases_html
-            + '\n    <section class="pg-sec"><div class="pg-sec__in pv"><div class="pv__texto"><h2>Primeiro a prova, depois o crescimento.</h2><p>Queremos que as equipas angolanas saibam que a sua solução funciona, com um cliente real, antes de apostarem tudo.</p></div>'
+            + '\n    <section class="pg-sec"><div class="pg-sec__in pv"><div class="pv__texto"><h2>Primeiro a prova, <br>depois o crescimento.</h2><p>Queremos que as equipas angolanas saibam que a sua solução funciona, com um cliente real, antes de apostarem tudo.</p></div>'
               f'{trio(valores, "pv__lista")}</div></section>'
             + f'\n    <section class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Antes de avançar, pergunte.</h2>{perguntas}</div></section>')
 
