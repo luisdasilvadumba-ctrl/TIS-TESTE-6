@@ -155,21 +155,64 @@
   window.addEventListener("keydown", (e) => { if (pronto && window.scrollY <= 0 && (e.key === "ArrowUp" || e.key === "PageUp")) vai(); });
 })();
 
-/* Percurso (Incubadora): assinala no menu a fase que está no ecrã. */
+/* «Onde está a sua solução hoje?»: o rato (ou o teclado) marca a frase, troca a fotografia e mostra o botão.
+   O scroll não mexe nas frases: segue para a secção seguinte. */
 (() => {
-  const nav = document.querySelector('.fg-nav');
-  if (!nav) return;
-  const links = [...nav.querySelectorAll('a')];
-  const seccoes = links.map((a) => document.querySelector(a.getAttribute('href')));
-  let actual = -2;
-  const marca = () => {
-    const linha = nav.getBoundingClientRect().bottom + 80;
-    const i = seccoes.findLastIndex((s) => s.getBoundingClientRect().top <= linha);
-    if (i === actual) return;
-    actual = i;
-    links.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    if (i >= 0) nav.scrollLeft = links[i].offsetLeft - 20;
+  const itens = [...document.querySelectorAll('.on__item')];
+  const fotos = [...document.querySelectorAll('.on__fotos img')];
+  const marca = (i) => {
+    itens.forEach((el, k) => el.classList.toggle('activa', k === i));
+    fotos.forEach((el, k) => el.classList.toggle('activa', k === i));
   };
-  addEventListener('scroll', marca, { passive: true });
-  marca();
+  const aponta = (el) => itens.forEach((outro) => outro.classList.toggle('apontado', outro === el));
+  itens.forEach((el, i) => {
+    el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { marca(i); aponta(el); } });
+    el.addEventListener('pointerleave', () => el.classList.remove('apontado'));
+    el.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) marca(i); });
+  });
+})();
+
+/* Fases em pilha: enquanto o cartão seguinte sobe (um ecrã inteiro de scroll), o que vai ficando tapado encolhe e desfoca. */
+(() => {
+  const fases = [...document.querySelectorAll('.fg-pilha .fase')];
+  if (!fases.length) return;
+  const pilha = matchMedia('(min-width: 1001px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
+  let pedido = 0;
+  const desenha = () => {
+    pedido = 0;
+    const topo = parseFloat(getComputedStyle(fases[0]).top) || 0;
+    const tops = fases.map((f) => f.getBoundingClientRect().top);
+    fases.forEach((f, i) => {
+      // 0 quando o seguinte ainda está um cartão abaixo, 1 quando o tapa por inteiro
+      const p = pilha.matches && i < fases.length - 1 ? Math.min(1, Math.max(0, 1 - (tops[i + 1] - topo) / innerHeight)) : 0;
+      const cartao = f.firstElementChild;
+      cartao.style.transform = p ? `scale(${1 - 0.1 * p})` : '';
+      cartao.style.filter = p ? `blur(${(8 * p).toFixed(2)}px)` : '';
+    });
+  };
+  const pede = () => { pedido ||= requestAnimationFrame(desenha); };
+  addEventListener('scroll', pede, { passive: true });
+  addEventListener('resize', pede);
+  // com o teclado, um cartão já tapado volta a ficar à vista
+  fases.forEach((f) => f.addEventListener('focusin', (e) => {
+    if (pilha.matches && e.target.matches(':focus-visible')) f.previousElementSibling.scrollIntoView();
+  }));
+  desenha();
+})();
+
+/* Scroll suave (Lenis), nas páginas que o carregam: é o que dá macieza à pilha de cartões. */
+(() => {
+  if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
+  // ligações dentro da página (#descoberta …): deslizam e respeitam a margem do cabeçalho
+  document.addEventListener('click', (e) => {
+    const alvo = e.target.closest('a[href^="#"]')?.getAttribute('href');
+    const destino = alvo && alvo.length > 1 && document.getElementById(alvo.slice(1));
+    if (!destino || e.defaultPrevented) return;
+    e.preventDefault();
+    history.pushState(null, '', alvo);
+    lenis.scrollTo(destino, { offset: -(parseFloat(getComputedStyle(destino).scrollMarginTop) || 0) });
+  });
+  const passo = (t) => { lenis.raf(t); requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
 })();
