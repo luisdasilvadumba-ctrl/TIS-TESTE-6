@@ -177,10 +177,13 @@
   const fases = [...document.querySelectorAll('.fg-pilha .fase')];
   if (!fases.length) return;
   const pilha = matchMedia('(min-width: 1001px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
+  const cab = document.querySelector('.fg-cab');
   let pedido = 0;
   const desenha = () => {
     pedido = 0;
     const topo = parseFloat(getComputedStyle(fases[0]).top) || 0;
+    // o título apaga-se nos últimos 160px antes de o primeiro cartão chegar ao centro
+    cab.style.opacity = pilha.matches ? Math.min(1, Math.max(0, (cab.getBoundingClientRect().bottom - topo) / 160)) : '';
     const tops = fases.map((f) => f.getBoundingClientRect().top);
     fases.forEach((f, i) => {
       // 0 quando o seguinte ainda está um cartão abaixo, 1 quando o tapa por inteiro
