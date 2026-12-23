@@ -1,0 +1,37 @@
+/* Incubadora: «O que a TIS põe na mesa» (Figma, nó 109:14530). Ocupa a mesma largura do cabeçalho. */
+.of { --of-tinta: #0a1630; background: #fbfcff; color: var(--of-tinta); padding-block: clamp(64px, 6vw, 104px); }
+.of__in { max-width: 1448px; margin: 0 auto; padding-inline: 24px; }
+.of__cab { display: flex; justify-content: space-between; align-items: center; gap: 24px 64px; margin-bottom: 88px; }
+.pg-main .of h2 { font-family: Outfit, var(--sans, sans-serif); font-weight: 600; font-size: clamp(2rem, 3.4vw, 3.5rem); line-height: 1.15; letter-spacing: -.37px; text-transform: uppercase; margin: 0; }
+.of__cab p { font: 400 1rem/1.5 Inter, sans-serif; color: rgba(10,22,48,.7); max-width: 509px; margin: 0; }
+.of__lista { position: relative; list-style: none; margin: 0; padding: 0; border-top: 1px solid #c3c8d2; }
+.of__linha { display: grid; grid-template-columns: 48px 312px minmax(0, 352px) 1fr; column-gap: 72px; align-items: center; min-height: 140px; padding-block: 16px; border-bottom: 1px solid #c3c8d2; color: rgba(10,22,48,.6); cursor: default; transition: color .3s; outline: none; }
+.of__linha.activa { color: var(--of-tinta); }
+.of__linha.activa .of__n, .pg-main .of__linha.activa h3 { color: #308cff; } /* azul vivo da marca na linha marcada */
+.of__linha:focus-visible { outline: 2px solid #308cff; outline-offset: -2px; }
+.of__n, .pg-main .of__linha h3 { transition: color .3s; font-family: Outfit, sans-serif; font-weight: 500; font-size: 2rem; line-height: 1.25; letter-spacing: -.37px; text-transform: uppercase; margin: 0; color: inherit; }
+.of__n { text-align: center; }
+.of__linha h3 { padding-left: 48px; margin-left: -48px !important; transform: translateX(48px); }
+.of__linha p { font: 400 1rem/1.5 Inter, sans-serif; margin: 0 0 0 48px; color: inherit; }
+/* um só objecto, que acompanha a linha escolhida */
+.of__objecto { position: absolute; right: 24px; top: 0; width: 180px; height: 180px; pointer-events: none; transition: transform .55s cubic-bezier(.65,0,.35,1); }
+.of__objecto canvas { width: 100%; height: 100%; display: block; }
+@media (max-width: 1280px) { .of__linha { grid-template-columns: 48px 260px minmax(0, 1fr) 170px; column-gap: 32px; } .of__linha h3 { font-size: 1.6rem !important; } }
+@media (max-width: 900px) {
+  .of__cab { display: block; margin-bottom: 40px; }
+  .of__cab p { margin-top: 16px; }
+  .of__linha { grid-template-columns: 40px minmax(0, 1fr) 96px; column-gap: 12px; row-gap: 8px; }
+  .of__linha h3 { transform: none; margin: 0 !important; padding: 0; font-size: 1.25rem !important; }
+  .of__n { font-size: 1.25rem; grid-row: 1; }
+  .of__linha p { grid-column: 2; margin: 0; }
+  .of__objecto { right: 8px; width: 112px; height: 112px; }
+}
+@media (prefers-reduced-motion: reduce) { .of__objecto, .of__linha { transition: none; } }
+
+/* surgimento */
+.of__mascara { display: inline-block; overflow: hidden; vertical-align: top; padding: .2em .06em .04em; margin: -.2em -.06em -.04em; }
+.of__mascara i { display: inline-block; font-style: normal; transform-origin: 0 0; }
+.of--anima .of__mascara i { transform: translateY(125%) rotate(5deg); transition: transform 1.4s cubic-bezier(.16,1,.3,1); }
+.of--anima .visto .of__mascara i { transform: none; }
+.of--anima p { opacity: 0; translate: 0 24px; transition: opacity 1.2s cubic-bezier(.16,1,.3,1) .2s, translate 1.4s cubic-bezier(.16,1,.3,1) .2s; }
+.of--anima .visto p { opacity: 1; translate: 0 0; }
