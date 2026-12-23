@@ -587,20 +587,6 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   .on__frase { flex: none; }
   .on__ir { margin-left: 0; min-height: 0; padding-left: 0; border: 0; }
 }
-/* portáteis de 13 e 14 polegadas: conteúdo mais pequeno, para a secção caber quase toda no ecrã */
-@media (min-width: 1001px) and (max-width: 1536px) {
-  .on__in { padding-bottom: 72px; }
-  .on__in--cab { padding-block: 64px 0; }
-  .on__cab { padding-bottom: 24px; }
-  .pg-main .on__cab h2 { font-size: clamp(30px, 2.8vw, 42px); line-height: 1.2; }
-  .pg-main .on__cab p { margin-bottom: 8px; max-width: 420px; font-size: 16px; }
-  .on__corpo { grid-template-columns: 500fr 830fr; column-gap: 56px; height: clamp(440px, calc(100vh - 380px), 480px); margin-top: 36px; }
-  .on__item a { padding-left: 30px; gap: 24px; }
-  .pg-main .on__item h3 { margin-bottom: 6px; font-size: clamp(18px, 1.5vw, 22px); }
-  .pg-main .on__item p { font-size: 14px; line-height: 1.3; }
-  .on__ir { min-height: 46px; padding-left: 24px; font-size: 13px; }
-  .on__ir .ico { width: 24px; height: 24px; }
-}
 @media (prefers-reduced-motion: reduce) { .on__fotos img, .on__item::before { transition: none; transform: none; } .on__item:not(.activa)::before { opacity: 0; } }
 
 /* «Primeiro a prova»: título e texto à esquerda, três valores em linhas à direita */
@@ -655,3 +641,28 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   .figma .pg-main .pg-topo .eyebrow.eyebrow { gap: 17px; }
   .figma .pg-main .pg-topo p.lead { letter-spacing: .02em; }
 }
+
+/* portáteis de 13 e 14 polegadas (janela de 1001 a 1536px): o conteúdo da Incubadora ocupa 1088px, ao centro (1136 = 1088 + 2 × 24 de margem) */
+@media (min-width: 1001px) and (max-width: 1536px) {
+  .figma :is(.pg-topo__in, .banda__in, .site-footer__inner, .of__in, .on__in), .figma .ip.ip .pg-sec__in:has(> .faq) { max-width: 1136px; }
+  .figma .pg-main .pg-sec .pv { max-width: 1136px; grid-template-columns: 500fr 48fr 540fr; }
+  .figma .pg-main .pg-sec .pv h2 { font-size: clamp(30px, 2.8vw, 40px); }
+  .figma .pv__texto p { font-size: 17px; }
+  .figma .pv__lista article { grid-template-columns: 190fr 350fr; column-gap: 16px; }
+  .figma .pg-main .pg-sec .pv h3 { font-size: 20px; }
+  .figma .pv__lista p { font-size: 15px; }
+  .figma :is(.fg-cab__linha, .fase__cartao) { max-width: 1088px; }
+  .figma .of__linha { grid-template-columns: 48px 340px minmax(0, 1fr) 180px; column-gap: 28px; }
+  .figma .of__cab { margin-bottom: 64px; }
+  .figma .pg-main .of h2 { font-size: clamp(30px, 2.8vw, 42px); }
+  .figma .fase__cartao { grid-template-columns: 500fr 56fr 476fr 56fr; }
+  .figma .fase__texto { font-size: 15px; }
+  .figma .pg-main .fase__texto h2 { font-size: 23px; margin-bottom: 18px; }
+  .figma .on__corpo { grid-template-columns: 400fr 640fr; column-gap: 48px; }
+  .figma .on__item a { gap: 20px; padding-left: 32px; }
+  .figma .on__ir { padding-left: 24px; }
+  .figma .pg-main .on__item h3 { font-size: clamp(20px, 1.7vw, 24px); }
+  .figma .pg-main .fg-cab .pg-sec__intro { font-size: 14px; }
+  .figma .pg-main .pg-topo h1 { font-size: clamp(32px, 3.4vw, 50px); }
+}
+@media (min-width: 1001px) and (max-width: 1135px) { .figma .of__linha { grid-template-columns: 48px 280px minmax(0, 1fr) 150px; column-gap: 20px; } .figma .of__objecto { width: 150px; height: 150px; } }
