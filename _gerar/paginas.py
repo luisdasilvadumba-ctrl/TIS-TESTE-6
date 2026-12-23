@@ -116,7 +116,7 @@ def banda(r, caminho):
 def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, classe=""):
     """caminho: 'programas/' -> programas/index.html; base: prefixo fixo (só na 404)."""
     r = "../" * caminho.count("/") if base is None else base
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=10", *scripts))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=28", *scripts))
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -128,7 +128,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=227">
-  <link rel="stylesheet" href="{r}paginas.css?v=44">
+  <link rel="stylesheet" href="{r}paginas.css?v=77">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -240,33 +240,64 @@ GUIAS = {
 }
 
 
+# fotografia de cada fase (assets/card-figma), o que mostra e o enquadramento
+FOTOS_FASE = {
+    "descoberta": ("startup-equipa", "Equipa reunida à volta de um portátil a discutir uma ideia", "50% 50%"),
+    "incubacao": ("solucao", "Pessoa a construir um protótipo ao portátil", "72% 50%"),
+    "validacao": ("parceiro", "Aperto de mão entre a equipa e um cliente", "50% 50%"),
+    "aceleracao": ("programas", "Equipa a trabalhar com vários ecrãs", "50% 50%"),
+    "escala": ("oportunidades", "Equipa a planear o crescimento diante de um ecrã", "66% 0"),
+}
+
+
 def percurso_fases(r):
-    """Percurso na própria página: menu das fases e uma secção por fase (#descoberta … #escala)."""
-    nav = '<nav class="fg-nav" aria-label="Fases do percurso"><ol>' + "".join(
-        f'<li><a href="#{x[0]}"><small>0{k}</small>{x[1]}</a></li>' for k, x in enumerate(FASES, 1)) + "</ol></nav>"
-    saida = ('\n    <section id="percurso" class="pg-sec fg-abre"><div class="pg-sec__in"><h2>Da semente à floresta, passo a passo.</h2>'
-             '<p class="pg-sec__intro">Cinco fases, cada uma com o que entra, o que sai e o próximo passo. Entre onde a sua solução já está.</p></div></section>'
-             '\n    <div class="fg">' + nav)
-    for n, fase in enumerate(FASES, 1):
-        i, nome, frase, entra, sai = fase
+    """Percurso na própria página: um cartão por fase (#descoberta … #escala)."""
+    saida = ('\n    <section id="percurso" class="fg"><div class="fg-pilha">'
+             '\n    <div class="fg-cab"><div class="fg-cab__in"><div class="fg-cab__linha"><h2>Da semente à <br>floresta, passo a passo.</h2>'
+             '<p class="pg-sec__intro">Cinco fases, cada uma com o que entra, o que sai e o próximo passo. Entre onde a sua solução já está.</p></div></div></div>')
+    for n, (i, nome, frase, entra, sai) in enumerate(FASES, 1):
         g = GUIAS[i]
         u, t = g["cta"]
-        seguinte = (f'<a class="btn btn--linha" href="#{FASES[n][0]}">A seguir: {FASES[n][1]}</a>' if n < len(FASES)
-                    else '<a class="btn btn--linha" href="#percurso">Voltar à semente</a>')
-        saida += sec(f'<header class="fg-cab"><p class="eyebrow">Fase {n:02d} de 05 · {nome}</p><h2>{g["titulo"]}</h2><p class="pg-sec__intro">{g["lead"]}</p>'
-                     f'<p class="fg-fluxo"><span>Entra: <b>{entra}</b></span><span>Sai: <b>{sai}</b></span></p></header>'
-                     + f'<div class="acoes"><a class="btn btn--blue" href="{r}{u}">{t} {SETA}</a>{seguinte}</div>',
-                     "claro" if n % 2 else "").replace('<section ', f'<section id="{i}" ', 1)
-    return saida + '\n    <p class="pg-sec__in aviso fg-aviso">Orientações de trabalho. Critérios, condições e prazos são os publicados em cada chamada.</p></div>'
+        foto, alt, foco = FOTOS_FASE[i]
+        saida += (f'\n    <span id="{i}" class="fase__ancora"></span><section class="fase"><div class="fase__cartao">'
+                  f'<div class="fase__foto fase__foto--{foto}"><img src="{r}assets/card-figma/{foto}.jpg" alt="{alt}" style="object-position:{foco}" loading="lazy"></div>'
+                  f'<div class="fase__texto"><p class="fase__passo">Fase {n:02d} de 05 · {nome}</p><h2>{g["titulo"]}</h2><p class="fase__lead">{g["lead"]}</p>'
+                  f'<dl class="fase__fluxo"><div><dt>Entra:</dt><dd>{entra}</dd></div><div><dt>Sai:</dt><dd>{sai}</dd></div></dl>'
+                  f'<a class="fase__cta" href="{r}{u}">{t}</a></div></div></section>')
+    return saida + '</div></section>'
 
 
 # ================= A Incubadora =================
+def oferta(r, itens):
+    """«O que a TIS põe na mesa»: três linhas e um objecto 3D que muda com a linha escolhida."""
+    linhas = "".join(f'<li class="of__linha{" activa" if n == 1 else ""}" tabindex="0"><span class="of__n">{n:02d}</span><h3>{t}</h3><p>{p}</p></li>'
+                     for n, (t, p) in enumerate(itens, 1))
+    return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Outfit:wght@500;600&display=swap" rel="stylesheet">'
+            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=3">'
+            '\n    <section id="oferta" class="of"><div class="of__in"><div class="of__cab"><h2>O que a TIS põe na mesa.</h2>'
+            '<p>Três apoios para levar a sua ideia até um cliente: quem a questiona, quem constrói consigo e quem a põe à prova.</p></div>'
+            f'<ol class="of__lista">{linhas}<li class="of__objecto" aria-hidden="true"><canvas></canvas></li></ol></div></section>'
+            f'<script type="module" src="{r}oferta/oferta.js?v=6"></script>')
+
+
+def onde(r, situacoes):
+    """«Onde está a sua solução hoje?»: fotografia e quatro frases que mudam com o rato (site.js)."""
+    fotos = [("parceiro", "50% 50%"), ("solucao", "72% 50%"), ("programas", "50% 50%"), ("incubadora", "50% 50%")]
+    imagens = "".join(f'<img src="{r}assets/card-figma/{f}.jpg" alt="" style="object-position:{foco}"{" class=activa" if n == 0 else ""}>'
+                      for n, (f, foco) in enumerate(fotos))
+    frases = "".join(f'<li class="on__item{" activa" if n == 0 else ""}"><a href="{u}"><span class="on__frase"><h3>{t}</h3><p>{p}</p></span>'
+                     f'<span class="on__ir">{l} {SETA}</span></a></li>' for n, (t, p, u, l) in enumerate(situacoes))
+    return ('\n    <section id="onde" class="on"><div class="on__in on__in--cab"><div class="on__cab"><h2>Onde está a <br>sua solução hoje?</h2>'
+            '<p>Quer tenha uma ideia, um protótipo, um produto ou um problema por resolver, mostramos-lhe por onde começar.</p></div>'
+            f'</div><div class="on__palco"><div class="on__fixo"><div class="on__in"><div class="on__corpo"><div class="on__fotos">{imagens}</div>'
+            f'<ol class="on__lista">{frases}</ol></div></div></div></div></section>')
+
+
 def incubadora(r):
     situacoes = [("Tenho uma ideia", "Ainda sem código? Óptimo. Comece por saber quem sofre com o problema.", "#descoberta", "Plantar a ideia"),
                  ("Tenho um protótipo", "Falta a prova que conta: um cliente a usá-lo, com um resultado combinado.", "#validacao", "Preparar o teste real"),
                  ("Tenho um produto e um desafio de cliente", "Não precisa de recomeçar: há um atalho para si.", f"{r}programas/fast-track/", "Entrar pelo Fast Track"),
                  ("Sou uma organização com um problema", "Não precisa de startup. Traga o problema e procuramos quem o resolva.", f"{r}parcerias/propor/?tipo=desafio", "Contar o meu desafio")]
-    cartas = "".join(f'<a class="ip-situ" href="{u}"><h3>{t}</h3><p>{p}</p><span>{l} {SETA}</span></a>' for t, p, u, l in situacoes)
     fases_html = percurso_fases(r)
     def trio(itens, cls):
         return f'<div class="{cls}">' + "".join(f"<article><h3>{t}</h3><p>{p}</p></article>" for t, p in itens) + "</div>"
@@ -281,13 +312,12 @@ def incubadora(r):
               f'<a class="btn btn--outline" href="{r}parcerias/propor/?tipo=desafio">Propor um desafio</a></div>')
     return (topo(r, "A Incubadora", "Quem cria a solução, ao lado de quem tem o problema.",
                  "A Incubadora TIS apoia startups e equipas angolanas com mentoria, engenharia e ligação a organizações com desafios reais.", extra=botoes, foto="incubadora")
-            + f'\n    <section id="oferta" class="pg-sec pg-sec--claro"><div class="pg-sec__in ip-duas"><div><h2>O que a TIS põe na mesa.</h2></div>{trio(traz, "ip-lista")}</div></section>'
-            + '\n    <section id="onde" class="pg-sec"><div class="pg-sec__in"><h2>Onde está a sua solução hoje?</h2><p class="pg-sec__intro">Escolha a frase que podia ser sua. Levamo-lo directamente ao passo certo.</p>'
-              f'<div class="ip-situs">{cartas}</div></div></section>'
+            + f'\n    <script src="{r}assets/vendor/lenis.min.js"></script>' # scroll suave, como na página inicial
+            + oferta(r, traz)
+            + onde(r, situacoes)
             + fases_html
-            + '\n    <section class="pg-sec"><div class="pg-sec__in ip-duas"><div><h2>Primeiro a prova, depois o crescimento.</h2><p class="pg-sec__intro">Queremos que as equipas angolanas saibam que a sua solução funciona, com um cliente real, antes de apostarem tudo.</p>'
-              '<p class="aviso">Texto de trabalho. A missão, os valores e o nome da unidade aguardam validação institucional.</p></div>'
-              f'<div>{trio(valores, "ip-lista")}<p class="ip-prior">As nossas prioridades, por esta ordem: <b>institucional</b>, <b>social</b> e <b>financeira</b>.</p></div></div></section>'
+            + '\n    <section class="pg-sec"><div class="pg-sec__in pv"><div class="pv__texto"><h2>Primeiro a prova, depois o crescimento.</h2><p>Queremos que as equipas angolanas saibam que a sua solução funciona, com um cliente real, antes de apostarem tudo.</p></div>'
+              f'{trio(valores, "pv__lista")}</div></section>'
             + f'\n    <section class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Antes de avançar, pergunte.</h2>{perguntas}</div></section>')
 
 
