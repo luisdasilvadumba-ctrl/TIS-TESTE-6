@@ -72,7 +72,7 @@ def cabecalho(r, activo):
   </header>'''
 
 
-def rodape(r, faixa=""):
+def rodape(r, faixa="", nota=True):
     return f'''  <footer class="site-footer">{faixa}
     <div class="site-footer__inner">
       <div class="site-footer__top">
@@ -89,7 +89,7 @@ def rodape(r, faixa=""):
       </div>
       <div class="site-footer__bottom">
         <p>© 2026 TIS Digital Ventures · Incubadora TIS</p>
-        <p>O nome da unidade é provisório. Conteúdo de exemplo.</p>
+        {"<p>O nome da unidade é provisório. Conteúdo de exemplo.</p>" if nota else ""}
       </div>
     </div>
   </footer>'''
@@ -116,7 +116,7 @@ def banda(r, caminho):
 def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, classe=""):
     """caminho: 'programas/' -> programas/index.html; base: prefixo fixo (só na 404)."""
     r = "../" * caminho.count("/") if base is None else base
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=28", *scripts))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=29", *scripts))
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -128,15 +128,15 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=227">
-  <link rel="stylesheet" href="{r}paginas.css?v=82">
+  <link rel="stylesheet" href="{r}paginas.css?v=84">
 </head>
-<body>
+<body{' class="figma"' if classe == 'ip' else ''}>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
 {cabecalho(r, activo)}
   <main id="conteudo" class="pg-main{" " + classe if classe else ""}">
 {corpo(r)}
   </main>
-{rodape(r, banda(r, caminho) if caminho.startswith(COM_BANDA) and "candidatar/" not in caminho and "propor/" not in caminho else "")}{extra}
+{rodape(r, banda(r, caminho) if caminho.startswith(COM_BANDA) and "candidatar/" not in caminho and "propor/" not in caminho else "", nota=classe != "ip")}{extra}
 </body>
 </html>
 '''
@@ -277,7 +277,7 @@ def oferta(r, itens):
     """«O que a TIS põe na mesa»: três linhas e um objecto 3D que muda com a linha escolhida."""
     linhas = "".join(f'<li class="of__linha{" activa" if n == 1 else ""}" tabindex="0"><span class="of__n">{n:02d}</span><h3>{t}</h3><p>{p}</p></li>'
                      for n, (t, p) in enumerate(itens, 1))
-    return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Outfit:wght@500;600&display=swap" rel="stylesheet">'
+    return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap" rel="stylesheet">'
             f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=3">'
             '\n    <section id="oferta" class="of"><div class="of__in"><div class="of__cab"><h2>O que a TIS põe na mesa.</h2>'
             '<p>Três apoios para levar a sua ideia até um cliente: quem a questiona, quem constrói consigo e quem a põe à prova.</p></div>'
@@ -291,7 +291,7 @@ def onde(r, situacoes):
     imagens = "".join(f'<img src="{r}assets/card-figma/{f}.jpg" alt="" style="object-position:{foco}"{" class=activa" if n == 0 else ""}>'
                       for n, (f, foco) in enumerate(fotos))
     frases = "".join(f'<li class="on__item{" activa" if n == 0 else ""}"><a href="{u}"><span class="on__frase"><h3>{t}</h3><p>{p}</p></span>'
-                     f'<span class="on__ir">{l} {SETA}</span></a></li>' for n, (t, p, u, l) in enumerate(situacoes))
+                     f'<span class="on__ir"><span>{l}</span> {SETA}</span></a></li>' for n, (t, p, u, l) in enumerate(situacoes))
     return ('\n    <section id="onde" class="on"><div class="on__in on__in--cab"><div class="on__cab"><h2>Onde está a <br>sua solução hoje?</h2>'
             '<p>Quer tenha uma ideia, um protótipo, um produto ou um problema por resolver, mostramos-lhe por onde começar.</p></div>'
             f'</div><div class="on__palco"><div class="on__fixo"><div class="on__in"><div class="on__corpo"><div class="on__fotos">{imagens}</div>'
@@ -309,14 +309,12 @@ def incubadora(r):
     traz = [("Mentoria", "Alguém que faz as perguntas difíceis antes de o mercado as fazer."), ("Engenharia", "Mãos técnicas ao seu lado para construir e preparar o produto."), ("Acesso a clientes", "Organizações dispostas a pôr a sua solução à prova.")]
     valores = [("Rigor", "Uma intenção não é um resultado. Só lhe chamamos resultado depois de medido."), ("Proximidade", "Construímos e testamos junto de quem vive o problema."), ("Independência", "Linguagem apartidária e critérios publicados, iguais para todos.")]
     perguntas = faq([("Preciso de ter uma empresa constituída?", "As condições são publicadas em cada chamada. Consulte os critérios na ficha antes de se candidatar."),
-                     ("A entrada é paga?", "A incubação prevê entrada gratuita e sem cedência de capital. A redacção final aguarda confirmação da área."),
+                     ("A entrada é paga?", "As condições de entrada, incluindo eventuais custos, são publicadas em cada chamada. Consulte a ficha antes de se candidatar."),
                      ("Posso candidatar-me fora de uma chamada?", "Não. As candidaturas são recebidas apenas dentro do período publicado."),
                      ("Uma empresa pode propor um problema sem ter startup?", "Sim. Use “Propor um desafio”. A recepção do pedido não constitui aceitação de uma PoC.")])
     # ordem da página: o que é, o que oferece, para quem é, como funciona, em que acredita, dúvidas
-    botoes = (f'<div class="acoes"><a class="btn btn--blue" href="{r}programas/">Escolher o meu programa {SETA}</a>'
-              f'<a class="btn btn--outline" href="{r}parcerias/propor/?tipo=desafio">Propor um desafio</a></div>')
-    return (topo(r, "A Incubadora", "Quem cria a solução, ao lado de quem tem o problema.",
-                 "A Incubadora TIS apoia startups e equipas angolanas com mentoria, engenharia e ligação a organizações com desafios reais.", extra=botoes, foto="incubadora")
+    return (topo(r, "Incubadora", "Quem cria a solução, ao lado de quem tem o problema.",
+                 "A Incubadora TIS junta empreendedores, equipas e organizações para transformar desafios reais em soluções digitais, com mentoria, engenharia da TIS e ligação ao mercado.", foto="incubadora")
             + f'\n    <script src="{r}assets/vendor/lenis.min.js"></script>' # scroll suave, como na página inicial
             + oferta(r, traz)
             + onde(r, situacoes)
