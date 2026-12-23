@@ -44,3 +44,11 @@
 .of--anima .visto .of__mascara i { transform: none; }
 .of--anima p { opacity: 0; translate: 0 24px; transition: opacity 1.2s cubic-bezier(.16,1,.3,1) .2s, translate 1.4s cubic-bezier(.16,1,.3,1) .2s; }
 .of--anima .visto p { opacity: 1; translate: 0 0; }
+/* as linhas desenham-se da esquerda para a direita ao mesmo tempo que os textos, e o objecto aparece com a primeira: nunca se vê a linha sozinha */
+.of--anima .of__lista, .of--anima .of__linha { border-color: transparent; }
+.of--anima .of__linha { position: relative; }
+.of--anima .of__linha::after, .of--anima .of__linha:first-child::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #c3c8d2; transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.4s cubic-bezier(.16,1,.3,1); }
+.of--anima .of__linha:first-child::before { top: -1px; bottom: auto; }
+.of--anima .of__linha.visto::after, .of--anima .of__linha.visto::before { transform: none; }
+.of--anima .of__objecto canvas { opacity: 0; transition: opacity 1s .2s; }
+.of--anima .of__linha.visto ~ .of__objecto canvas { opacity: 1; }
