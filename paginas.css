@@ -584,7 +584,7 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .on__fotos img, .on__item::before { transition: none; transform: none; } .on__item:not(.activa)::before { opacity: 0; } }
 
 /* «Primeiro a prova»: título e texto à esquerda, três valores em linhas à direita */
-.pg-main .pg-sec .pv { display: grid; grid-template-columns: 652fr 123fr 625fr; align-items: start; max-width: 1448px; }
+.pg-main .pg-sec .pv { display: grid; grid-template-columns: 652fr 123fr 625fr; align-items: center; max-width: 1448px; }
 .pv__texto { grid-column: 1; }
 .pg-main .pg-sec .pv h2 { margin: 0; font-family: Outfit, sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 52px); line-height: 1.26; letter-spacing: -.37px; text-transform: uppercase; color: #0a1630; }
 .pv__texto p { margin: 30px 0 0; max-width: 481px; font-family: Inter, sans-serif; font-size: clamp(16px, 1.39vw, 20px); line-height: 1.22; color: rgba(10,22,48,.7); }
