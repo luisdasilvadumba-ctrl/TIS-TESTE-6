@@ -1,6 +1,6 @@
 /* "Da ideia ao cliente": o objeto que se transforma */
 .reveal.is-pinned .reveal__scene { background: #ffffff; }
-.perc { --tinta: #0b1f45; position: absolute; inset: 0; overflow: hidden; background: #ffffff; color: var(--tinta); }
+.perc { --tinta: #0b1f45; position: absolute; inset: 0; overflow: hidden; overflow: clip; background: #ffffff; color: var(--tinta); }
 .perc__fundo { position: absolute; z-index: 0; left: 0; right: 0; top: 0; pointer-events: none; will-change: transform; }
 .perc__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 /* sem placa gráfica: imagens das formas em vez do 3D, com um leve flutuar */
@@ -123,6 +123,15 @@
 .perc__troca span:first-child::after, .perc__troca span:last-child::after { content: none; }
 .perc__troca i { width: 41px; height: 10px; margin: 14px 7px 0; align-self: flex-start; }
 .perc__troca { align-items: flex-start; }
+/* ecrãs estreitos: o texto pode ter duas ou três linhas e a moldura cresce com ele. O desenho do Figma
+   (com as aberturas) fica nos primeiros 40px; daí para baixo a moldura é um contorno que estica */
+@media (max-width: 900px) {
+  .perc__troca span, .perc__troca span:last-child { height: auto; min-height: 58px; padding-bottom: 10px; }
+  .perc__troca span:first-child::before, .perc__troca span:last-child::before { bottom: auto; height: 40px; -webkit-mask-size: 100% 58px; mask-size: 100% 58px; -webkit-mask-position: top; mask-position: top; }
+  .perc__troca span:first-child::after, .perc__troca span:last-child::after { content: ""; left: 0; right: 0; top: 40px; bottom: 0; width: auto; height: auto; background: none; clip-path: none; border: 1px solid; border-top: 0; border-radius: 0 0 4px 4px; }
+  .perc__troca i { flex: none; }
+}
+@media (max-width: 480px) { .perc__troca span:first-child, .perc__troca span:last-child { flex: 1 1 0; min-width: 0; } }
 /* etiqueta "Da ideia ao cliente": #0B1F45 a 70% nas fases claras (e branco a 70% nas fases escuras, para se ler) */
 .perc__olho { color: inherit; opacity: .7; }
 
@@ -153,3 +162,58 @@
 /* etiqueta clicável de cada fase: igual ao texto de antes; o sublinhado só aparece ao passar o rato ou com o teclado */
 .perc__tag { color: inherit; text-decoration: none; }
 .perc__tag:hover, .perc__tag:focus-visible { text-decoration: underline; text-underline-offset: .35em; }
+
+/* textos ao lado da árvore cerca de 15% maiores (computador); no telemóvel mantêm-se, para não taparem a árvore */
+@media (min-width: 1001px) {
+  /* a letra cresce para fora, não para cima da árvore */
+  .perc__bloco, .perc__bloco--abre { width: min(600px, 37.5%); }
+  .perc__bloco:nth-child(2n) { right: clamp(24px, 11.5vw, 220px); }
+  .perc__troca { white-space: nowrap; }
+  .perc__bloco h3, .perc__bloco--abre h3 { font-size: clamp(2rem, 3vw, 3.75rem); margin-bottom: 14px; }
+  .perc__bloco .perc__olho, .perc__bloco--abre .perc__olho { font-size: clamp(.875rem, .97vw, 1.15rem); margin-bottom: 18px; }
+  .perc__gancho { font-size: clamp(1.125rem, 1.25vw, 1.45rem); margin-bottom: 18px; }
+  .perc__bloco--abre > p:not([class]), .perc__bloco > p:not([class]) { max-width: 34em; font-size: clamp(1rem, 1.15vw, 1.2rem); line-height: 1.38; letter-spacing: .06em; }
+  .perc__troca { margin-top: 26px; }
+  .perc__troca span, .perc__troca span:last-child { height: 66px; padding: 12px 20px 0; font-size: 1rem; }
+  .perc__troca small { font-size: .8125rem; }
+  .perc__troca i { margin-top: 17px; }
+  .perc__mais { margin-top: 34px; font-size: clamp(1.125rem, 1.2vw, 1.4rem); }
+}
+@media (min-width: 1001px) and (max-width: 1240px) {
+  .perc__bloco, .perc__bloco--abre { left: 6vw; width: 41%; }
+  .perc__bloco:nth-child(2n) { left: auto; right: 6vw; }
+  .perc__troca span, .perc__troca span:last-child { padding-inline: 14px; font-size: .9rem; }
+}
+/* os textos da árvore: 1088px a 13 e 14 polegadas, 1200px a 15 e 16, 1400px de 24 em diante (--arvore, em style.css) */
+@media (min-width: 1241px) {
+  .perc__bloco, .perc__bloco--abre { left: var(--arvore); }
+  .perc__bloco:nth-child(2n) { left: auto; right: var(--arvore); }
+}
+@media (min-width: 1241px) and (max-width: 1799px) {
+  .perc__bloco, .perc__bloco--abre { width: clamp(490px, 36%, 544px); }
+}
+/* todos os textos do percurso têm os mesmos espaços entre etiqueta, título, frase, texto e ligação;
+   o primeiro (a semente) tem ainda o título em duas linhas */
+@media (max-width: 1000px) { .perc__bloco--abre h3 br { display: none; } }
+@media (min-width: 1001px) {
+  .perc__bloco.perc__bloco--abre { width: max-content; }
+  .perc__bloco.perc__bloco--abre h3 { white-space: nowrap; }
+  .perc__bloco.perc__bloco .perc__olho { margin-bottom: clamp(20px, 2.6vh, 28px); }
+  .perc__bloco.perc__bloco h3 { margin-bottom: clamp(22px, 3.2vh, 34px); }
+  .perc__bloco.perc__bloco .perc__gancho { margin-bottom: clamp(18px, 2.6vh, 28px); }
+  .perc__bloco.perc__bloco:nth-child(n) > p:not([class]) { max-width: 28em; }
+  .perc__bloco.perc__bloco .perc__troca { margin-top: clamp(26px, 3.6vh, 38px); }
+  .perc__bloco.perc__bloco .perc__mais { gap: 2.6em; margin-top: clamp(40px, 6.6vh, 70px); }
+  .perc__bloco.perc__bloco .perc__troca + .perc__mais { margin-top: clamp(32px, 4.6vh, 48px); } /* as caixas Entra/Sai já separam */
+}
+/* telemóvel: a ligação cabe inteira numa linha */
+@media (max-width: 480px) { .perc__mais { gap: 10px; font-size: clamp(.75rem, 3.6vw, .9375rem); letter-spacing: .04em; } }
+/* o centro de cada texto fica a meio do ecrã, na mesma linha da forma 3D (alturaDe, em percurso.js):
+   .perc__textos acaba 92px antes do fundo e desce 36px, daí os 10px */
+@media (min-width: 901px) { .perc__bloco.perc__bloco { top: calc(50% + 10px); } }
+/* telemóveis baixos: o texto desce para o espaço vazio do fundo e deixa lugar à forma 3D */
+@media (max-width: 900px) and (max-height: 720px) { .perc__textos { bottom: 6px; } }
+/* telemóvel: o esbatido do fundo começa por baixo da ligação (34px do fundo), que fica bem visível */
+@media (max-width: 900px) {
+  .perc .perc__textos { -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 calc(100% - 30px), transparent); }
+}

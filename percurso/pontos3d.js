@@ -46,7 +46,7 @@ void main() {
 
 const linear = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
 
-export function criarPontos(canvas, fases) {
+export function criarPontos(canvas, fases, alturaDe) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false });
   const programa = gl.createProgram();
   for (const [tipo, fonte] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, GRAO]]) {
@@ -105,9 +105,9 @@ export function criarPontos(canvas, fases) {
     const estreito = W <= 900;
     const onda = Math.cos(Math.PI * u_), vai = Math.sin(Math.PI * u_);
     const x = onda * meiaLargura * (estreito ? 0.12 : 0.46);
-    const desce = -Math.abs(vai) * (estreito ? 0.55 : 0.15);
-    const escala = estreito ? Math.min(0.62, meiaLargura / 2.7) : Math.min(1, meiaLargura / 5.2);
-    const y = (estreito ? meiaAltura * 0.4 + desce * 0.5 : 1.0 - 0.65 * clamp((u_ - 2.5) / 2.5) + desce) + Math.sin(t * 0.9) * 0.07;
+    const lugar = estreito && alturaDe.estreito(u_, W, H);
+    const escala = lugar ? lugar.escala : Math.min(1, meiaLargura / 5.2);
+    const y = (lugar ? lugar.y : alturaDe(u_, escala, H)) + Math.sin(t * 0.9) * 0.07 * vai * vai;
     rato.sx += (rato.x - rato.sx) * 0.05;
     rato.sy += (rato.y - rato.sy) * 0.05;
     gl.uniform1f(u.uM, m * m * (3 - 2 * m));

@@ -9,25 +9,36 @@ const host = document.getElementById('incubadora');
 
 const FASES = [
   { forma: 'Ideia em bruto', fundo: '#ffffff', fim: '#ffffff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#52b6ff' },
-  { nome: 'Descoberta', destino: 'incubadora/#descoberta', botao: 'Encontrar o problema certo', etiqueta: 'Ver as três vias', atalho: 'programas/', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', fim: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
+  { nome: 'Descoberta', destino: 'incubadora/#descoberta', botao: 'Encontrar o problema certo', etiqueta: 'Comparar os programas', atalho: 'programas/', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', fim: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
     gancho: 'A semente é um bom problema.',
     texto: 'Antes de escrever código, descubra quem sofre com o problema e porquê. A ideia ganha contornos e fica claro o que testar primeiro.' },
   { nome: 'Incubação', destino: 'incubadora/#incubacao', botao: 'Dar forma ao protótipo', etiqueta: 'Turma de 2027', atalho: 'oportunidades/incubacao-turma-2027/', entra: 'Problema definido', forma: 'Protótipo', fundo: '#0b2a63', fim: '#123c7c', brilho: 0.38, tinta: '#ffffff', ponto: '#ffffff', destaque: '#8ff0ff',
     gancho: 'Criar raízes, com a TIS ao lado.',
-    texto: 'Com mentoria e engenharia, a ideia passa a algo que se pode experimentar. A entrada prevista é gratuita e sem cedência de capital.' },
+    texto: 'Com mentoria e engenharia, a ideia passa a algo que se pode experimentar. A entrada é gratuita, sem cedência de capital.' },
   { nome: 'Validação com cliente', destino: 'incubadora/#validacao', botao: 'Preparar o teste real', etiqueta: 'Fast Track', atalho: 'programas/fast-track/', entra: 'Protótipo', forma: 'Solução validada', fundo: '#2360b6', fim: '#3281f0', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#10b981',
     gancho: 'O primeiro rebento: um cliente.',
-    texto: 'Um teste acordado com um cliente mostra se a solução resolve. Já tem produto e desafio de cliente? Entre pelo Fast Track.' },
+    texto: 'Um teste acordado com um cliente mostra se a solução resolve. O Fast Track pressupõe produto demonstrável e desafio de cliente.' },
   { nome: 'Aceleração', destino: 'incubadora/#aceleracao', botao: 'Pôr o produto a operar', etiqueta: 'Falar com a equipa', atalho: 'contactos/', entra: 'Solução validada', forma: 'Produto pronto a operar', fundo: '#0b2a63', fim: '#123c7c', brilho: 0.38, tinta: '#ffffff', ponto: '#ffffff', destaque: '#ffb454',
     gancho: 'Ganhar tronco para aguentar o uso.',
-    texto: 'A prova mostrou o que funciona e o que falta. Agora a solução passa a produto fiável, pronto para o dia-a-dia.' },
-  { nome: 'Escala', destino: 'incubadora/#escala', botao: 'Ver como crescer', etiqueta: 'O que medimos', atalho: 'impacto/', entra: 'Produto pronto a operar', forma: 'Negócio a crescer', fundo: '#2f88fc', fim: '#1259d9', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#0fae98',
+    texto: 'O piloto mostrou o que funciona e o que falta. Agora a solução passa a produto fiável, pronto para o dia-a-dia.' },
+  { nome: 'Escala', destino: 'incubadora/#escala', botao: 'Chegar a mais clientes', etiqueta: 'O que vamos medir', atalho: 'impacto/', entra: 'Produto pronto a operar', forma: 'Negócio a crescer', fundo: '#2f88fc', fim: '#1259d9', tinta: '#ffffff', ponto: '#1a63d4', destaque: '#0fae98',
     gancho: 'De uma árvore, uma floresta.',
     texto: 'O que resultou com um cliente chega a muitos. E cada passo conta-se em resultados medidos, com data e fonte.' },
 ];
 const ULTIMA = FASES.length - 1;
 const LADO = [1, -1, 1, -1, 1, -1]; // lado do objeto: 1 direita, -1 esquerda
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// Computador: em cada fase o centro da forma fica à altura do centro do texto, a meio do ecrã.
+// CENTRO é a altura do centro de cada forma, medida no ecrã, nas unidades da cena 3D.
+const CENTRO = [-0.569, -0.515, -0.421, -0.354, -0.14, 0.075];
+const MEIA = 12 * Math.tan(Math.PI / 12); // meia altura visível da cena
+const alturaDe = (u, escala, H) => {
+  const k = Math.min(Math.floor(u), ULTIMA - 1), f = u - k, s = f * f * (3 - 2 * f);
+  const centro = CENTRO[k] + (CENTRO[k + 1] - CENTRO[k]) * s;
+  // a meio da viagem a forma desce, e volta a subir com o texto que chega: encontram-se na mesma linha
+  const mergulho = 0.8 * Math.sin(Math.PI * u) ** 2;
+  return (36 / (H / 2)) * MEIA - centro * escala - mergulho; // 36 px: o que a barra.css desce a tela
+};
 const minimo = window.__nivel === 'minimo'; // sem aceleração gráfica: só os textos, sem 3D
 const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -73,7 +84,7 @@ if (host) {
     <div class="perc__textos">
       <article class="perc__bloco perc__bloco--abre">
         <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt="">Da ideia ao cliente</p>
-        <h3>Da primeira ideia ao primeiro cliente.</h3>
+        <h3>Da primeira ideia ao <br>primeiro cliente.</h3>
         <p class="perc__gancho perc__gancho--min">Toda a árvore começa numa semente</p>
         <p>Veja a sua ideia crescer em cinco fases, de suposição a prova. Não precisa de começar do zero: entre onde a sua solução já está.</p>
         <a class="perc__mais" href="incubadora/#onde"><span class="roll"><span>Descobrir por onde começar</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
@@ -126,7 +137,7 @@ if (host) {
   let alvo = 0;
   let u = 0;
   // de avanço para "fase": em cada fase o objeto pára um pouco ao lado do texto e depois desliza
-  const PAUSA = 0.45; // duração da paragem, comparada com a viagem (= 1)
+  const PAUSA = 0.8; // duração da paragem, comparada com a viagem (= 1)
   const TOTAL = (ULTIMA + 1) * PAUSA + ULTIMA;
   const paraFase = (t) => {
     const s = clamp(t) * TOTAL;
@@ -134,11 +145,11 @@ if (host) {
     if (k === ULTIMA) return ULTIMA;
     const x = clamp(s - k * (1 + PAUSA) - PAUSA);
     // arranca e chega com suavidade, sem solavanco na paragem
-    return k + x + (x * x * (3 - 2 * x) - x) * 0.6;
+    return k + x + (x * x * (3 - 2 * x) - x) * 0.85;
   };
   const avancoDe = (fase) => (fase * (1 + PAUSA) + PAUSA / 2) / TOTAL;
 
-  window.percurso = { tour: (t) => { alvo = paraFase(t); } };
+  window.percurso = { tour: (t) => { alvo = paraFase(t); }, avancoDe };
 
   // Nesses computadores, cada forma é uma imagem tirada do próprio 3D. Segue o mesmo caminho
   // (lado a lado, com um mergulho a meio) e passa suavemente à seguinte; só se mexem posição e opacidade.
@@ -164,10 +175,11 @@ if (host) {
       const W = palco.clientWidth, H = palco.clientHeight;
       if (!W || !H) return;
       const estreito = W <= 900;
-      const escala = Math.min(estreito ? 0.62 : 1, (meia * W) / H / (estreito ? 2.7 : 5.2));
-      const onda = Math.cos(Math.PI * u), mergulho = -Math.abs(Math.sin(Math.PI * u)) * (estreito ? 0.55 : 0.15);
+      const lugar = estreito && alturaDe.estreito(u, W, H);
+      const escala = lugar ? lugar.escala : Math.min(1, (meia * W) / H / 5.2);
+      const onda = Math.cos(Math.PI * u);
       const x = onda * W * (estreito ? 0.06 : 0.23);
-      const alvoY = estreito ? meia * 0.4 + mergulho * 0.5 : desvio(u) + mergulho;
+      const alvoY = lugar ? lugar.y : alturaDe(u, escala, H);
       const mistura = m * m * (3 - 2 * m);
       // balanço: vira-se devagar para um lado e para o outro, como o 3D; só transformações, quase sem custo
       rato.sx += (rato.x - rato.sx) * 0.05;
@@ -184,6 +196,26 @@ if (host) {
       });
     };
   }
+
+  // Telemóvel: a forma ocupa o espaço livre entre o nome dela, em cima, e o texto da fase, em baixo.
+  // ALTO é a altura de cada forma, nas unidades da cena 3D.
+  const ALTO = [1.85, 3.2, 3.95, 4.15, 4.45, 4.9];
+  let topos = null; // onde começa cada texto, em píxeis
+  const esquece = () => { topos = null; };
+  window.addEventListener('resize', esquece);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(esquece);
+  alturaDe.estreito = (u, W, H) => {
+    if (!topos) { const t = root.querySelector('.perc__textos').offsetTop; topos = blocos.map((el) => t + el.offsetTop); }
+    const px = (2 * MEIA) / H, DE = 108, desce = 36; // 36 px: o que a barra.css desce a tela
+    const largo = (MEIA * W) / H / 2.7;
+    const fase = (i) => {
+      const livre = Math.max(80, topos[i] - 14 - DE);
+      const escala = Math.min(0.62, largo, (livre * px) / ALTO[i]);
+      return { escala, y: MEIA - (DE + livre / 2 - desce) * px - CENTRO[i] * escala };
+    };
+    const k = Math.min(Math.floor(u), ULTIMA - 1), f = u - k, s = f * f * (3 - 2 * f), a = fase(k), b = fase(k + 1);
+    return { escala: a.escala + (b.escala - a.escala) * s, y: a.y + (b.y - a.y) * s - 0.275 * Math.sin(Math.PI * u) ** 2 };
+  };
 
   let desenhar = null;
   let activa = -1;
@@ -214,7 +246,7 @@ if (host) {
       // o texto sobe com o scroll, como o resto de uma página
       const d = i - u;
       const estreito = host.clientWidth <= 900;
-      const v = 1 - clamp((Math.abs(d) - (estreito ? 0.12 : 0.3)) / (estreito ? 0.3 : 0.55));
+      const v = 1 - clamp((Math.abs(d) - (estreito ? 0.12 : 0.1)) / (estreito ? 0.3 : 0.32)); // a meio da travessia não há texto por baixo da forma
       el.style.opacity = v.toFixed(3);
       el.style.visibility = v > 0.001 ? 'visible' : 'hidden';
       el.style.setProperty('--sobe', `${(d * host.clientHeight * (estreito ? 0.4 : 1)).toFixed(1)}px`);
@@ -258,8 +290,8 @@ if (host) {
     if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     if (modo === 'pontos') {
       try {
-        const { criarPontos } = await import('./pontos3d.js?v=6');
-        desenhar = criarPontos(root.querySelector('canvas'), FASES);
+        const { criarPontos } = await import('./pontos3d.js?v=8');
+        desenhar = criarPontos(root.querySelector('canvas'), FASES, alturaDe);
       } catch (erro) {
         console.error('[percurso] sem 3D leve:', erro);
         desenhar = formasEmImagem();
@@ -267,8 +299,8 @@ if (host) {
       return;
     }
     try {
-      const { criarObjeto } = await import('./objeto.js?v=54');
-      desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO);
+      const { criarObjeto } = await import('./objeto.js?v=56');
+      desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO, alturaDe);
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
     }
@@ -291,7 +323,7 @@ if (host) {
     if (ver && !carregada) {
       if (!pinned) carregar();
       else if (modo3D() !== 'vivo') carregar().then(() => pintar(0, 1));
-      else import('./objeto.js?v=54').catch(() => {});
+      else import('./objeto.js?v=56').catch(() => {});
     }
     if (ver && !ligado) { ligado = true; antes = performance.now(); quadro = requestAnimationFrame(ciclo); }
     if (!ver && ligado) { ligado = false; cancelAnimationFrame(quadro); }
