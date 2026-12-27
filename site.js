@@ -292,3 +292,26 @@
   const passo = (t) => { lenis.raf(t); requestAnimationFrame(passo); };
   requestAnimationFrame(passo);
 })();
+
+/* Cartões do início no telemóvel: um ponto por cartão. Acompanham o deslizar e, ao tocar, levam ao cartão. */
+(() => {
+  const fila = document.querySelector('.spin__ring'), pontos = document.querySelector('.spin__pontos');
+  if (!fila || !pontos) return;
+  const cartoes = [...fila.querySelectorAll('.card')];
+  const suave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const botoes = cartoes.map((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', c.querySelector('.card__n').textContent.trim());
+    b.addEventListener('click', () => fila.scrollTo({ left: c.offsetLeft - cartoes[0].offsetLeft, behavior: suave }));
+    pontos.append(b);
+    return b;
+  });
+  const marca = () => {
+    const fim = fila.scrollWidth - fila.clientWidth;
+    const n = fim > 0 ? Math.round((fila.scrollLeft / fim) * (cartoes.length - 1)) : 0;
+    botoes.forEach((b, i) => (i === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+  };
+  fila.addEventListener('scroll', marca, { passive: true });
+  marca();
+})();

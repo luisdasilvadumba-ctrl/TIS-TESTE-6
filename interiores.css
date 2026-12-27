@@ -320,4 +320,12 @@
   .pn__item .pn__texto > * { width: auto; opacity: 1; translate: none; transition: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pn__item, .pn__item a::after, .pn__curto, .pn__item.activa .pn__curto, .pn__texto > *, .pn__ir .ico { transition: none; } }
-
+/* telemóvel: bilhete ao alto, como o da Hero: faixa e picotado em cima, dobra a meio, código de barras em baixo */
+@media (max-width: 700px) {
+  .int .pg-main .chamada::before { background: linear-gradient(180deg, var(--faixa) 16px, var(--papel) 16px); -webkit-mask: radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 50% 0, #0000 94%, #000) 50% 0 / 16px 100% round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 50% 0, #0000 94%, #000) 50% 0 / 16px 100% round; mask-composite: intersect; }
+  .int .pg-main .chamada > :is(.chamada__topo, h3, .seta) { margin-left: 24px; margin-right: 24px; }
+  .int .pg-main .chamada > .chamada__topo { margin-top: 38px; }
+  .int .pg-main .chamada > .seta { margin-top: 12px; margin-bottom: 30px; }
+  .int .pg-main .chamada .chamada__meta { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 28px 24px 32px; background: repeating-linear-gradient(90deg, #aab6ca 0 6px, #0000 6px 12px) 50% 0 / calc(100% - 2 * var(--boca) - 12px) 2px no-repeat, var(--papel); -webkit-mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 50% 100%, #0000 94%, #000) 50% 0 / 16px 100% round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 50% 100%, #0000 94%, #000) 50% 0 / 16px 100% round; mask-composite: intersect; }
+  .int .pg-main .chamada .chamada__meta::after { content: ""; position: static; width: auto; height: 56px; margin-top: 6px; background: repeating-linear-gradient(90deg, #0a1630 0 2px, #0000 2px 5px, #0a1630 5px 6px, #0000 6px 8px, #0a1630 8px 12px, #0000 12px 14px, #0a1630 14px 15px, #0000 15px 19px, #0a1630 19px 22px, #0000 22px 23px, #0a1630 23px 24px, #0000 24px 27px); }
+}

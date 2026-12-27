@@ -71,11 +71,9 @@
 }
 /* homepage: o que fica no topo de cada cena desce para baixo da barra */
 .programs--panel.is-stage .programs__inner.programs__inner { padding-top: calc(var(--barra-topo) + var(--barra-alt) + 12px); }
-/* a árvore do percurso, os seus textos e a etiqueta descem para o meio do espaço livre */
+/* a árvore do percurso e os seus textos descem para o meio do espaço livre */
 .perc :is(.perc__canvas, .perc__imagens) { translate: 0 36px; }
-.perc .perc__forma.perc__forma { top: calc(7% + 40px); }
 @media (min-width: 901px) { .perc .perc__textos { translate: 0 36px; } }
-@media (max-width: 900px) { .perc .perc__forma.perc__forma { top: 80px; } }
 
 /* ---------- Orientador «Início / Oportunidades / página actual»: por baixo da barra, em todas as páginas menos na inicial ---------- */
 .pg-main .pg-topo__in { position: relative; }

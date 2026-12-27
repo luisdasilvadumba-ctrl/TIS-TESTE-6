@@ -460,29 +460,32 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 700px) {
   .hero__impact { padding-bottom: 28px; }
   .hero__impact-lead, .hero__bilhetes, .hero__accoes { margin-top: 14px; }
-  /* o canhoto passa para baixo, só com o prazo; o botão fica ao lado do prazo */
-  .hero__bilhete { --boca: 9px; grid-template-columns: minmax(0, 1fr); }
-  .bil__corpo { gap: 6px; padding: 11px 14px 42px 26px; background: linear-gradient(90deg, var(--faixa) 12px, #fff 12px); -webkit-mask: radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round, radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round, radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; mask-composite: intersect; }
-  .bil__canhoto { grid-area: 2 / 1; padding: 10px 14px 10px 26px; background: repeating-linear-gradient(90deg, #aab6ca 0 6px, #0000 6px 12px) 50% 0 / calc(100% - 2 * var(--boca) - 8px) 2px no-repeat, linear-gradient(90deg, var(--faixa) 12px, #fff 12px); -webkit-mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round, radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round, radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; mask-composite: intersect; }
-  .bil__canhoto::after { content: none; }
-  .bil__dado--publico { display: none; }
-  .bil__dado, .bil__dado small { font-size: 13px; }
-  .bil__dado small { display: inline; margin-right: 4px; }
-  .bil__ver { margin: 0 0 7px 26px; }
-  .bil__topo .estado { padding-block: 3px; font-size: 11px; }
-  .bil__nome { font-size: 15px; }
+  /* bilhete ao alto: faixa e picotado em cima, corpo, dobra, dados e código de barras em baixo.
+     No primeiro ecrã vê-se o começo (--ve); a Hero continua para baixo o que falta (--alem) */
+  .hero { --bil: 420px; --ve: 152px; --alem: calc(var(--bil) - var(--ve)); }
+  .hero.is-anim { min-height: calc(100svh - var(--header-h) + var(--alem)); padding-bottom: var(--alem); }
+  .hero.is-anim .hero__media { background: #081c46; }
+  .hero.is-anim .hero__media > canvas { height: calc(100% - var(--alem)); }
+  .hero.is-anim .hero__impact::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: calc(var(--alem) + 220px); opacity: var(--shade, 0); background: linear-gradient(180deg, rgba(8,28,70,0), #081c46 220px); }
+  .hero__bilhetes { order: 1; }
+  .hero__bilhete { --boca: 12px; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; height: var(--bil); }
+  .bil__corpo { gap: 16px; padding: 34px 24px 60px; background: linear-gradient(180deg, var(--faixa) 16px, #fff 16px); -webkit-mask: radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 50% 0, #0000 94%, #000) 50% 0 / 16px 100% round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 50% 0, #0000 94%, #000) 50% 0 / 16px 100% round; mask-composite: intersect; }
+  .bil__canhoto { grid-area: 2 / 1; align-content: start; gap: 14px; padding: 22px 24px 28px; background: repeating-linear-gradient(90deg, #aab6ca 0 6px, #0000 6px 12px) 50% 0 / calc(100% - 2 * var(--boca) - 12px) 2px no-repeat, #fff; -webkit-mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 50% 100%, #0000 94%, #000) 50% 0 / 16px 100% round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 50% 100%, #0000 94%, #000) 50% 0 / 16px 100% round; mask-composite: intersect; }
+  .bil__canhoto::after { position: static; width: auto; height: 48px; margin-top: 4px; background: repeating-linear-gradient(90deg, #0a1630 0 2px, #0000 2px 5px, #0a1630 5px 6px, #0000 6px 8px, #0a1630 8px 12px, #0000 12px 14px, #0a1630 14px 15px, #0000 15px 19px, #0a1630 19px 22px, #0000 22px 23px, #0a1630 23px 24px, #0000 24px 27px); }
+  .hero__bilhete--simples { height: auto; }
+  .hero__bilhete--simples .bil__canhoto::after { margin: 0; }
+  .bil__nome { font-size: 22px; }
+  .bil__ver { margin: 0 0 24px 24px; }
   .hero__accoes { gap: 8px; margin-right: -12px; } /* os dois botões cabem numa linha */
   .hero__accoes .btn.hero__cta { padding: 11px 10px; }
   .hero__accoes .hero__cta img { display: none; }
 }
 @media (max-width: 360px) {
-  .bil__corpo { padding-inline: 22px 8px; }
-  .bil__canhoto { padding-inline: 22px 8px; }
-  .bil__ver { margin-left: 22px; }
-  .bil__dado, .bil__dado small, .hero__accoes .btn.hero__cta { font-size: 12px; }
-  .bil__nota { font-size: 10.5px; white-space: nowrap; }
+  .bil__nome { font-size: 20px; }
+  .hero__accoes .btn.hero__cta { font-size: 12px; }
 }
 @media (max-width: 700px) and (max-height: 740px) {
+  .hero { --ve: 118px; } /* o texto sobe menos, para não tapar as caras */
   .hero__impact { padding: 20px; }
   .hero__impact-title { font-size: 30px; }
   .hero__impact-lead, .hero__bilhetes, .hero__accoes { margin-top: 10px; }
@@ -579,7 +582,7 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 @font-face { font-family: Bronkoh; src: url("assets/fontes/bronkoh-regularitalic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; size-adjust: 108%; }
 @font-face { font-family: Bronkoh; src: url("assets/fontes/bronkoh-semibold.otf") format("opentype"); font-weight: 600; font-display: swap; size-adjust: 108%; }
 @font-face { font-family: Bronkoh; src: url("assets/fontes/bronkoh-bold.otf") format("opentype"); font-weight: 700; font-display: swap; size-adjust: 108%; }
-:is(p:not(.eyebrow, .fase__passo, .perc__olho, .perc__forma, .perc__troca), dd, main ul:not(.passos) > li, .lista li > span, .bil__dado) { font-family: Bronkoh, Inter, sans-serif !important; word-spacing: .07em; }
+:is(p:not(.eyebrow, .fase__passo, .perc__olho, .perc__troca), dd, main ul:not(.passos) > li, .lista li > span, .bil__dado) { font-family: Bronkoh, Inter, sans-serif !important; word-spacing: .07em; }
 
 /* Página inicial, «Três programas»: a mesma organização da página Programas (número em quadrado, etiqueta por cima da informação).
    Os estados das candidaturas estão escondidos por enquanto: para os devolver, apagar a regra .program__state. */
@@ -628,3 +631,18 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
   .path .path__body h3 { margin-top: clamp(16px, calc(9vh - 40px), 56px); }
   .path .path__body .link { margin-top: auto; padding-top: 14px; }
 }
+/* telemóvel: os quatro cartões deslizam na horizontal; o seguinte fica um pouco à mostra e os pontos dizem em qual se está */
+.spin__pontos { display: none; }
+@media (max-width: 700px) {
+  .spin { padding: 56px 0 44px; }
+  .spin__ring { display: flex; gap: 12px; max-width: none; padding: 0 20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .spin__ring::-webkit-scrollbar { display: none; }
+  .spin__ring > .card { flex: 0 0 84%; min-height: 440px; scroll-snap-align: start; scroll-snap-stop: always; }
+  .spin__ring > .card:last-child { scroll-snap-align: end; }
+  .spin__pontos { display: flex; justify-content: center; margin-top: 12px; }
+  .spin__pontos button { display: grid; place-items: center; min-width: 32px; height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer; }
+  .spin__pontos button::before { content: ""; width: 10px; height: 10px; border-radius: 5px !important; background: #aebfdc; transition: width .3s, background-color .3s; }
+  .spin__pontos button[aria-current]::before { width: 32px; background: #1a63dc; }
+  .spin__pontos button:focus-visible { outline: 2px solid #1a63dc; outline-offset: -4px; }
+}
+@media (prefers-reduced-motion: reduce) { .spin__pontos button::before { transition: none; } }

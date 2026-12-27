@@ -17,10 +17,10 @@
   <script>try{if(sessionStorage.getItem("tis-volta-go")){var g=JSON.parse(sessionStorage.getItem("tis-volta")),r=document.documentElement,s=r.style;if(g&&g.rect){r.classList.add("volta");s.setProperty("--v-l",g.rect[0]+"px");s.setProperty("--v-t",g.rect[1]+"px");s.setProperty("--v-w",g.rect[2]+"px");s.setProperty("--v-h",g.rect[3]+"px");s.setProperty("--v-bg",g.bg);s.setProperty("--v-pos",g.pos);s.setProperty("--v-sombra",g.sombra?"linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)":"linear-gradient(transparent,transparent)")}}}catch(e){}</script>
   <script>/* Todos os computadores recebem a página completa. Só para testar: ?qualidade=leve ou ?qualidade=minimo */(function(){var n="normal",q=new URLSearchParams(location.search).get("qualidade");if(q==="leve"||q==="minimo")n=q;window.__nivel=n;document.documentElement.classList.add("q-"+n);document.documentElement.classList.toggle("parado",n==="minimo"||matchMedia("(prefers-reduced-motion: reduce)").matches)/* sem JavaScript fica "parado" */})()</script>
     <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(window.__nivel!=="minimo"&&!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
-<link rel="stylesheet" href="style.css?v=294">
-  <link rel="stylesheet" href="percurso/percurso.css?v=58">
-  <link rel="stylesheet" href="paginas.css?v=139">
-  <link rel="stylesheet" href="barra.css?v=20">
+<link rel="stylesheet" href="style.css?v=295">
+  <link rel="stylesheet" href="percurso/percurso.css?v=59">
+  <link rel="stylesheet" href="paginas.css?v=140">
+  <link rel="stylesheet" href="barra.css?v=21">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -38,7 +38,7 @@
         <a class="nav__ligacao" href="oportunidades/">Oportunidades</a>
         <a class="nav__ligacao" href="parcerias/">Empresas e parceiros</a>
         <a class="nav__ligacao" href="impacto/">Projectos e impacto</a>
-        <a class="btn btn--blue" href="parcerias/propor/?tipo=desafio">Propor um desafio <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--blue" href="parcerias/propor/?tipo=desafio">Propor um desafio</a>
       </nav>
     </div>
   </header>
@@ -101,7 +101,7 @@
             </a>
           </div>
           <div class="hero__accoes">
-            <a class="btn hero__cta" href="oportunidades/">Ver oportunidades <img src="assets/hero-figma/seta.svg" alt="" width="14" height="14"></a>
+            <a class="btn hero__cta" href="oportunidades/">Ver oportunidades</a>
             <a class="btn hero__cta hero__cta--sec" href="parcerias/propor/?tipo=desafio">Propor um desafio</a>
           </div>
         </div>
@@ -158,6 +158,7 @@
           <a class="card__link" href="parcerias/" aria-label="Ver como colaborar com a TIS"></a>
         </article>
       </div>
+      <div class="spin__pontos" role="group" aria-label="Escolher o cartão"></div>
     </section>
 
     <!-- SECÇÃO ANIMADA: painéis de altura total entram da direita e cobrem o ecrã -->
@@ -305,7 +306,7 @@
           <p class="eyebrow eyebrow--light">Contactos</p>
           <h2 id="footer-title">Vamos conversar?</h2>
           <p>Escreva à equipa. Para candidaturas e propostas de colaboração há formulários próprios. Não envie dados sensíveis.</p>
-          <a class="btn btn--blue" href="contactos/">Falar com a equipa <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn--blue" href="contactos/">Falar com a equipa</a>
         </div>
         <nav class="site-footer__nav" aria-label="Rodapé">
           <div><h3>Explorar</h3><a href="incubadora/">A Incubadora</a><a href="programas/">Programas</a><a href="oportunidades/">Oportunidades</a><a href="parcerias/">Empresas e parceiros</a><a href="impacto/">Projectos e impacto</a></div>
@@ -323,9 +324,9 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script type="module" src="percurso/percurso.js?v=115"></script>
+  <script type="module" src="percurso/percurso.js?v=116"></script>
   <script src="hero-viva.js?v=5" defer></script>
-  <script src="main.js?v=228" defer></script>
-  <script src="site.js?v=42" defer></script>
+  <script src="main.js?v=229" defer></script>
+  <script src="site.js?v=51" defer></script>
 </body>
 </html>

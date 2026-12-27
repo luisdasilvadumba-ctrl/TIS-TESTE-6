@@ -48,8 +48,9 @@
     const render = () => {
       const h = hero.getBoundingClientRect(), r = pill.getBoundingClientRect();
       const k = 1 - p;
-      const s0 = Math.max(W / h.width, H / h.height) * 1.02;
-      const dx = r.left + r.width / 2 - (h.left + h.width / 2), dy = r.top + r.height / 2 - (h.top + h.height / 2);
+      const alto = img.offsetHeight || h.height; // a foto ocupa o primeiro ecrã; a Hero continua por baixo, com o bilhete
+      const s0 = Math.max(W / h.width, H / alto) * 1.02;
+      const dx = r.left + r.width / 2 - (h.left + h.width / 2), dy = r.top + r.height / 2 - (h.top + alto / 2);
       img.style.transformOrigin = "50% 50%";
       img.style.transform = `translate3d(${(dx * k).toFixed(2)}px,${(dy * k).toFixed(2)}px,0) scale(${(s0 + (1 - s0) * p) * zoom.v})`;
       const radius = Math.min(R0, Math.min(r.width, r.height) / 2) * k;
