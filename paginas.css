@@ -167,7 +167,15 @@ button.btn { font-family: inherit; cursor: pointer; }
 /* etiqueta e título juntos na mesma coluna */
 .com-tag { grid-column: 1; min-width: 0; }
 .pg-main .com-tag.com-tag > .eyebrow { max-width: none; margin: 0 0 18px !important; }
-@media (min-width: 1001px) { .pg-main .of .of__cab.of__cab { align-items: flex-end; } }
+/* a descrição começa à altura do título, letra com letra: salta a etiqueta (altura dela + 18px) */
+@media (min-width: 901px) {
+  .pg-main .of .of__cab.of__cab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 509px); align-items: start; }
+  .pg-main .of .of__cab .com-tag { display: contents; }
+  .pg-main .of .of__cab .eyebrow { grid-column: 1 / -1; }
+  .pg-main .of .of__cab.of__cab { row-gap: 0; }
+  .pg-main .of .of__cab h2 { grid-column: 1; }
+  .pg-main .of .of__cab > p { grid-column: 2; margin-top: 3.5px; }
+}
 .int .pg-main .aviso ~ .filtro.filtro { margin-top: 40px; }
 /* sobre fundo escuro */
 .eyebrow.eyebrow:is(.eyebrow--light, .hero__olho, .pg-topo *, .banda *, .site-footer *), .card__body .card__n.card__n { color: rgba(255, 255, 255, .85) !important; }
@@ -370,13 +378,13 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .pg-main .pg-topo--foto { background-color: #06142e; background-size: cover; background-repeat: no-repeat; }
 .pg-main .pg-topo--foto::before { display: none; }
 .pg-main .pg-topo--incubadora { background-image: linear-gradient(90deg, rgba(4,12,29,.82) 0%, rgba(4,12,29,.45) 50%, rgba(4,12,29,.08) 100%), url(assets/card-figma/incubadora-topo.jpg); background-position: 50% 50%; }
-.pg-main .pg-topo--programas { background-image: linear-gradient(90deg, rgba(4,12,29,.82) 0%, rgba(4,12,29,.45) 50%, rgba(4,12,29,.08) 100%), url(assets/fotos/prog-topo.jpg); background-position: 50% 72%; }
-.pg-main .pg-topo--oportunidades { background-image: linear-gradient(90deg, rgba(4,12,29,.82) 0%, rgba(4,12,29,.45) 50%, rgba(4,12,29,.08) 100%), url(assets/fotos/oport-topo.jpg); background-position: 50% 0; }
+.pg-main .pg-topo--programas { background-image: linear-gradient(90deg, rgba(4,12,29,.82) 0%, rgba(4,12,29,.45) 50%, rgba(4,12,29,.08) 100%), url(assets/fotos/prog-topo.jpg?v=2); background-position: 50% 72%; }
+.pg-main .pg-topo--oportunidades { background-image: linear-gradient(90deg, rgba(4,12,29,.82) 0%, rgba(4,12,29,.45) 50%, rgba(4,12,29,.08) 100%), url(assets/fotos/oport-topo.jpg?v=2); background-position: 50% 0; }
 .pg-main .pg-topo--parcerias { background-image: var(--grad-blue); }
 .pg-main .pg-topo--foto .pg-topo__in > * { animation: topo-entra .7s .15s both cubic-bezier(.23,1,.32,1); }
 @keyframes topo-entra { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .pg-main .pg-topo--foto .pg-topo__in > * { animation: none; } }
-@media (max-width: 900px) { .pg-main .pg-topo--foto { background-image: none; } .pg-main .pg-topo--incubadora { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/card-figma/incubadora-topo.jpg); } .pg-main .pg-topo--programas { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/fotos/prog-topo.jpg); } .pg-main .pg-topo--oportunidades { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/fotos/oport-topo.jpg); } .pg-main .pg-topo--parcerias { background-image: var(--grad-blue); } }
+@media (max-width: 900px) { .pg-main .pg-topo--foto { background-image: none; } .pg-main .pg-topo--incubadora { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/card-figma/incubadora-topo.jpg); } .pg-main .pg-topo--programas { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/fotos/prog-topo.jpg?v=2); } .pg-main .pg-topo--oportunidades { background-image: linear-gradient(180deg, rgba(4,12,29,.55), rgba(4,12,29,.85)), url(assets/fotos/oport-topo.jpg?v=2); } .pg-main .pg-topo--parcerias { background-image: var(--grad-blue); } }
 
 /* Propostas de organização da página Incubadora (A, B, C). Só se aplica dentro de .ip. */
 .ip .pg-sec { padding-block: clamp(56px, 7vw, 96px); }
