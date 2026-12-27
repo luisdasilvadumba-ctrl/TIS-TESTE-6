@@ -306,7 +306,7 @@ if (host) {
       return;
     }
     try {
-      const { criarObjeto } = await import('./objeto.js?v=57');
+      const { criarObjeto } = await import('./objeto.js?v=58');
       desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO, alturaDe);
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
@@ -330,7 +330,7 @@ if (host) {
     if (ver && !carregada) {
       if (!pinned) carregar();
       else if (modo3D() !== 'vivo') carregar().then(() => pintar(0, 1));
-      else import('./objeto.js?v=57').catch(() => {});
+      else import('./objeto.js?v=58').catch(() => {});
     }
     if (ver && !ligado) { ligado = true; antes = performance.now(); quadro = requestAnimationFrame(ciclo); }
     if (!ver && ligado) { ligado = false; cancelAnimationFrame(quadro); }

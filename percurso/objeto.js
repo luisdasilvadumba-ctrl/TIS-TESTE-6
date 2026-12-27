@@ -56,13 +56,16 @@ vec2 broto(vec3 p) {
   d = min(d, ramo(p, vec3(-.06, -.6, 0.), vec3(.05, .55, 0.), .13, .09));
   return vec2(d, 0.);
 }
+// as oito folhas da Validação: centro, ângulo e comprimento; as pequenas levam metade dos grãos
+const vec3 FOLHAS[8] = vec3[8](vec3(-1.15, .15, .05), vec3(1.2, .5, 0.), vec3(-.85, 1.1, -.1), vec3(.75, 1.38, .1), vec3(-.2, 1.75, 0.), vec3(.28, 1.8, .1), vec3(-.65, .38, .3), vec3(.62, .82, -.3));
+const vec2 FORMATO[8] = vec2[8](vec2(-.3, .45), vec2(.35, .48), vec2(-.75, .46), vec2(.8, .46), vec2(1.9, .5), vec2(1.05, .46), vec2(.35, .36), vec2(-.35, .36));
+void aFolha(out vec3 c, out vec2 f) { int n = int(mod(floor(dono * 997.), 14.)); n = n < 12 ? n / 2 : n - 6; c = FOLHAS[n]; f = FORMATO[n]; }
+bool deFolha(int i) { return i == 3 && dono >= .1 && dono < .6; }
 vec2 muda(vec3 p) {
   if (dono < .1) return vec2(chao(p), 0.);
   if (dono < .6) {
-    float d = min(folha(p, vec3(-1.15, .15, .05), -.3, .45), folha(p, vec3(1.2, .5, 0.), .35, .48));
-    d = min(d, min(folha(p, vec3(-.85, 1.1, -.1), -.75, .46), folha(p, vec3(.75, 1.38, .1), .8, .46)));
-    d = min(d, min(folha(p, vec3(-.2, 1.75, 0.), 1.9, .5), folha(p, vec3(.28, 1.8, .1), 1.05, .46)));
-    return vec2(min(d, min(folha(p, vec3(-.65, .38, .3), .35, .36), folha(p, vec3(.62, .82, -.3), -.35, .36))), 1.);
+    vec3 c; vec2 f; aFolha(c, f);
+    return vec2(folha(p, c, f.x, f.y), 1.); // cada grão só conhece a sua folha: assim nenhuma fica vazia
   }
   float d = ramo(p, vec3(0., -1.85, 0.), vec3(0., .2, 0.), .22, .14);
   d = min(d, ramo(p, vec3(0., .2, 0.), vec3(0., 1.45, 0.), .14, .06));
@@ -118,6 +121,12 @@ vec2 imbondeiro(vec3 p) {
 bool fruto(int i) { return i == 5 && dono >= .42 && dono < .54; }
 bool folhagem(int i) { return (i == 2 && dono >= .68 && dono < .86) || (i == 4 && dono >= .09 && dono < .66) || (i == 5 && dono >= .08 && dono < .54); }
 vec3 lar(int i, vec4 casa) {
+  if (deFolha(i)) { // lugar próprio na casca da sua folha
+    vec3 c; vec2 f; aFolha(c, f);
+    vec3 q = normalize(casa.xyz / vec3(2.5, 2.5, 1.75)) * vec3(f.y, f.y * .5, .09);
+    q.yz = roda(-.45) * q.yz; q.xy = roda(f.x) * q.xy;
+    return c + q;
+  }
   if (!folhagem(i)) return casa.xyz;
   vec3 u = casa.xyz / vec3(2.5, 2.5, 1.75); // ponto ao acaso numa bola de raio 1
   if (i == 2) return vec3(0., -1.82, 0.) + u * vec3(.75, .18, .6);
@@ -171,7 +180,7 @@ void main() {
   float preso = mix(fruto(uK) ? 1. : 0., fruto(min(uK + 1, 5)) ? 1. : 0., uM); // os frutos vão direitos ao seu lugar
   v -= g * (fora * .05 + step(.01, d.x) * .0012) * (1. - preso) * uDt;
   vec3 meu = mix(lar(uK, casa), lar(min(uK + 1, 5), casa), uM);
-  float firme = mix(folhagem(uK) ? 1. : 0., folhagem(min(uK + 1, 5)) ? 1. : 0., uM);
+  float firme = mix(folhagem(uK) || deFolha(uK) ? 1. : 0., folhagem(min(uK + 1, 5)) || deFolha(min(uK + 1, 5)) ? 1. : 0., uM);
   v += (meu - p) * mix(mix(.0011 * (.6 + casa.w), .006, firme), .02, preso) * uDt;
   vec3 q = p * 5.3 + uT * (.8 + casa.w);
   v += vec3(sin(q.y) * cos(q.z * 1.3), sin(q.z) * cos(q.x * 1.3), sin(q.x) * cos(q.y * 1.3)) * (.00065 * (1. - .75 * preso) + .0028 * uAgita) * uDt;
