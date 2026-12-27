@@ -143,7 +143,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=51", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=56">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=58">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -154,8 +154,8 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=295">
-  <link rel="stylesheet" href="{r}paginas.css?v=140">{estilo}
+  <link rel="stylesheet" href="{r}style.css?v=298">
+  <link rel="stylesheet" href="{r}paginas.css?v=143">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=21">
 </head>
 <body class="figma{' int' if interior else ''}">
@@ -337,7 +337,7 @@ def percurso_fases(r):
         u, t = g["cta"]
         foto, alt, foco = FOTOS_FASE[i]
         saida += (f'\n    <span id="{i}" class="fase__ancora"></span><section class="fase"><div class="fase__cartao">'
-                  f'<div class="fase__foto fase__foto--{foto}"><img src="{r}assets/fotos/{foto}.jpg" alt="{alt}" style="object-position:{foco}" loading="lazy"></div>'
+                  f'<div class="fase__foto fase__foto--{foto}"><img src="{r}assets/fotos/{foto}.jpg?v=2" alt="{alt}" style="object-position:{foco}" loading="lazy"></div>'
                   f'<div class="fase__texto"><p class="fase__passo eyebrow">Fase {n:02d} de 05 · {nome}</p><h3>{g["titulo"]}</h3><p class="fase__lead">{g["lead"]}</p>'
                   f'<div class="fase__passos"><h4>O que vai fazer:</h4><ol role="list">{"".join(f"<li>{x}</li>" for x in g["passos"])}</ol></div>'
                   f'<a class="fase__cta" href="{r}{u}">{t}</a></div></div></section>')
@@ -353,7 +353,7 @@ def of_linhas(itens):
 def missao(r, titulo, texto, itens):
     """«A missão e o papel da TIS»: a mesma organização de «O que a TIS põe na mesa», com outros objectos 3D. Traz a folha de estilos das duas."""
     return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">'
-            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=15">'
+            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=16">'
             f'\n    <section id="missao" class="of of--papel"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">Quem somos</p><h2>{titulo}</h2></div><p>{texto}</p></div>'
             f'<ol class="of__lista">{of_linhas(itens)}<li class="of__objecto" data-formas="missao" aria-hidden="true"><canvas></canvas></li></ol></div></section>')
 
@@ -363,12 +363,12 @@ def oferta(r, itens):
     return ('\n    <section id="oferta" class="of"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">O que oferecemos</p><h2>O que a TIS põe na mesa.</h2></div>'
             '<p>Três apoios para levar a sua ideia até um cliente: quem a questiona, quem constrói consigo e quem a põe à prova.</p></div>'
             f'<ol class="of__lista">{of_linhas(itens)}<li class="of__objecto" aria-hidden="true"><canvas></canvas></li></ol></div></section>'
-            f'<script type="module" src="{r}oferta/oferta.js?v=8"></script>')
+            f'<script type="module" src="{r}oferta/oferta.js?v=10"></script>')
 
 
 def onde(r, situacoes):
     """«Onde está a sua solução hoje?»: título parado à esquerda; à direita, quatro situações numa linha vertical que o scroll pinta (site.js)."""
-    fotos = [("fotos/onde-ideia.jpg", "50% 50%"), ("fotos/onde-prototipo.jpg", "50% 50%"), ("fotos/onde-produto.jpg", "50% 50%"), ("fotos/onde-organizacao.jpg", "50% 50%")]
+    fotos = [("fotos/onde-ideia.jpg?v=2", "50% 50%"), ("fotos/onde-prototipo.jpg?v=2", "50% 50%"), ("fotos/onde-produto.jpg?v=2", "50% 50%"), ("fotos/onde-organizacao.jpg?v=2", "50% 50%")]
     itens = "".join(f'<li class="ln__item"><span class="ln__n" aria-hidden="true">0{n}</span>'
                     f'<a href="{u}"><span class="ln__foto"><img src="{r}assets/{f}" alt="" style="object-position:{foco}" loading="lazy"></span>'
                     f'<h3>{t}</h3><p>{p}</p><span class="ln__ir caixa"><span class="roll"><span>{l}</span></span>{SETA}</span></a></li>'
@@ -433,7 +433,7 @@ def programas_pagina(r):
                 f'<dl>{linhas}</dl><a class="via__ir caixa" href="{r}{url}"><span class="roll"><span>{accao}</span></span>{SETA}</a></article>')
     comp = ('<section id="comparar" class="pg-sec pg-sec--claro"><div class="pg-sec__in">' + cab("Os três programas, lado a lado.", etiqueta="Comparar") +
             '<div class="vias">' + "".join(coluna(n, v) for n, v in enumerate(vias, 1)) + '</div></div></section>')
-    studio = (f'<section id="studio" class="pg-sec"><div class="pg-sec__in"><div class="fase__cartao"><div class="fase__foto"><img src="{r}assets/fotos/prog-studio.jpg" alt="Pessoa a montar um protótipo ao lado de uma impressora 3D" style="object-position:85% 50%" loading="lazy"></div>'
+    studio = (f'<section id="studio" class="pg-sec"><div class="pg-sec__in"><div class="fase__cartao"><div class="fase__foto"><img src="{r}assets/fotos/prog-studio.jpg?v=2" alt="Pessoa a montar um protótipo ao lado de uma impressora 3D" style="object-position:85% 50%" loading="lazy"></div>'
               '<div class="fase__texto"><p class="fase__passo eyebrow">Por convite ou selecção</p><h2>Studio: produtos novos, criados em conjunto.</h2>'
               '<p class="fase__lead">A TIS e uma equipa escolhida criam um produto novo. Não há candidaturas abertas: a participação é por convite ou selecção.</p>'
               f'<a class="fase__cta" href="{r}contactos/?assunto=studio">Perguntar pelo Studio</a></div></div></div></section>')
@@ -606,10 +606,10 @@ DISTINGUE = "Quer testar uma solução num piloto? Escolha «Propor um desafio»
 
 def portas(r):
     """As quatro formas de colaborar: título parado à esquerda e, à direita, a linha vertical que o scroll pinta (como em onde())."""
-    itens = [("Propor um desafio", "Diga o que trava a sua organização e que resultado espera de um piloto. A TIS avalia o pedido e procura quem o possa resolver.", f"{r}parcerias/propor/?tipo=desafio", "Preencher a proposta", "fotos/parc-desafio.jpg", "50% 50%"),
-             ("Parceria institucional", "Contribua com talento, mentoria, conhecimento ou espaço, num formato acordado consigo.", f"{r}parcerias/propor/?tipo=institucional", "Propor uma parceria", "fotos/parc-institucional.jpg", "85% 50%"),
-             ("Incubação nas suas instalações", "Acolha equipas no seu espaço, com o acompanhamento da Incubadora TIS.", "#onpremises", "Saber como funciona", "fotos/parc-espaco.jpg", "50% 50%"),
-             ("Solução digital para PME", "Tem uma PME? Descreva a solução digital que procura. A equipa entra em contacto consigo para procurar quem a possa desenvolver.", f"{r}parcerias/propor/?tipo=pme", "Pedir contacto", "fotos/parc-pme.jpg", "85% 50%")]
+    itens = [("Propor um desafio", "Diga o que trava a sua organização e que resultado espera de um piloto. A TIS avalia o pedido e procura quem o possa resolver.", f"{r}parcerias/propor/?tipo=desafio", "Preencher a proposta", "fotos/parc-desafio.jpg?v=2", "50% 50%"),
+             ("Parceria institucional", "Contribua com talento, mentoria, conhecimento ou espaço, num formato acordado consigo.", f"{r}parcerias/propor/?tipo=institucional", "Propor uma parceria", "fotos/parc-institucional.jpg?v=2", "85% 50%"),
+             ("Incubação nas suas instalações", "Acolha equipas no seu espaço, com o acompanhamento da Incubadora TIS.", "#onpremises", "Saber como funciona", "fotos/parc-espaco.jpg?v=2", "50% 50%"),
+             ("Solução digital para PME", "Tem uma PME? Descreva a solução digital que procura. A equipa entra em contacto consigo para procurar quem a possa desenvolver.", f"{r}parcerias/propor/?tipo=pme", "Pedir contacto", "fotos/parc-pme.jpg?v=2", "85% 50%")]
     lis = "".join(f'<li class="ln__item"><span class="ln__n" aria-hidden="true">0{n}</span>'
                   f'<a href="{u}"><span class="ln__foto"><img src="{r}assets/{f}" alt="" style="object-position:{foco}" loading="lazy"></span>'
                   f'<h3>{t}</h3><p>{p}</p><span class="ln__ir caixa"><span class="roll"><span>{l}</span></span>{SETA}</span></a></li>'
