@@ -68,9 +68,10 @@ const carimbo = (x, y, z) => {
 };
 const CONJUNTOS = { mesa: [bussola, engrenagem, pessoa], missao: [lupa, prancheta, carimbo] };
 
-const N = 70000;
-// cada forma com o seu número de grãos, o seu tamanho (canvas / tam) e a sua variação de tom.
-const ACABAMENTO = [{ n: N, tam: 78, grao: 0.08 }, { n: N, tam: 78, grao: 0.08 }, { n: N, tam: 78, grao: 0.08 }];
+// superfície quase coberta, com pequenos intervalos, como na semente e na árvore do percurso; as maiores levam mais grãos
+const N = 24000;
+const GRAOS = new Map([[bussola, 14000], [engrenagem, 23000], [pessoa, 22000], [lupa, 14000], [prancheta, 24000], [carimbo, 23000]]);
+const TAM = 120, GRAO_TOM = 0.12; // tamanho do grão (canvas / TAM) e variação de tom
 function semear(campo, total) {
   const pos = new Float32Array(N * 3), dado = new Float32Array(N * 2); // luz, tom
   let s = 7;
@@ -133,10 +134,10 @@ export function criar(canvas, conjunto = 'mesa') {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(19, 1, 0.1, 40);
   camera.position.z = 12;
-  const formas = CONJUNTOS[conjunto].map((campo, i) => semear(campo, ACABAMENTO[i].n));
+  const formas = CONJUNTOS[conjunto].map((campo) => semear(campo, GRAOS.get(campo)));
   const geo = new THREE.BufferGeometry();
   const sorte = new Float32Array(N).map(() => Math.random());
-  sorte.forEach((_, i) => { sorte[i] = sorte[i % ACABAMENTO[0].n]; }); // os sobrepostos mexem-se juntos
+  sorte.forEach((_, i) => { sorte[i] = sorte[i % GRAOS.get(CONJUNTOS[conjunto][0])]; }); // os sobrepostos mexem-se juntos
   geo.setAttribute('sorte', new THREE.BufferAttribute(sorte, 1));
   const copia = (a) => new THREE.BufferAttribute(a.array.slice(), a.itemSize);
   geo.setAttribute('position', copia(formas[0].pos));
@@ -146,40 +147,44 @@ export function criar(canvas, conjunto = 'mesa') {
   const cor = (c) => ({ value: new THREE.Color(c) });
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTICE, fragmentShader: GRAO,
-    uniforms: { uM: { value: 1 }, uT: { value: 0 }, uTam: { value: 1 }, uGrao: { value: ACABAMENTO[0].grao }, uEscuro: cor('#262d3a'), uClaro: cor('#c9ced8'), uEscuro1: cor('#0a3f9e'), uClaro1: cor('#4ea3ff') },
+    uniforms: { uM: { value: 1 }, uT: { value: 0 }, uTam: { value: 1 }, uGrao: { value: GRAO_TOM }, uEscuro: cor('#262d3a'), uClaro: cor('#c9ced8'), uEscuro1: cor('#0a3f9e'), uClaro1: cor('#4ea3ff') },
   });
   const pontos = new THREE.Points(geo, material);
   pontos.frustumCulled = false;
   scene.add(pontos);
 
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let actual = 0, anterior = 0, visivel = true, antes = 0;
+  let actual = 0, visivel = true, antes = 0;
   const desenha = (ms) => {
-    const t = ms / 1000, dt = Math.min(0.05, t - antes);
+    const t = ms / 1000, dt = Math.min(0.1, t - antes);
     antes = t;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     if (canvas.width !== Math.floor(w * dpr)) renderer.setSize(w, h, false);
-        material.uniforms.uM.value = parado ? 1 : Math.min(1, material.uniforms.uM.value + dt / 0.9);
+    material.uniforms.uM.value = parado ? 1 : Math.min(1, material.uniforms.uM.value + dt / 0.5); // meio segundo, ao passo do objecto que desce
     material.uniforms.uT.value = parado ? 0 : t;
-    const m = material.uniforms.uM.value, a = ACABAMENTO[anterior], b = ACABAMENTO[actual];
-    material.uniforms.uTam.value = dpr * w * THREE.MathUtils.lerp(1 / a.tam, 1 / b.tam, m);
-    material.uniforms.uGrao.value = THREE.MathUtils.lerp(a.grao, b.grao, m);
+    material.uniforms.uTam.value = dpr * w / TAM;
     pontos.rotation.set(0.15, parado ? -0.4 : Math.sin(t * 0.6) * 0.55, 0);
     renderer.render(scene, camera);
   };
   const liga = () => renderer.setAnimationLoop(visivel && !parado ? desenha : null);
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; liga(); }).observe(canvas);
+  // conta o último aviso: com a página ocupada chegam vários juntos, e o primeiro já não é verdade
+  new IntersectionObserver((es) => { visivel = es.at(-1).isIntersecting; liga(); }).observe(canvas);
   liga();
   return {
     forma(i) {
       if (i !== actual) {
-        // parte de onde os grãos iam, para a troca a meio não saltar para trás
-        const põe = (nome, a) => { geo.attributes[nome].array.set(a.array); geo.attributes[nome].needsUpdate = true; };
-        põe('position', formas[actual].pos); põe('dado', formas[actual].dado);
-        põe('destino', formas[i].pos); põe('dadoB', formas[i].dado);
+        // parte de onde cada grão está neste momento: trocar a meio não salta nem espera pela troca anterior
+        const { position: P, destino: D, dado: L, dadoB: M } = geo.attributes, uM = material.uniforms.uM.value;
+        for (let k = 0; k < N; k += 1) {
+          const c = Math.min(1, Math.max(0, uM * 1.5 - sorte[k] * 0.5)), m = c * c * (3 - 2 * c);
+          for (let j = 0; j < 3; j += 1) P.array[k * 3 + j] += (D.array[k * 3 + j] - P.array[k * 3 + j]) * m;
+          L.array[k * 2] += (M.array[k * 2] - L.array[k * 2]) * m;
+          if (m >= 0.5) L.array[k * 2 + 1] = M.array[k * 2 + 1];
+        }
+        D.array.set(formas[i].pos.array); M.array.set(formas[i].dado.array);
+        [P, D, L, M].forEach((x) => { x.needsUpdate = true; });
         material.uniforms.uM.value = 0;
-        anterior = actual;
         actual = i;
       }
       if (parado) requestAnimationFrame(desenha);

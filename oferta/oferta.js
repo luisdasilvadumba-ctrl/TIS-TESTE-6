@@ -9,12 +9,32 @@ const pousa = () => {
   caixa.style.transform = `translateY(${l.offsetTop + (l.offsetHeight - caixa.offsetHeight) / 2}px)`;
 };
 const escolhe = (i) => {
+  if (i === actual && linhas[i].classList.contains('activa')) return;
   actual = i;
   linhas.forEach((l, k) => l.classList.toggle('activa', k === i));
   pousa();
   objecto?.forma(i);
 };
 linhas.forEach((l, i) => ['pointerenter', 'focus', 'click'].forEach((ev) => l.addEventListener(ev, () => escolhe(i))));
+// a página também corre por baixo do rato parado, e aí o navegador só avisa quando ele se mexe: a linha é vista ao rolar.
+// No toque, sem rato, a linha marcada é a que está mais perto do meio do ecrã.
+const semRato = matchMedia('(hover: none)');
+let rato = null, pedido = 0;
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') rato = [e.clientX, e.clientY]; }, { passive: true });
+addEventListener('scroll', () => {
+  if (pedido || (!rato && !semRato.matches)) return;
+  pedido = requestAnimationFrame(() => {
+    pedido = 0;
+    const c = lista.getBoundingClientRect();
+    if (c.bottom < 0 || c.top > innerHeight) return;
+    if (semRato.matches) {
+      const d = linhas.map((l) => { const q = l.getBoundingClientRect(); return Math.abs((q.top + q.bottom - innerHeight) / 2); });
+      return escolhe(d.indexOf(Math.min(...d)));
+    }
+    const i = linhas.indexOf(document.elementFromPoint(...rato)?.closest('.of__linha'));
+    if (i >= 0) escolhe(i);
+  });
+}, { passive: true });
 new ResizeObserver(pousa).observe(lista);
 escolhe(0);
 
@@ -43,14 +63,14 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }), { rootMargin: '0px 0px -10% 0px' });
   [seccao.querySelector('.of__cab'), ...linhas].forEach((el) => ver.observe(el));
 }
-// o 3D só é descarregado quando a secção está perto do ecrã
-new IntersectionObserver(async ([e], obs) => {
-  if (!e.isIntersecting) return;
+// o 3D é descarregado antes de a secção chegar ao ecrã, para estar pronto quando ela aparece
+new IntersectionObserver(async (es, obs) => {
+  if (!es.some((e) => e.isIntersecting)) return;
   obs.disconnect();
   try {
-    const { criar } = await import('./objetos3d.js?v=7');
+    const { criar } = await import('./objetos3d.js?v=9');
     objecto = criar(caixa.querySelector('canvas'), caixa.dataset.formas);
     objecto.forma(actual);
   } catch (erro) { caixa.hidden = true; console.warn('3D indisponível', erro); }
-}, { rootMargin: '400px' }).observe(lista);
+}, { rootMargin: '1200px' }).observe(lista);
 });
