@@ -69,8 +69,8 @@ const carimbo = (x, y, z) => {
 const CONJUNTOS = { mesa: [bussola, engrenagem, pessoa], missao: [lupa, prancheta, carimbo] };
 
 // superfície quase coberta, com pequenos intervalos, como na semente e na árvore do percurso; as maiores levam mais grãos
-const N = 24000;
-const GRAOS = new Map([[bussola, 14000], [engrenagem, 23000], [pessoa, 22000], [lupa, 14000], [prancheta, 24000], [carimbo, 23000]]);
+const N = 54000;
+const GRAOS = new Map([[bussola, 14000], [engrenagem, 46000], [pessoa, 22000], [lupa, 14000], [prancheta, 54000], [carimbo, 23000]]);
 const TAM = 120, GRAO_TOM = 0.12; // tamanho do grão (canvas / TAM) e variação de tom
 function semear(campo, total) {
   const pos = new Float32Array(N * 3), dado = new Float32Array(N * 2); // luz, tom
