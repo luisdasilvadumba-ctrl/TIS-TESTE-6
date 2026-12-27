@@ -1,6 +1,6 @@
 /**
- * Três objectos em grãos, no mesmo estilo da árvore: bússola (mentoria), engrenagem (engenharia)
- * e pessoa (clientes). Cada forma é um campo de distância; os grãos assentam na superfície uma
+ * Objectos em grãos, no mesmo estilo da árvore. «Na mesa»: bússola (mentoria), engrenagem (engenharia)
+ * e pessoa (clientes). «A missão»: lupa (seleccionar), prancheta (preparar) e carimbo (registar). Cada forma é um campo de distância; os grãos assentam na superfície uma
  * vez e, ao mudar de linha, escorrem de uma forma para a outra num redemoinho (no vértice).
  */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
@@ -36,6 +36,37 @@ const pessoa = (x, y, z) => {
   const d = Math.min(cabeca, tronco);
   return [d, d === cabeca ? 1 : 0];
 };
+
+const capsula = (x, y, z, ax, ay, bx, by, r) => {
+  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy, z) - r;
+};
+const bloco = (x, y, z, a, b, c, r) => { // paralelepípedo de cantos redondos
+  const X = Math.abs(x) - a + r, Y = Math.abs(y) - b + r, Z = Math.abs(z) - c + r;
+  return Math.hypot(Math.max(X, 0), Math.max(Y, 0), Math.max(Z, 0)) + Math.min(Math.max(X, Y, Z), 0) - r;
+};
+const lupa = (x, y, z) => {
+  const aro = toro(x + 0.35, y - 0.4, z, 0.88, 0.15);
+  const cabo = capsula(x, y, z, 0.42, -0.37, 1.12, -1.07, 0.2);
+  const d = Math.min(aro, cabo);
+  return [d, d === cabo ? 1 : 0];
+};
+const prancheta = (x, y, z) => {
+  const placa = bloco(x, y + 0.08, z, 0.98, 1.24, 0.1, 0.08);
+  const mola = bloco(x, y - 1.18, z - 0.08, 0.4, 0.17, 0.17, 0.08);
+  const visto = Math.min(capsula(x, y, z - 0.2, -0.48, -0.12, -0.12, -0.5, 0.12), capsula(x, y, z - 0.2, -0.12, -0.5, 0.5, 0.36, 0.12));
+  const d = Math.min(placa, mola, visto);
+  return [d, d === visto ? 1 : 0];
+};
+const carimbo = (x, y, z) => {
+  const punho = Math.hypot(x, y - 0.82, z) - 0.46;
+  const haste = extrude(Math.hypot(x, z) - 0.2 - 0.12 * Math.max(0, -y), y + 0.05, 0.72) * 0.9;
+  const corpo = bloco(x, y + 0.8, z, 0.95, 0.22, 0.55, 0.1);
+  const borracha = bloco(x, y + 1.17, z, 0.86, 0.13, 0.48, 0.04);
+  const d = Math.min(punho, haste, corpo, borracha);
+  return [d, d === borracha || d === punho ? 1 : 0];
+};
+const CONJUNTOS = { mesa: [bussola, engrenagem, pessoa], missao: [lupa, prancheta, carimbo] };
 
 const N = 70000;
 // cada forma com o seu número de grãos, o seu tamanho (canvas / tam) e a sua variação de tom.
@@ -95,14 +126,14 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export function criar(canvas) {
+export function criar(canvas, conjunto = 'mesa') {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const dpr = Math.min(devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(19, 1, 0.1, 40);
   camera.position.z = 12;
-  const formas = [bussola, engrenagem, pessoa].map((campo, i) => semear(campo, ACABAMENTO[i].n));
+  const formas = CONJUNTOS[conjunto].map((campo, i) => semear(campo, ACABAMENTO[i].n));
   const geo = new THREE.BufferGeometry();
   const sorte = new Float32Array(N).map(() => Math.random());
   sorte.forEach((_, i) => { sorte[i] = sorte[i % ACABAMENTO[0].n]; }); // os sobrepostos mexem-se juntos

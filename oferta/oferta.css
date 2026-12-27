@@ -52,3 +52,15 @@
 .of--anima .of__linha.visto::after, .of--anima .of__linha.visto::before { transform: none; }
 .of--anima .of__objecto canvas { opacity: 0; transition: opacity 1s .2s; }
 .of--anima .of__linha.visto ~ .of__objecto canvas { opacity: 1; }
+
+/* «A missão e o papel da TIS»: a mesma organização; no telemóvel as descrições, mais longas, quebram onde for preciso */
+.pg-main .of--papel h2 { text-wrap: balance; }
+@media (max-width: 560px) { .of--papel .of__linha p { font-size: 1rem; white-space: normal; } }
+/* a missão e o papel da TIS: título e descrição alinhados pelo topo das letras (cabeçalho e linhas) */
+@media (min-width: 901px) {
+  .of--papel .of__cab { align-items: flex-start; }
+  .of--papel .of__cab p { margin-top: 3px; }
+  .of--papel .of__linha { align-items: start; align-content: center; }
+  .of--papel .of__linha p { margin-top: 2px; }
+}
+@media (min-width: 901px) and (max-width: 1280px) { .pg-main .of--papel .of__linha h3 { margin-top: 2px; } }

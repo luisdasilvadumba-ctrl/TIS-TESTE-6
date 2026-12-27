@@ -1,5 +1,6 @@
-/* A linha escolhida (rato, toque ou teclado) fica a escuro e o objecto 3D vai ter com ela. */
-const lista = document.querySelector('.of__lista');
+/* A linha escolhida (rato, toque ou teclado) fica marcada e o objecto 3D vai ter com ela. */
+document.querySelectorAll('.of').forEach((seccao) => {
+const lista = seccao.querySelector('.of__lista');
 const linhas = [...lista.querySelectorAll('.of__linha')];
 const caixa = lista.querySelector('.of__objecto');
 let actual = 0, objecto = null;
@@ -20,7 +21,6 @@ escolhe(0);
 // Surgimento, como no menu do relats.com: cada palavra sobe de baixo de uma máscara, ligeiramente
 // inclinada (105%, 5°), 1,4 s em expo.out, com 0,1 s entre palavras; uma só vez, a 90% do ecrã.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const seccao = lista.closest('.of');
   const titulos = seccao.querySelectorAll('h2, .of__linha h3, .of__n');
   titulos.forEach((el) => {
     el.setAttribute('aria-label', el.textContent);
@@ -48,8 +48,9 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { criar } = await import('./objetos3d.js?v=6');
-    objecto = criar(caixa.querySelector('canvas'));
+    const { criar } = await import('./objetos3d.js?v=7');
+    objecto = criar(caixa.querySelector('canvas'), caixa.dataset.formas);
     objecto.forma(actual);
   } catch (erro) { caixa.hidden = true; console.warn('3D indisponível', erro); }
 }, { rootMargin: '400px' }).observe(lista);
+});
