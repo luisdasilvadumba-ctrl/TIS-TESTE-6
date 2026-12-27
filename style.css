@@ -132,9 +132,9 @@ h1, h2, h3, p { margin: 0; }
 .card--2 .card__img { background-image: url(assets/card-figma/programas.jpg?v=2); background-size: cover; background-position: 50% 100%; }
 /* desfoque suave só na parte de baixo, como no Figma (a fotografia em cima fica nítida) */
 @media (max-width: 700px) { :is(.card--1, .card--2, .card--3) p br { display: none; } }
+@media (max-width: 700px) { .card h3 br { display: none; } }
 /* Figma: dois gradientes sobrepostos (azul médio por baixo, azul-noite por cima) */
 .card.card--2:not(.card--5) .card__shade { background: linear-gradient(180deg, rgba(30,44,64,0) 37.6%, rgba(29,45,69,.634) 61.4%, #081c46 94.75%), linear-gradient(180deg, rgba(30,44,64,0) 57.2%, rgba(30,44,64,.634) 74.8%, #446da7 94.75%); }
-/* Cards 3 e 4: foto própria (assets/card-mentoria.jpg e assets/card-validacao.jpg); enquanto o ficheiro não existir, vê-se o recorte antigo por baixo */
 .card--3 .card__img { background-image: url(assets/card-figma/oportunidades.jpg); background-size: cover; background-position: 50% 0; }
 .card.card--3:not(.card--5) .card__shade { background: linear-gradient(180deg, rgba(30,44,64,0) 43.3%, rgba(29,45,69,.634) 69.3%, #081c46 94.75%), linear-gradient(180deg, rgba(30,44,64,0) 37.6%, rgba(30,44,64,.634) 61.4%, #446da7 94.75%); }
 .card__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,20,46,.92) 0%, rgba(6,20,46,.62) 38%, rgba(6,20,46,0) 72%), linear-gradient(0deg, rgba(6,20,46,.55), rgba(6,20,46,0) 45%); }
@@ -156,7 +156,7 @@ h1, h2, h3, p { margin: 0; }
 .spin.is-moved { display: none; }
 
 /* Secção animada: painéis de altura total deslizam da direita para a esquerda */
-.paths { position: relative; height: calc(100svh - var(--header-h)); background: var(--mist); overflow: hidden; }
+.paths { position: relative; height: calc(100svh - var(--header-h)); background: var(--mist); overflow: hidden; overflow: clip; } /* clip: o foco do teclado não pode fazer scroll cá dentro */
 .paths__inner { height: 100%; padding: clamp(48px, 12vh, 130px) max(24px, calc((100% - var(--wrap)) / 2)) clamp(40px, 9vh, 96px); display: flex; flex-direction: column; justify-content: flex-start; }
 /* título grande em cima, texto em baixo à direita: a mesma organização do painel "O processo" */
 .paths__head { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1.4rem; }
@@ -177,9 +177,9 @@ h1, h2, h3, p { margin: 0; }
 .path--3 { background: var(--grad-blue); color: #fff; }
 .path__photo { position: relative; flex: 0 0 56%; overflow: hidden; }
 .path__photo i { position: absolute; inset: 0 -15%; background-repeat: no-repeat; background-size: cover; will-change: transform; }
-.path--1 .path__photo i { background-image: url(assets/card-figma/startup-equipa.jpg); background-position: 45% 30%; }
-.path--2 .path__photo i { background-image: url(assets/card-figma/solucao.jpg?v=3); background-position: 62% 45%; }
-.path--3 .path__photo i { background-image: url(assets/card-figma/parceiro.jpg); background-position: 52% 25%; }
+.path--1 .path__photo i { background-image: url(assets/fotos/pi-startup.jpg); background-position: 90% 50%; }
+.path--2 .path__photo i { background-image: url(assets/fotos/pi-problema.jpg); background-position: 100% 50%; }
+.path--3 .path__photo i { background-image: url(assets/fotos/pi-parceiro.jpg); background-position: 92% 50%; }
 /* as três fotos à mesma escala: cada uma enche a altura do seu painel, sem margem extra nem paralaxe */
 .paths .path__photo i { inset: 0; transform: none !important; }
 .path__body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 24px 28px 30px; min-height: 0; }
@@ -220,18 +220,19 @@ h1, h2, h3, p { margin: 0; }
 
 /* Secção "O processo": esteira 3D */
 .reveal { position: relative; background: var(--paper); padding: 24px 20px 72px; }
-.reveal__frame { position: relative; height: 78svh; min-height: 440px; border-radius: 20px; overflow: hidden; background: #eaf2fe; }
+.reveal__frame { position: relative; height: 78svh; min-height: 440px; border-radius: 20px; overflow: hidden; overflow: clip; background: #eaf2fe; }
 .reveal__scene { position: absolute; inset: 0; }
 
 /* Desktop com animação (classe posta pelo JS): a esteira ocupa o ecrã inteiro, por trás da faixa horizontal */
-.reveal.is-pinned { position: absolute; inset: 0; z-index: 1; padding: 0; overflow: hidden; }
+.reveal.is-pinned { position: absolute; inset: 0; z-index: 1; padding: 0; overflow: hidden; overflow: clip; }
 .reveal.is-pinned .reveal__frame { position: absolute; inset: 0; height: auto; min-height: 0; border-radius: 0; pointer-events: none; }
 .reveal.is-pinned .reveal__frame.is-live { pointer-events: auto; }
 .reveal.is-pinned .reveal__scene { background: #eaf2fe; will-change: transform; }
 @media (max-width: 900px) { .reveal { padding: 0 16px 56px; } .reveal__frame { height: 74svh; } }
 
 /* Secção "Chamada em destaque" */
-.call { background: var(--paper); }
+.call { background: #fff; }
+.call__badge:has([data-estado-texto]:empty) { display: none; }
 .call__inner { max-width: calc(var(--wrap) + 48px); margin: 0 auto; padding: 110px 24px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4.5rem; align-items: center; }
 .call__copy { display: grid; gap: 1.3rem; justify-items: start; }
 .call__copy h2 { max-width: 10.5em; font-weight: 300; font-size: clamp(2.2rem, 3.9vw, 3.4rem); line-height: 1.04; letter-spacing: -.05em; color: var(--ink); }
@@ -254,31 +255,6 @@ h1, h2, h3, p { margin: 0; }
   .call__card { padding-bottom: 96px; }
 }
 
-/* Secção "Impacto e confiança" */
-.impact { background: var(--mist); }
-.impact__inner { max-width: calc(var(--wrap) + 48px); margin: 0 auto; padding: 110px 24px 100px; display: flex; flex-direction: column; gap: 3.4rem; }
-.impact__head { display: grid; grid-template-columns: 1fr minmax(0, 21rem); gap: 3rem; align-items: end; }
-.impact__head h2 { margin-top: 1.1rem; font-weight: 300; font-size: clamp(2.4rem, 4.8vw, 4.4rem); line-height: 1.05; letter-spacing: -.05em; color: var(--ink); }
-.impact__intro { font-size: 1.02rem; line-height: 1.75; font-weight: 300; color: var(--muted); padding-bottom: .4rem; }
-.impact__body { display: grid; grid-template-columns: 1fr 1fr; gap: 5.5rem; align-items: start; }
-.impact__card { display: flex; flex-direction: column; align-items: flex-start; min-height: 428px; padding: 54px 54px 54px; background: radial-gradient(90% 70% at 100% 0%, rgba(48,140,255,.5), rgba(48,140,255,0) 62%), linear-gradient(160deg, var(--navy-800), var(--navy-950)); color: #fff; border-radius: 20px; }
-.impact__label { font-family: var(--mono); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: #9db5de; }
-.impact__card h3 { margin-top: auto; font-weight: 300; font-size: clamp(1.7rem, 2.6vw, 2.25rem); letter-spacing: -.035em; line-height: 1.18; }
-.btn--outline-light { margin-top: 2rem; padding: 1rem 1.4rem; font-size: .98rem; border-color: rgba(255,255,255,.5); color: #fff; }
-.btn--outline-light:hover { background: rgba(255,255,255,.1); }
-.impact__list { list-style: none; margin: 0; padding: 0; }
-.impact__list li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); }
-.impact__n { font-family: var(--mono); font-size: .68rem; color: var(--blue-ink); }
-.impact__title { font-size: 1.05rem; font-weight: 600; line-height: 1.4; max-width: 17rem; }
-.impact__tag { font-size: .8rem; color: #66708a; text-align: right; }
-@media (max-width: 900px) {
-  .impact__inner { padding: 72px 20px; gap: 2.4rem; }
-  .impact__head { grid-template-columns: 1fr; gap: 1.4rem; }
-  .impact__body { grid-template-columns: 1fr; gap: 2.4rem; }
-  .impact__card { min-height: 340px; padding: 36px 28px; }
-  .impact__list li { grid-template-columns: 40px 1fr; row-gap: .3rem; }
-  .impact__tag { grid-column: 2; text-align: left; }
-}
 .hero__floor { position: absolute; left: 50%; top: calc(50% + var(--ch) / 2); width: 0; height: 0; pointer-events: none; }
 .hero__floor i { position: absolute; left: 0; top: 0; display: block; transform: translate(-50%, -50%); border-radius: 50%; }
 /* sombra larga e difusa, como luz de estúdio */
@@ -336,21 +312,6 @@ h1, h2, h3, p { margin: 0; }
 .program .link { margin-top: auto; padding-top: 1.8rem; }
 .link--ink { color: var(--blue-ink); }
 
-/* Secção "Empresas e parceiros" */
-.partners { background: var(--mist); }
-.partners__inner { max-width: calc(var(--wrap) + 48px); margin: 0 auto; padding: 110px 24px 110px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4.5rem; align-items: start; }
-.partners__head { display: grid; gap: 1.3rem; justify-items: start; position: sticky; top: calc(var(--header-h) + 32px); }
-.partners__head h2 { max-width: 10.5em; font-weight: 300; font-size: clamp(2.2rem, 3.9vw, 3.4rem); line-height: 1.04; letter-spacing: -.05em; color: var(--ink); }
-.partners__intro { max-width: 24rem; font-size: 1.05rem; line-height: 1.7; font-weight: 300; color: var(--muted); }
-.partners__list { list-style: none; margin: 0; padding: 0; }
-.partners__list li { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 0 1rem; align-items: center; padding: 30px 0; border-bottom: 1px solid var(--line); }
-.partners__list li:first-child { border-top: 1px solid var(--line); }
-.partners__n { font-family: var(--mono); font-size: .68rem; color: var(--blue-ink); }
-.partners__list h3 { font-weight: 600; font-size: 1.15rem; letter-spacing: -.015em; line-height: 1.35; }
-.partners__list p { margin-top: .4rem; font-size: .95rem; line-height: 1.65; font-weight: 300; color: var(--muted); max-width: 30rem; }
-.partners__go { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--ink); transition: background .3s ease, color .3s ease, transform .3s ease; }
-.partners__list li:hover .partners__go { background: var(--grad-blue); color: #fff; transform: translateX(4px); }
-
 /* Rodapé */
 .site-footer { background: var(--grad-navy); color: #fff; }
 .site-footer__inner { max-width: calc(var(--wrap) + 48px); margin: 0 auto; padding: 100px 24px 36px; }
@@ -367,11 +328,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 900px) {
   .programs__inner { padding: 72px 20px; gap: 2.4rem; }
   .programs__head { grid-template-columns: 1fr; gap: 1.4rem; }
-  .programs__grid { grid-template-columns: 1fr; }
-  .partners__inner { grid-template-columns: 1fr; gap: 2.4rem; padding: 72px 20px; }
-  .partners__head { position: static; }
-  .partners__list li { grid-template-columns: 40px minmax(0, 1fr) 44px; }
-  .partners__go { width: 44px; height: 44px; }
+  .programs__grid { grid-template-columns: minmax(0, 1fr); }
   .site-footer__inner { padding: 72px 20px 28px; }
   .site-footer__top { grid-template-columns: 1fr; gap: 3rem; }
   .site-footer__bottom { margin-top: 3rem; }
@@ -380,7 +337,7 @@ h1, h2, h3, p { margin: 0; }
 /* Programas com animação (desktop), como a secção de etapas da NRG: a secção fica presa e as três
    vias correm na horizontal, separadas por linhas tracejadas; a via ativa fica em destaque e as
    outras ficam esbatidas */
-.programs.is-stage { overflow: hidden; }
+.programs.is-stage { overflow: hidden; overflow: clip; }
 /* a mesma largura do cabeçalho: as três vias vão da ponta do logótipo à ponta do botão «Propor um desafio».
    Os tamanhos seguem o menor entre a largura e a altura do ecrã, para tudo caber sem sobrar vazio */
 .programs.is-stage .programs__inner { --folga: clamp(0px, calc(100svh - 640px), 260px); --calha: clamp(36px, 5.4vw, 88px); height: calc(100svh - var(--header-h)); max-width: 1448px; padding: clamp(16px, 4.5vh, 48px) 24px clamp(12px, 3.5vh, 36px); gap: 0; justify-content: center; }
@@ -476,12 +433,75 @@ h1, h2, h3, p { margin: 0; }
   .paths .path__photo:hover i { scale: 1.07 !important; } /* o GSAP escreve "scale: none" no elemento */
 }
 
-.impact__accoes { display: flex; flex-wrap: wrap; gap: .75rem; }
-
 .hero__accoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .hero__accoes .btn.hero__cta { margin-top: 0; }
 .hero__accoes .btn.hero__cta--sec { background: rgba(8,20,45,.55); border: 1px solid rgba(255,255,255,.6); box-shadow: none; }
 .hero__accoes .btn.hero__cta--sec:hover { background: rgba(8,20,45,.75); }
+
+/* Bilhete da chamada na Hero: a mesma organização dos bilhetes de Oportunidades (interiores.css, .chamada), deitado:
+   corpo com o estado, o nome e o botão; canhoto com os dados e o código de barras. Picotado nos dois lados */
+.hero__bilhetes { width: 100%; max-width: 620px; margin-top: 18px; }
+.hero__bilhete { --boca: 10px; --faixa: #4e9dff; position: relative; display: grid; grid-template-columns: minmax(0, 52fr) minmax(0, 48fr); color: #0a1630; font-family: Inter, sans-serif; filter: drop-shadow(0 10px 18px rgba(4,12,29,.3)); }
+.hero__bilhete:is([data-estado-actual="anunciada"], .hero__bilhete--simples) { --faixa: #aeb5c3; }
+.hero__bilhete[hidden], .hero__bilhete [hidden], .hero__cta.hero__cta[hidden], .hero__bilhete .estado:empty { display: none; }
+.hero__bilhete:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.bil__corpo { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 20px 56px 32px; background: linear-gradient(90deg, var(--faixa) 12px, #fff 12px); -webkit-mask: radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round; mask-composite: intersect; }
+.bil__canhoto { position: relative; display: grid; align-content: center; gap: 8px; padding: 16px 62px 16px 22px; background: repeating-linear-gradient(180deg, #aab6ca 0 6px, #0000 6px 12px) 0 50% / 2px calc(100% - 2 * var(--boca) - 12px) no-repeat, #fff; -webkit-mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; mask-composite: intersect; }
+/* código de barras: só desenho */
+.bil__canhoto::after { content: ""; position: absolute; right: 20px; top: 16px; bottom: 16px; width: 22px; opacity: .82; background: repeating-linear-gradient(180deg, #0a1630 0 2px, #0000 2px 5px, #0a1630 5px 6px, #0000 6px 8px, #0a1630 8px 12px, #0000 12px 14px, #0a1630 14px 15px, #0000 15px 19px, #0a1630 19px 22px, #0000 22px 23px, #0a1630 23px 24px, #0000 24px 27px); }
+.bil__topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; align-self: stretch; }
+.bil__topo .estado { border: 0; border-radius: 999px; padding: 4px 10px; font: 600 12px/1.3 Inter, sans-serif; letter-spacing: .02em; text-transform: none; }
+.bil__nota { font-size: 11px; color: #56607a; }
+.bil__nome { font: 600 18px/1.24 Outfit, sans-serif; letter-spacing: -.2px; text-wrap: balance; }
+.bil__dado { font-weight: 500; font-size: 14px; line-height: 1.35; }
+.bil__dado small { display: block; font-weight: 400; font-size: 13px; color: #56607a; }
+/* a ligação tem o desenho da dos outros bilhetes (paginas.css, .caixa) */
+.bil__ver { grid-area: 1 / 1; align-self: end; justify-self: start; z-index: 1; margin: 0 0 13px 32px; font-weight: 600; color: #1a5fd4; }
+@media (hover: hover) { .hero__bilhete:hover .bil__ver .roll > span, .hero__bilhete:focus-visible .bil__ver .roll > span { transform: translateY(-2em); } }
+.hero__bilhete:hover .bil__ver .ico { transform: translateX(4px); }
+/* telemóvel: textos, bilhete e botões mais juntos, em baixo, para não taparem as caras da fotografia */
+@media (max-width: 700px) {
+  .hero__impact { padding-bottom: 28px; }
+  .hero__impact-lead, .hero__bilhetes, .hero__accoes { margin-top: 14px; }
+  /* o canhoto passa para baixo, só com o prazo; o botão fica ao lado do prazo */
+  .hero__bilhete { --boca: 9px; grid-template-columns: minmax(0, 1fr); }
+  .bil__corpo { gap: 6px; padding: 11px 14px 42px 26px; background: linear-gradient(90deg, var(--faixa) 12px, #fff 12px); -webkit-mask: radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round, radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 100%, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 100%, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round, radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; mask-composite: intersect; }
+  .bil__canhoto { grid-area: 2 / 1; padding: 10px 14px 10px 26px; background: repeating-linear-gradient(90deg, #aab6ca 0 6px, #0000 6px 12px) 50% 0 / calc(100% - 2 * var(--boca) - 8px) 2px no-repeat, linear-gradient(90deg, var(--faixa) 12px, #fff 12px); -webkit-mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round, radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 0 50%, #0000 94%, #000) 0 0 / 100% 16px round, radial-gradient(circle 4px at 100% 50%, #0000 94%, #000) 0 0 / 100% 16px round; mask-composite: intersect; }
+  .bil__canhoto::after { content: none; }
+  .bil__dado--publico { display: none; }
+  .bil__dado, .bil__dado small { font-size: 13px; }
+  .bil__dado small { display: inline; margin-right: 4px; }
+  .bil__ver { margin: 0 0 7px 26px; }
+  .bil__topo .estado { padding-block: 3px; font-size: 11px; }
+  .bil__nome { font-size: 15px; }
+  .hero__accoes { gap: 8px; margin-right: -12px; } /* os dois botões cabem numa linha */
+  .hero__accoes .btn.hero__cta { padding: 11px 10px; }
+  .hero__accoes .hero__cta img { display: none; }
+}
+@media (max-width: 360px) {
+  .bil__corpo { padding-inline: 22px 8px; }
+  .bil__canhoto { padding-inline: 22px 8px; }
+  .bil__ver { margin-left: 22px; }
+  .bil__dado, .bil__dado small, .hero__accoes .btn.hero__cta { font-size: 12px; }
+  .bil__nota { font-size: 10.5px; white-space: nowrap; }
+}
+@media (max-width: 700px) and (max-height: 740px) {
+  .hero__impact { padding: 20px; }
+  .hero__impact-title { font-size: 30px; }
+  .hero__impact-lead, .hero__bilhetes, .hero__accoes { margin-top: 10px; }
+  .hero__impact-lead p { font-size: 14px; }
+}
+@media (max-width: 700px) and (max-height: 600px) {
+  .hero__impact-title { font-size: 28px; }
+  .hero.is-anim .hero__impact-lead { display: none; } /* não cabe sem tapar a cara: a mensagem fica no título e no bilhete */
+}
+@media (min-width: 1001px) {
+  .hero__impact { padding-bottom: clamp(52px, 9vh, 120px); }
+  .hero__impact-lead p { max-width: calc(clamp(36px, 2.95vw, 60px) * 12.2); font-size: clamp(15px, 1.1vw, 20px); } /* a linha acaba onde acaba o título */
+  .hero__impact-title { font-size: clamp(36px, 2.95vw, 60px); } /* mais pequeno, para o conjunto não tapar as caras da fotografia */
+  .hero__impact-lead, .hero__bilhetes, .hero__accoes { margin-top: clamp(12px, 2.2vh, 20px); }
+  .parado .hero__impact { min-height: 600px; }
+}
 
 /* O cartão inteiro dos três percursos é clicável: o link cobre todo o cartão */
 .path .link::after { content: ""; position: absolute; inset: 0; z-index: 2; }
@@ -531,3 +551,78 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 .q-minimo .paths__outro-text { margin-top: 0; align-self: flex-start; }
 /* prisma nos computadores fracos: sem a segunda cópia desfocada das fotos nem os brilhos do símbolo */
 :is(.q-leve, .q-minimo) .card__mark { filter: none; }
+
+/* o título da abertura cabe em duas linhas no telemóvel */
+@media (max-width: 400px) { .hero__impact-title { letter-spacing: -.014em; } }
+@media (max-width: 400px) and (min-height: 741px) { .hero__impact-title { font-size: min(32px, 8.5vw); } }
+
+.path p a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* REGRA DO SITE: todos os títulos em maiúsculas. O texto escreve-se normalmente no HTML; é aqui que passa a maiúsculas.
+   Um título novo que não seja h1 a h4 leva a classe «titulo». As perguntas frequentes também contam. */
+:is(h1, h2, h3, h4, .titulo, .bil__nome, .pn__curto, .lista li > strong, .faq summary) { text-transform: uppercase !important; }
+
+/* REGRA DO SITE: a largura do conteúdo, ao centro, depende do ecrã:
+   1088px a 13 e 14 polegadas (janela de 1001 a 1536px); 1200px a 15 e 16 (1537 a 1799px); 1400px de 24 em diante (1800px ou mais).
+   --util é a medida das duas primeiras; a terceira é a base de cada folha, sem ajustes de letra.
+   As páginas interiores têm a mesma regra em paginas.css e interiores.css; aqui está a página inicial. */
+:root { --util: 1088px; }
+@media (min-width: 1537px) and (max-width: 1799px) { :root { --util: 1200px; } }
+@media (min-width: 1001px) and (max-width: 1799px) {
+  :root { --wrap: var(--util); --borda: max(24px, calc(50vw - var(--util) / 2)); }
+  .hero__impact { padding-left: var(--borda); }
+  .programs.is-stage .programs__inner { max-width: calc(var(--util) + 48px); padding-inline: 24px; --calha: 48px; }
+}
+
+/* REGRA DO SITE: as descrições usam a Bronkoh; títulos, botões, menu, etiquetas e formulários mantêm a letra que tinham.
+   ATENÇÃO: estes ficheiros vêm de uma versão só para uso pessoal. Não publicar assets/fontes sem a licença comercial (webfont).
+   size-adjust: a Bronkoh é mais miúda do que a Inter; assim o mesmo tamanho em px lê-se igual. Não há Medium: o 500 usa o Regular. */
+@font-face { font-family: Bronkoh; src: url("assets/fontes/bronkoh-light.otf") format("opentype"); font-weight: 300; font-display: swap; size-adjust: 108%; }
+@font-face { font-family: Bronkoh; src: url("assets/fontes/bronkoh-regular.otf") format("opentype"); font-weight: 400; font-display: swap; size-adjust: 108%; }
+@font-face { font-family: Bronkoh; src: url("assets/fontes/bronkoh-regularitalic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; size-adjust: 108%; }
+@font-face { font-family: Bronkoh; src: url("assets/fontes/bronkoh-semibold.otf") format("opentype"); font-weight: 600; font-display: swap; size-adjust: 108%; }
+@font-face { font-family: Bronkoh; src: url("assets/fontes/bronkoh-bold.otf") format("opentype"); font-weight: 700; font-display: swap; size-adjust: 108%; }
+:is(p:not(.eyebrow, .fase__passo, .perc__olho, .perc__forma, .perc__troca), dd, main ul:not(.passos) > li, .lista li > span, .bil__dado) { font-family: Bronkoh, Inter, sans-serif !important; word-spacing: .07em; }
+
+/* Página inicial, «Três programas»: a mesma organização da página Programas (número em quadrado, etiqueta por cima da informação).
+   Os estados das candidaturas estão escondidos por enquanto: para os devolver, apagar a regra .program__state. */
+.programs .program__n, .programs.is-stage .program__n { display: grid; place-items: center; width: clamp(40px, 6.4vh, 52px); height: clamp(40px, 6.4vh, 52px); border-radius: 6px; font-size: .86rem; font-weight: 600; }
+.programs:not(.is-stage) .program__n { background: var(--grad-blue); color: #fff; }
+.programs .program__state { display: none; }
+.programs .program__facts > div, .programs.is-stage .program__facts > div { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 4px; }
+.programs .program__facts dd, .programs.is-stage .program__facts dd { margin: 0; text-wrap: balance; }
+
+/* Hero: duas palavras por cima do título, com o mesmo traço das outras secções */
+.hero__impact .hero__olho { margin: 0; font-family: "Archivo", sans-serif; font-size: clamp(14px, 1.18vw, 20px); font-weight: 400; letter-spacing: .03em; text-transform: none !important; color: #fff !important; }
+.hero__impact .hero__olho::before { filter: brightness(0) invert(1); }
+.hero__olho + .hero__impact-title { margin-top: 10px; }
+
+/* a Hero, a navbar e o rodapé acabam nas mesmas linhas que o conteúdo central, fora dos portáteis */
+@media (max-width: 1000px) { .hero__impact.hero__impact { padding-inline: 20px; } }
+@media (min-width: 1537px) and (max-width: 1799px) { .hero__impact.hero__impact { padding-left: var(--borda); } }
+@media (min-width: 1800px) {
+  :root { --wrap: 1400px; }
+  .hero__impact.hero__impact { padding-left: max(24px, calc(50vw - 700px)); }
+}
+
+/* EXCEPÇÃO À LARGURA, só a 15 e 16 polegadas: «Por onde quer começar?» e «De uma semente a uma floresta» ocupam 1400px
+   e os textos da árvore 1200px. Nos outros ecrãs seguem a regra do site (1088px ou 1400px).
+   O título e a descrição formam um só bloco, a meio da altura. */
+@media (min-width: 1001px) {
+  :root { --larga: max(24px, calc(50vw - var(--util) / 2)); --arvore: var(--larga); }
+  .paths__inner, .paths__outro { padding-inline: var(--larga); }
+}
+@media (min-width: 1537px) { :root { --larga: max(40px, calc(50vw - 700px)); } }
+@media (min-width: 1537px) and (max-width: 1799px) { :root { --arvore: calc(50vw - 600px); } }
+@media (min-width: 901px) {
+  .paths__head, .paths__outro { justify-content: center; }
+  .paths__head { gap: 0; }
+  .paths__head .paths__intro, .paths__outro .paths__outro-text { flex: none; align-self: flex-start; margin: clamp(24px, 4vh, 40px) 0 0; max-width: 25em; font-weight: 300; font-size: clamp(18px, 1.46vw, 26px); line-height: 1.4; }
+}
+@media (min-width: 901px) {
+  .paths__outro .paths__outro-text { margin-top: calc(clamp(24px, 4vh, 40px) - 1.4rem); } /* desconta o espaço entre linhas do painel */
+  #reveal-title .line { display: block; } /* sempre em duas linhas, como «Por onde quer começar?» */
+}
+/* a cedilha de «começar» não fica cortada */
+:is(#paths-title, #reveal-title) .line { padding-bottom: 0; margin-bottom: -.24em; }
+:is(#paths-title, #reveal-title) .line > span { padding-bottom: .24em; }

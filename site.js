@@ -10,6 +10,29 @@
     fora.append(dentro);
     a.replaceChildren(fora);
   });
+  // A barra é branca no topo da página e fica translúcida quando o conteúdo passa por baixo dela
+  if (header) {
+    const ver = () => header.classList.toggle('a-deslizar', scrollY > 24);
+    addEventListener('scroll', ver, { passive: true });
+    ver();
+    // A barra sai ao descer, para não tapar os títulos, e volta logo que se puxa para cima.
+    // Na página inicial só depois dos cards que rodam; nas outras, depois do topo da página.
+    const depois = document.querySelector('.spin') && document.querySelector('.paths');
+    const noInicio = (y) => (depois ? depois.getBoundingClientRect().top > innerHeight * .25 : y < 120);
+    {
+      let ultimo = scrollY, soma = 0;
+      addEventListener('scroll', () => {
+        const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight)); // o ressalto do Mac não conta
+        const d = y - ultimo;
+        ultimo = y;
+        if (noInicio(y)) { soma = 0; header.classList.remove('escondida'); return; }
+        if (!d) return;
+        soma = Math.sign(d) === Math.sign(soma) ? soma + d : d; // tremores de poucos píxeis não a mexem
+        if (soma > 8) header.classList.add('escondida');
+        else if (soma < -8) header.classList.remove('escondida');
+      }, { passive: true });
+    }
+  }
   const botao = header?.querySelector('.nav-toggle');
   if (botao) {
     const fechar = () => {
@@ -50,6 +73,7 @@
 
   // O estado sai sempre das datas: lista, ficha, formulário e página inicial não divergem.
   const NOMES = { aberta: 'Aberta', anunciada: 'Anunciada', encerrada: 'Encerrada' };
+  const VIAS = { aberta: 'Candidaturas abertas', anunciada: 'Candidaturas por abrir', encerrada: 'Candidaturas encerradas' };
   const estadoDe = (el) => {
     const agora = Date.now();
     if (agora < Date.parse(el.dataset.abre)) return 'anunciada';
@@ -67,13 +91,36 @@
         alvo.hidden = !alvo.dataset.quando.split(' ').includes(estado);
       });
     });
+    // Vias (página inicial): o estado junta todas as chamadas da via, «abre/fecha» separadas por espaço
+    document.querySelectorAll('[data-via-chamadas]').forEach((alvo) => {
+      const estados = alvo.dataset.viaChamadas.split(' ').map((p) => {
+        const [abre, fecha] = p.split('/');
+        return estadoDe({ dataset: { abre, fecha } });
+      });
+      const estado = ['aberta', 'anunciada', 'encerrada'].find((e) => estados.includes(e));
+      alvo.dataset.estado = estado;
+      alvo.textContent = VIAS[estado];
+    });
+    // Hero: um só bilhete, o da chamada aberta que fecha primeiro; sem abertas, o da próxima a abrir; sem nenhuma, o simples
+    const bilhetes = document.querySelector('[data-bilhetes]');
+    if (bilhetes) {
+      const primeiro = (estado, data) => [...bilhetes.children].filter((b) => b.dataset.estadoActual === estado)
+        .sort((a, b) => Date.parse(a.dataset[data]) - Date.parse(b.dataset[data]))[0];
+      const aberta = primeiro('aberta', 'fecha');
+      const escolhido = aberta || primeiro('anunciada', 'abre') || bilhetes.querySelector('[data-sem-chamada]');
+      [...bilhetes.children].forEach((b) => { b.hidden = b !== escolhido; });
+    }
     document.querySelectorAll('[data-ordenar]').forEach((lista) => {
       const ordem = { aberta: 0, anunciada: 1, encerrada: 2 };
       [...lista.children]
         .sort((a, b) => ordem[a.dataset.estadoActual] - ordem[b.dataset.estadoActual])
         .forEach((el) => lista.appendChild(el));
-      const semAbertas = document.querySelector('[data-sem-abertas]');
-      if (semAbertas) semAbertas.hidden = !!lista.querySelector('[data-estado-actual="aberta"]');
+      // sem chamadas abertas: o aviso pode depender de haver alguma anunciada ("anunciada") ou nenhuma ("encerrada")
+      const ha = (e) => !!lista.querySelector(`[data-estado-actual="${e}"]`);
+      document.querySelectorAll('[data-sem-abertas]').forEach((aviso) => {
+        const caso = aviso.dataset.semAbertas;
+        aviso.hidden = ha('aberta') || (!!caso && caso !== (ha('anunciada') ? 'anunciada' : 'encerrada'));
+      });
     });
   };
   // Oportunidades: filtro por estado
@@ -129,6 +176,7 @@
     const sDest = document.createElement("div");
     sDest.style.cssText = "position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,12,29,.82) 0%,rgba(4,12,29,.45) 50%,rgba(4,12,29,.08) 100%)";
     if (url === cs.backgroundImage) sDest.style.background = "none";
+    else sDest.style.background = `${cs.backgroundImage} ${posDest}/cover no-repeat`; // a fotografia do cabeçalho desfaz-se na do card
     const sCard = document.createElement("div");
     sCard.style.cssText = "position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)";
     if (!g.sombra) sCard.style.background = "none";
@@ -155,21 +203,46 @@
   window.addEventListener("keydown", (e) => { if (pronto && window.scrollY <= 0 && (e.key === "ArrowUp" || e.key === "PageUp")) vai(); });
 })();
 
-/* «Onde está a sua solução hoje?»: o rato (ou o teclado) marca a frase, troca a fotografia e mostra o botão.
-   O scroll não mexe nas frases: segue para a secção seguinte. */
+/* Empresas e parceiros: o painel apontado (rato ou teclado) abre e os outros encolhem. Com o dedo, num ecrã largo,
+   o primeiro toque abre e o segundo segue a ligação. */
 (() => {
-  const itens = [...document.querySelectorAll('.on__item')];
-  const fotos = [...document.querySelectorAll('.on__fotos img')];
-  const marca = (i) => {
-    itens.forEach((el, k) => el.classList.toggle('activa', k === i));
-    fotos.forEach((el, k) => el.classList.toggle('activa', k === i));
-  };
-  const aponta = (el) => itens.forEach((outro) => outro.classList.toggle('apontado', outro === el));
-  itens.forEach((el, i) => {
-    el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { marca(i); aponta(el); } });
-    el.addEventListener('pointerleave', () => el.classList.remove('apontado'));
-    el.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) marca(i); });
+  const itens = [...document.querySelectorAll('.pn__item')];
+  const lado = matchMedia('(min-width: 1001px)');
+  const abre = (el) => itens.forEach((outro) => outro.classList.toggle('activa', outro === el));
+  itens.forEach((el) => {
+    let segura = false;
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') abre(el); });
+    el.addEventListener('pointerdown', (e) => { segura = e.pointerType !== 'mouse' && lado.matches && !el.classList.contains('activa'); });
+    el.addEventListener('focusin', () => abre(el));
+    el.addEventListener('click', (e) => { if (segura) { e.preventDefault(); segura = false; abre(el); } });
   });
+})();
+
+/* «Onde está…» em linha: a parte azul da linha chega sempre a 52% da altura do ecrã; cada número acende quando ela lhe toca. */
+(() => {
+  const lista = document.querySelector('.ln');
+  if (!lista) return;
+  const itens = [...lista.children];
+  const calma = matchMedia('(prefers-reduced-motion: reduce)');
+  let agora = null, pedido = 0;
+  const desenha = () => {
+    pedido = 0;
+    const caixa = lista.getBoundingClientRect();
+    const traco = getComputedStyle(lista, '::before');
+    const cima = parseFloat(traco.top), alto = caixa.height - cima - parseFloat(traco.bottom);
+    // comprimento pintado, em píxeis, a contar do início da linha
+    const fim = Math.min(alto, Math.max(0, innerHeight * 0.52 - caixa.top - cima));
+    agora = agora === null || calma.matches ? fim : agora + (fim - agora) * 0.18;
+    if (Math.abs(fim - agora) < 0.5) agora = fim;
+    lista.style.setProperty('--p', (agora / alto).toFixed(5));
+    itens.forEach((el) => el.classList.toggle('acesa', agora + cima >= el.offsetTop));
+    if (agora !== fim) pede();
+  };
+  const pede = () => { pedido ||= requestAnimationFrame(desenha); };
+  lista.classList.add('ln--viva');
+  addEventListener('scroll', pede, { passive: true });
+  addEventListener('resize', pede);
+  desenha();
 })();
 
 /* Fases em pilha: enquanto o cartão seguinte sobe (a altura de um cartão no ecrã), o que vai ficando tapado encolhe e desfoca. */

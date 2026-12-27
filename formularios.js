@@ -34,9 +34,14 @@
     form.querySelectorAll('[data-tipo]').forEach((el) => { el.hidden = el.dataset.tipo !== tipo.value; });
   };
 
+  // Fast Track: nota que não bloqueia quem escolhe uma fase sem produto demonstrável
+  const fase = form.querySelector('[name="fase"]');
+  const notaFase = form.querySelector('[data-nota-fase]');
+  const mostrarNota = () => { if (notaFase) notaFase.hidden = !notaFase.dataset.notaFase.split(' ').includes(fase.value); };
+
   const mensagemDe = (c) => {
     const v = c.type === 'checkbox' ? c.checked : c.value.trim();
-    if (c.required && !v) return c.type === 'checkbox' ? 'Confirme que leu a informação sobre os dados.' : 'Preencha este campo.';
+    if (c.required && !v) return c.type === 'checkbox' ? 'Confirme que leu a informação sobre os dados.' : c.tagName === 'SELECT' ? 'Escolha uma opção.' : 'Preencha este campo.';
     if (v && c.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Introduza um e-mail no formato nome@dominio.ao.';
     if (v && c.type === 'url' && !/^https?:\/\/\S+\.\S+/.test(v)) return 'Introduza uma ligação completa, começada por https://';
     return '';
@@ -70,7 +75,7 @@
       editar.addEventListener('click', () => ir(i));
       topo.append(h, editar);
       const dl = document.createElement('dl');
-      fs.querySelectorAll('input[name], select[name], textarea[name]').forEach((c) => {
+      [...fs.querySelectorAll('input[name], select[name], textarea[name]')].filter(activo).forEach((c) => {
         const dt = document.createElement('dt'); dt.textContent = rotulo(c);
         const dd = document.createElement('dd'); dd.textContent = valorDe(c) || '—';
         dl.append(dt, dd);
@@ -90,7 +95,8 @@
     if (n === passos.length - 1 && passos.length > 1) resumir();
     if (focar) {
       const legenda = passos[n].querySelector('legend');
-      legenda.tabIndex = -1; legenda.focus();
+      legenda.tabIndex = -1; legenda.focus({ preventScroll: true });
+      legenda.scrollIntoView({ block: 'start' });
     }
   };
 
@@ -133,7 +139,7 @@
     if (e.target.getAttribute('aria-invalid')) validarCampo(e.target);
     guardar();
   });
-  form.addEventListener('change', () => { if (tipo) mostrarTipo(); guardar(); });
+  form.addEventListener('change', () => { if (tipo) mostrarTipo(); mostrarNota(); guardar(); });
   form.querySelectorAll('[data-avancar]').forEach((b) => b.addEventListener('click', () => {
     if (!fechou() && validar(passos[passo])) ir(passo + 1);
   }));
@@ -178,11 +184,14 @@
   });
 
   repor();
-  if (tipo) {
-    const pedido = new URLSearchParams(location.search).get('tipo');
-    if (pedido && [...tipo.options].some((o) => o.value === pedido)) tipo.value = pedido;
-    mostrarTipo();
-  }
+  // ?tipo= (proposta) e ?assunto= (contactos) trazem a escolha já feita
+  ['tipo', 'assunto'].forEach((nome) => {
+    const lista = form.querySelector(`select[name="${nome}"]`);
+    const pedido = new URLSearchParams(location.search).get(nome);
+    if (lista && pedido && [...lista.options].some((o) => o.value === pedido)) lista.value = pedido;
+  });
+  if (tipo) mostrarTipo();
+  mostrarNota();
   form.querySelectorAll('button').forEach((b) => { b.disabled = false; });
   if (passos.length) ir(0, false);
   fechou();

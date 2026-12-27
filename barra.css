@@ -1,0 +1,108 @@
+/* Barra de navegação flutuante: branca, com sombra, compacta e centrada, que paira sobre a página.
+   O cabeçalho não ocupa altura (o conteúdo começa por baixo dele). --header-h continua a ser o espaço
+   que os elementos fixos deixam livre em cima; na homepage é 0, porque as cenas enchem o ecrã todo. */
+:root { --barra-topo: 12px; --barra-alt: 52px; }
+:root:has(.hero) { --header-h: 0px; }
+
+.barra.site-header { height: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+.barra .site-header__bar.site-header__bar { position: absolute; top: var(--barra-topo); left: 50%; translate: -50% 0; width: min(1400px, 100% - 48px); max-width: none; height: var(--barra-alt); /* a largura do conteúdo central */ margin: 0; padding: 0 6px 0 16px; justify-content: flex-start; gap: 17px; pointer-events: auto; color: #0a1630;
+  background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(4,12,29,.1), 0 12px 32px -6px rgba(4,12,29,.22); transition: background-color .35s; }
+/* ao deslizar: o mesmo branco a 70% com desfoque da barra antiga; volta a branca no topo e com o menu aberto */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  html:not(.q-leve, .q-minimo) .barra.a-deslizar:not(.menu-aberto) .site-header__bar.site-header__bar { background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
+}
+@media (prefers-reduced-transparency: reduce) { html .barra.a-deslizar.site-header .site-header__bar.site-header__bar.site-header__bar { background: #fff; } }
+.barra .brand { flex: none; }
+.barra .brand .brand__logo { height: 26px; }
+.barra .brand__sym { fill: #036ef2; }
+.barra .brand__word { fill: #212121; }
+.barra :is(a, button):focus-visible { outline: 2px solid #1a62e0; outline-offset: 2px; }
+.barra .nav .btn.btn--blue.btn { flex: none; width: auto; margin: 0; min-height: 40px; padding: 10px 16px; justify-content: center; border: 0; border-radius: 4px !important; background: #1a62e0; color: #fff; box-shadow: none; font: 600 13px/20px "Archivo", sans-serif; text-transform: uppercase; white-space: nowrap; transition: background-color .2s; }
+.barra .nav .btn.btn--blue .ico { width: 14px; height: 14px; }
+
+@media (min-width: 1001px) {
+  .barra .nav.nav { flex: 1; gap: 2px; padding: 0; position: relative; }
+  .barra .nav::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: rgba(10,22,48,.2); }
+  .barra .nav a.nav__ligacao:not(.btn):not(.btn) { margin: 0; padding: 10px 8px; border-radius: 4px; font: 500 13px/20px "Archivo", sans-serif; letter-spacing: 0; white-space: nowrap; text-transform: uppercase; color: rgba(10,22,48,.86); transition: color .2s, background-color .25s; }
+  .barra .nav a.nav__ligacao[aria-current]:not(.btn):not(.btn) { font-weight: 500; color: #0a1630; background: rgba(10,22,48,.1); }
+  /* os links ficam ao centro do espaço entre o traço do logótipo e o botão */
+  .barra .nav a.nav__ligacao:not(.btn):not(.btn):first-of-type { margin-left: auto; }
+  .barra .nav .btn.btn--blue.btn { margin-left: auto; }
+}
+@media (min-width: 1001px) and (max-width: 1799px) { .barra .site-header__bar.site-header__bar { width: min(var(--util), 100% - 48px); } }
+@media (min-width: 1537px) and (max-width: 1799px) { .barra .nav a.nav__ligacao:not(.btn):not(.btn) { padding-inline: 12px; font-size: 14px; } }
+@media (min-width: 1800px) { .barra .nav a.nav__ligacao:not(.btn):not(.btn) { padding-inline: 16px; font-size: 14px; } }
+@media (min-width: 1001px) and (hover: hover) {
+  .barra .nav a.nav__ligacao:not(.btn):not(.btn):hover { color: #0a1630; background: rgba(10,22,48,.05); }
+  .barra .nav a.nav__ligacao[aria-current]:not(.btn):not(.btn):hover { background: rgba(10,22,48,.1); }
+  .barra .nav .btn.btn--blue.btn:hover { background: #124cb8; }
+}
+/* em maiúsculas os nomes ocupam mais: nos ecrãs estreitos, letra e espaços um pouco menores */
+@media (min-width: 1001px) and (max-width: 1140px) {
+  .barra .site-header__bar.site-header__bar { padding-left: 14px; gap: 12px; }
+  .barra .nav.nav { gap: 0; }
+  .barra .nav a.nav__ligacao:not(.btn):not(.btn) { padding-inline: 8px; font-size: 12px; }
+  .barra .nav .btn.btn--blue.btn { padding-inline: 12px; font-size: 12px; }
+}
+@media (min-width: 1001px) and (max-width: 1060px) {
+  .barra .site-header__bar.site-header__bar { gap: 8px; }
+  .barra .nav a.nav__ligacao:not(.btn):not(.btn) { padding-inline: 6px; }
+  .barra .nav .btn.btn--blue.btn { padding-inline: 10px; }
+}
+
+/* telemóvel e tablet: a mesma barra a toda a largura; o menu abre por baixo */
+@media (max-width: 1000px) {
+  .barra .site-header__bar.site-header__bar { width: calc(100% - 40px); padding: 0 4px 0 16px; }
+  .barra:not(.menu-aberto) .nav { display: none; }
+  .barra .nav-toggle.nav-toggle { margin-left: auto; border: 0; border-radius: 4px !important; color: #0a1630; background: rgba(10,22,48,.08); }
+  .barra.menu-aberto .nav.nav { left: 0; right: 0; top: calc(100% + 8px); gap: 0; padding: 8px; border: 0; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(4,12,29,.1), 0 24px 48px -16px rgba(4,12,29,.4); max-height: calc(100dvh - 84px); }
+  .barra.menu-aberto .nav a.nav__ligacao:not(.btn):not(.btn) { padding: 13px 14px; border: 0; border-radius: 4px; font: 500 16px/20px "Archivo", sans-serif; letter-spacing: 0; text-transform: uppercase; color: rgba(10,22,48,.86); }
+  .barra.menu-aberto .nav a.nav__ligacao[aria-current]:not(.btn):not(.btn) { font-weight: 500; color: #0a1630; background: rgba(10,22,48,.1); }
+  .barra.menu-aberto .nav a[aria-current]::after { content: none; }
+  .barra.menu-aberto .nav .btn.btn--blue.btn { margin-top: 8px; min-height: 48px; font-size: 16px; }
+}
+
+/* o topo das páginas começa agora atrás da barra: mais espaço em cima do texto */
+.figma .pg-main .pg-topo.pg-topo .pg-topo__in { padding-top: max(calc(min(7.5vw, 144px) + 48px), 144px); }
+.int.figma .pg-main .pg-topo.pg-topo:not(.pg-topo--foto) .pg-topo__in { padding-top: calc(min(5vw, 88px) + 64px); }
+@media (max-width: 900px) {
+  .figma .pg-main .pg-topo.pg-topo .pg-topo__in { padding-top: 184px; }
+  .int.figma .pg-main .pg-topo.pg-topo:not(.pg-topo--foto) .pg-topo__in { padding-top: 104px; }
+}
+/* homepage: o que fica no topo de cada cena desce para baixo da barra */
+.programs--panel.is-stage .programs__inner.programs__inner { padding-top: calc(var(--barra-topo) + var(--barra-alt) + 12px); }
+/* a árvore do percurso, os seus textos e a etiqueta descem para o meio do espaço livre */
+.perc :is(.perc__canvas, .perc__imagens) { translate: 0 36px; }
+.perc .perc__forma.perc__forma { top: calc(7% + 40px); }
+@media (min-width: 901px) { .perc .perc__textos { translate: 0 36px; } }
+@media (max-width: 900px) { .perc .perc__forma.perc__forma { top: 80px; } }
+
+/* ---------- Orientador «Início / Oportunidades / página actual»: por baixo da barra, em todas as páginas menos na inicial ---------- */
+.pg-main .pg-topo__in { position: relative; }
+.pg-main .migalhas.migalhas { position: absolute; left: 24px; right: 24px; top: 92px; margin: 0; font: 400 13px/1.4 Inter, sans-serif; letter-spacing: 0; color: rgba(255,255,255,.75); }
+.migalhas ol { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.migalhas li { display: flex; gap: 10px; flex: none; min-width: 0; }
+.migalhas li + li::before { content: "/"; padding-block: 3px; opacity: .6; }
+.migalhas li:nth-child(n + 3) { flex: 0 1 auto; } /* os nomes compridos encolhem com reticências; o princípio do caminho fica sempre à vista */
+.migalhas li:nth-child(4) { flex-shrink: 0; }
+.migalhas :is(a, span) { display: block; min-width: 0; padding-block: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-main .migalhas.migalhas a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: currentColor; }
+.pg-main .migalhas.migalhas a:hover { color: #fff; }
+.pg-main .migalhas.migalhas a:focus-visible { outline: 2px solid #4a9bff; outline-offset: -1px; }
+.pg-main .migalhas [aria-current] { font-weight: 600; color: #fff; }
+.int.figma .pg-main .pg-topo.pg-topo:not(.pg-topo--foto) .pg-topo__in { padding-top: calc(min(5vw, 88px) + 88px); }
+@media (max-width: 900px) {
+  .pg-main .migalhas.migalhas { top: 84px; }
+  /* telemóvel: nas páginas sem fotografia, os nomes compridos passam para a linha de baixo e empurram o texto */
+  .int.figma .pg-main .pg-topo.pg-topo:not(.pg-topo--foto) .pg-topo__in { padding-top: 84px; }
+  .pg-main .pg-topo:not(.pg-topo--foto) .migalhas.migalhas { position: static; margin-bottom: 28px; }
+  .migalhas ol { flex-wrap: wrap; gap: 0 10px; }
+  .migalhas :is(a, span) { white-space: normal; }
+}
+@media (max-width: 900px) { .pg-main .migalhas.migalhas { left: 20px; right: 20px; } }
+
+/* a descer, depois dos cards que rodam (site.js): a barra sai por cima; ao subir volta. Com o menu aberto
+   ou com o teclado dentro dela, fica sempre à vista */
+.barra .site-header__bar.site-header__bar { transition: background-color .35s, translate .4s cubic-bezier(.22, 1, .36, 1); }
+.barra.escondida:not(.menu-aberto):not(:has(:focus-visible)) .site-header__bar.site-header__bar { translate: -50% calc(-100% - var(--barra-topo) - 44px); }
+@media (prefers-reduced-motion: reduce) { .barra .site-header__bar.site-header__bar { transition: none; } }

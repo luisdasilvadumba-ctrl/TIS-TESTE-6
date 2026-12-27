@@ -32,7 +32,8 @@
     const halves = hero.querySelectorAll(".hero__half");
     const header = document.querySelector(".site-header");
     const impact = media.querySelector(".hero__impact");
-    const parts = [...impact.querySelectorAll(".hero__impact-title span"), impact.querySelector(".hero__impact-lead")];
+    const parts = [impact.querySelector(".hero__olho"), ...impact.querySelectorAll(".hero__impact-title span"), impact.querySelector(".hero__impact-lead"), impact.querySelector(".hero__bilhetes"), impact.querySelector(".hero__accoes")];
+    const passo = (i) => (i ? Math.min(i - 1, 7 - i) : 0); // a linha de cima entra com o título (0); depois 1, 2 e 3 (o bilhete, no fim); os botões entram com o texto (2)
     const img = window.heroViva(media.querySelector(".hero__viva"));
     img.play().catch(() => {});
     const ver = new IntersectionObserver(([e]) => (e.isIntersecting ? img.play().catch(() => {}) : img.pause()));
@@ -64,7 +65,7 @@
       impact.classList.toggle("is-live", auto.copy > 0.9);
       impact.style.setProperty("--shade", ss(seg(auto.copy, 0, 0.5)).toFixed(3));
       parts.forEach((el, i) => {
-        const v = ss(seg(auto.copy, i * 0.14, i * 0.14 + 0.58));
+        const v = ss(seg(auto.copy, passo(i) * 0.14, passo(i) * 0.14 + 0.58));
         el.style.opacity = v.toFixed(3);
         el.style.transform = v < 1 ? `translate3d(0,${((1 - v) * 24).toFixed(1)}px,0)` : "";
         el.style.filter = v < 1 ? `blur(${((1 - v) * 8).toFixed(1)}px)` : "";
@@ -248,12 +249,12 @@
     const M = {};
     const measure = () => {
       M.W = hero.offsetWidth; M.H = hero.offsetHeight;
-      // altura dos cards igual à referência: 66% do ecrã (máx. 680px)
-      M.ch = Math.min(window.innerHeight * 0.66, M.W * 0.98, 680, M.H * 0.86);
-      // largura dos cards: 900px (ou o que couber no ecrã)
-      M.cw = Math.min(900, M.W - 40);
+      // altura dos cards: 70% do ecrã (máx. 740px)
+      M.ch = Math.min(window.innerHeight * 0.7, M.W * 0.98, 740, M.H * 0.86);
+      // largura dos cards: 980px (ou o que couber no ecrã)
+      M.cw = Math.min(980, M.W - 32);
       // proporção do card do Figma (927×509); no telemóvel fica mais alto, para o texto caber
-      M.ch = Math.min(M.ch, Math.max(M.cw * (509 / 927), 420));
+      M.ch = Math.min(M.ch, Math.max(M.cw * (509 / 927), 450));
       // perspetiva proporcional à largura do card: o prisma mantém a profundidade do vídeo de
       // referência e os cards do lado veem-se de frente enquanto rodam
       M.P = 1500; // perspetiva da referência
@@ -275,14 +276,15 @@
     let faded = false; // a foto do hero já começou a desaparecer (2.ª fase)
     // Textos de impacto por cima da foto: entram um a um (sobem e ganham nitidez) quando a foto acaba de abrir
     const impact = media.querySelector(".hero__impact");
-    const impactParts = [...impact.querySelectorAll(".hero__impact-title span"), impact.querySelector(".hero__impact-lead")];
+    const impactParts = [impact.querySelector(".hero__olho"), ...impact.querySelectorAll(".hero__impact-title span"), impact.querySelector(".hero__impact-lead"), impact.querySelector(".hero__bilhetes"), impact.querySelector(".hero__accoes")];
+    const passo = (i) => (i ? Math.min(i - 1, 7 - i) : 0); // a linha de cima entra com o título (0); depois 1, 2 e 3 (o bilhete, no fim); os botões entram com o texto (2)
     let cIn = 0, cOut = 0;
     const renderCopy = () => {
       impact.style.visibility = cIn > 0 && cOut < 1 ? "visible" : "hidden";
       impact.classList.toggle("is-live", cIn > 0.9 && cOut < 0.1);
       impact.style.setProperty("--shade", (ss(seg(cIn, 0, 0.5)) * (1 - cOut)).toFixed(3));
       impactParts.forEach((el, i) => {
-        const v = ss(seg(cIn, i * 0.14, i * 0.14 + 0.58));
+        const v = ss(seg(cIn, passo(i) * 0.14, passo(i) * 0.14 + 0.58));
         const blur = (1 - v) * 14 + cOut * 14;
         el.style.opacity = (v * (1 - cOut)).toFixed(3);
         el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : "none";
@@ -442,7 +444,7 @@
         const pre = document.createElement("link"); // a página de destino vai carregando enquanto a foto cresce
         pre.rel = "prefetch"; pre.href = href; document.head.appendChild(pre);
       }
-      const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 80;
+      const hh = 0; // a barra flutua: o cabeçalho das páginas começa no cimo do ecrã
       const H = Math.min(640, window.innerHeight - hh);
       const caixa = document.createElement("div");
       caixa.style.cssText = `position:fixed;inset:0;z-index:40;pointer-events:none;`;
@@ -455,6 +457,9 @@
       clone.querySelector(".card__img").style.setProperty("--sem-borrao", "1");
       const sombra = document.createElement("div");
       sombra.style.cssText = "position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(4,12,29,.82) 0%,rgba(4,12,29,.45) 50%,rgba(4,12,29,.08) 100%)";
+      // o cabeçalho de destino tem outra fotografia: aparece por cima enquanto o card cresce
+      const topo = [["card--1", "card-figma/incubadora-topo", "84%"], ["card--2", "fotos/prog-topo", "55%"], ["card--3", "fotos/oport-topo", "25%"]].find(([k]) => c.classList.contains(k));
+      if (topo) sombra.style.background = `linear-gradient(76.07deg,#0a1630 .27%,rgba(10,22,48,.645) 37.1%,rgba(10,22,48,0) 80.83%),url(assets/${topo[1]}.jpg) 50% ${topo[2]}/cover no-repeat`;
       if (c.classList.contains("card--5")) sombra.style.background = "none";
       clone.appendChild(sombra);
       caixa.append(papel, clone);
@@ -462,8 +467,6 @@
       cobertura = caixa;
       const fora = clone.querySelectorAll(".card__body, .card__shade, .card__deco");
       const tl = gsap.timeline({ onComplete: () => { window.location.href = href; } });
-      // a foto assenta no enquadramento do cabeçalho de destino (o de Programas é um pouco mais alto)
-      if (c.classList.contains("card--2")) tl.to(clone.querySelector(".card__img"), { backgroundPosition: "50% 72%", duration: DUR, ease: "power2.inOut" }, 0);
       tl.to(clone, { left: 0, top: hh, width: window.innerWidth, height: H, borderRadius: 0, duration: DUR, ease: "power2.inOut" }, 0)
         .to(fora, { opacity: 0, duration: 0.16, ease: "power1.out" }, 0) // o rodapé do card (sombra, pontos, texto) sairia esticado se ficasse enquanto cresce
         .to(sombra, { opacity: 1, duration: DUR * 0.7, ease: "sine.inOut" }, DUR * 0.2)
@@ -609,9 +612,7 @@
   };
   mm.add("(prefers-reduced-motion: no-preference)", () => {
     const undo = [
-      sweepOnScroll(document.getElementById("call-title"), true),
-      sweepOnScroll(document.getElementById("impact-title")),
-      sweepOnScroll(document.getElementById("partners-title")),
+      sweepOnScroll(document.getElementById("call-title")),
       sweepOnScroll(document.getElementById("footer-title"), true),
     ];
     return () => undo.forEach((u) => u());
@@ -733,6 +734,29 @@
       .to({}, { duration: 0.6 }, 12.2);
     tl.shiftChildren(ESPERA, false, 0.44); // adia tudo a partir da entrada dos painéis (0,45)
 
+    // Teclado: o foco pode chegar a uma ligação de um painel que ainda não entrou (ou já saiu). O scroll vai então
+    // ao momento em que esse painel está à vista. Com o rato não acontece nada (:focus-visible).
+    const momento = (el) => { // [momento da cena, folga dentro da qual já se vê bem]
+      if (progSec.contains(el)) return [12.5, 0.3];
+      if (track.contains(el)) return [1.65, 0.2];
+      const bloco = el.closest(".perc__bloco");
+      if (!bloco || !window.percurso) return null;
+      const i = [...bloco.parentElement.children].indexOf(bloco);
+      return [4.3 + window.percurso.avancoDe(i) * 6.4, 0.2];
+    };
+    const aoFocar = (e) => {
+      const m = e.target.matches(":focus-visible") && momento(e.target);
+      if (!m) return;
+      requestAnimationFrame(() => { // depois do scroll que o próprio navegador faz ao dar o foco
+        const st = tl.scrollTrigger;
+        const porTempo = (st.end - st.start) / tl.duration();
+        const y = st.start + (m[0] + ESPERA) * porTempo;
+        if (Math.abs(window.scrollY - y) <= m[1] * porTempo) return;
+        if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+      });
+    };
+    section.addEventListener("focusin", aoFocar);
+
     // Quando a secção deixa de estar fixa e começa a subir, o conteúdo esbate-se e desfoca-se
     // à medida que sobe, para não se misturar com a secção que chega por baixo
     const progInner = progSec.querySelector(".programs__inner");
@@ -747,6 +771,7 @@
     });
 
     return () => {
+      section.removeEventListener("focusin", aoFocar);
       if (window.percurso) window.percurso.posicao = undefined;
       saida.scrollTrigger && saida.scrollTrigger.kill(); saida.kill();
       gsap.set(progInner, { clearProps: "opacity,filter" });
@@ -773,25 +798,11 @@
     });
   });
 
-  // Entrada suave da secção "Impacto e confiança" (cartão e linhas, em cascata)
-  mm.add("(prefers-reduced-motion: no-preference)", () => {
-    gsap.from(".impact [data-reveal]", {
-      y: 32, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.1,
-      scrollTrigger: { trigger: ".impact__body", start: "top 78%", once: true },
-    });
-  });
-
-  // Entradas suaves das secções "Programas" (só no telemóvel) e "Empresas e parceiros"
+  // Entradas suaves da secção "Programas" (só no telemóvel)
   mm.add("(max-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
     gsap.from(".programs [data-reveal]", {
       y: 36, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.12,
       scrollTrigger: { trigger: ".programs__grid", start: "top 80%", once: true },
-    });
-  });
-  mm.add("(prefers-reduced-motion: no-preference)", () => {
-    gsap.from(".partners [data-reveal]", {
-      y: 32, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.1,
-      scrollTrigger: { trigger: ".partners__inner", start: "top 70%", once: true },
     });
   });
 
