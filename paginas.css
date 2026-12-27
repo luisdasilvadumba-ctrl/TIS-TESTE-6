@@ -643,20 +643,27 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .pr__cab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30%); gap: 16px 48px; align-items: end; margin-bottom: 56px; }
 .pg-main .pr__cab h2 { margin: 0; max-width: 16em; font-family: Outfit, sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 52px); line-height: 1.22; letter-spacing: -.37px; text-transform: uppercase; color: #0a1630; }
 .pg-main .pr__cab p { margin: 0 0 .5em; font-size: 16px; line-height: 1.5; color: rgba(10,22,48,.7); }
-.pr__lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; background: #fff; }
-.pr__lista li { display: flex; flex-direction: column; min-height: 340px; padding: 44px 36px 48px; }
-.pr__lista li + li { border-left: 1px solid rgba(10,22,48,.16); }
-.pr__n, .pr__tipo { font-family: "JetBrains Mono", monospace; line-height: 1.3; color: #1a5fd4; }
-.pr__n { margin-bottom: 72px; font-size: 14px; }
-.pg-main .pr__lista h3 { margin: 0 0 12px; font-family: Outfit, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.2; letter-spacing: -.37px; text-transform: uppercase; color: #0a1630; }
-.pg-main .pr__lista p { margin: 0 0 24px; font-size: 14px; line-height: 1.5; color: rgba(10,22,48,.7); }
-.pr__tipo { margin-top: auto; font-size: 12px; text-transform: uppercase; }
+.pr__corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px); }
+.pr__painel { display: flex; flex-direction: column; align-items: flex-start; min-height: 420px; padding: 48px; border-radius: 6px; color: #fff; /* o gradiente da faixa de fecho */
+  background: radial-gradient(46% 62% at 103% 18%, rgba(92,166,255,.95), rgba(48,140,255,.6) 38%, rgba(48,140,255,0) 100%), radial-gradient(42% 66% at -6% 62%, rgba(48,140,255,.55), rgba(48,140,255,0) 100%), radial-gradient(55% 46% at 72% 108%, rgba(48,140,255,.5), rgba(48,140,255,0) 100%), linear-gradient(176deg, #040c1d 0%, #07193a 24%, #0b2a63 52%, #081c42 78%, #040c1d 100%); }
+.pg-main .pr .pr__painel .pr__frase { margin: auto 0 32px; padding-top: 48px; max-width: 15em; font-family: Outfit, sans-serif !important; font-weight: 600; font-size: 26px; line-height: 1.25; letter-spacing: -.37px; text-transform: uppercase; text-wrap: balance; color: #fff; }
+.pg-main .pr .pr__btn { border: 1px solid rgba(255,255,255,.7); background: none; box-shadow: none; color: #fff; }
+.pg-main .pr .pr__btn:hover { background: #fff; color: #0a1630; }
+.pg-main .pr .pr__btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.pr__lista { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.pr__lista li { flex: 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; padding: 26px 0; border-bottom: 1px solid rgba(10,22,48,.18); }
+.pr__n { font-family: "JetBrains Mono", monospace; font-size: 14px; line-height: 1.3; color: #1a5fd4; }
+.pg-main .pr.pr .pr__lista h3 { margin: 0 0 8px; font-family: Outfit, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.2; letter-spacing: -.37px; text-transform: uppercase; color: #0a1630; }
+.pg-main .pr.pr .pr__lista p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(10,22,48,.7); }
 @media (min-width: 1001px) and (max-width: 1799px) { .pg-main .pg-sec__in.pr { max-width: calc(var(--util) + 48px); } .pg-main .pr__cab h2 { font-size: clamp(30px, 2.8vw, 40px); } }
 @media (min-width: 1537px) and (max-width: 1799px) { .pg-main .pr__cab h2 { font-size: 45px; } }
 @media (max-width: 900px) {
   .pr__cab { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; }
-  .pr__lista { grid-template-columns: minmax(0, 1fr); }
-  .pr__lista li { min-height: 0; padding: 28px 24px 32px; }
-  .pr__lista li + li { border-left: 0; border-top: 1px solid rgba(10,22,48,.16); }
-  .pr__n { margin-bottom: 32px; }
+  .pr__corpo { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pr__painel { min-height: 320px; padding: 28px 24px; }
+  .pr__lista li { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
+  .pr__n { padding-top: 7px; }
+  .pg-main .pr.pr .pr__lista h3 { font-size: clamp(20px, 6vw, 26px); }
 }
+/* Incubadora: as prioridades continuam o azul do percurso, como uma só secção */
+.fg + .pg-sec.pg-sec { background: #edf2fa; }

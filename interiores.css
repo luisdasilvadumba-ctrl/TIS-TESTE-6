@@ -207,7 +207,10 @@
 .int .pg-main .form h2 { font-size: clamp(24px, 2.2vw, 34px); }
 
 /* ---------- Empresas e parceiros: as quatro portas ---------- */
-.int .pg-main .on__in { max-width: var(--largura); padding-block: var(--passo); }
+.int .pg-main .on__in { max-width: var(--largura); }
+.int .pg-main .on:not(.on--linha) .on__in { padding-block: var(--passo); }
+.int .pg-main .on--linha .on__cab h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.16; }
+.int .pg-main .on--linha .on__cab .on__extra { font-size: 16px; color: var(--suave); }
 
 .int .pg-main .i-extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 20px; margin: 24px 0 0; font-size: var(--txt); color: var(--suave); }
 
@@ -321,3 +324,23 @@
   .pn__item .pn__texto > * { width: auto; opacity: 1; translate: none; transition: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pn__item, .pn__item a::after, .pn__curto, .pn__item.activa .pn__curto, .pn__texto > *, .pn__ir .ico { transition: none; } }
+
+/* ---------- «Formas de colaborar» deitada: o título grande, como «Por onde quer começar?», e as quatro opções correm para a esquerda com o scroll.
+   site.js junta .on--deitada a partir de 1001px de largura e 600px de altura; sem isso fica a versão vertical. */
+.int .pg-main .on--corre .eyebrow.eyebrow { display: flex; align-items: center; gap: 17px; margin: 0 0 18px; font-family: Archivo, sans-serif; font-weight: 300; font-size: 16px; line-height: 1.3; letter-spacing: .037em; text-transform: lowercase; color: #1259d9; }
+.on--deitada { overflow: clip; }
+.int .pg-main .on--deitada .on__in { --foto: min(540px, calc((100svh - 400px) * 16 / 9)); position: sticky; top: 0; box-sizing: border-box; display: flex; align-items: center; gap: 120px; width: max-content; max-width: none; height: 100vh; height: 100svh; padding: 64px calc((100vw - var(--largura) + 48px) / 2) 24px; will-change: transform; }
+.int .pg-main .on--deitada .on__cab { position: static; flex: none; align-self: center; min-height: 0; padding: 0; }
+.int .pg-main .on--deitada .on__cab .eyebrow.eyebrow { max-width: none; margin: 0 0 20px; font-size: 23px; }
+.int .pg-main .on--linha.on--deitada .on__cab h2 { max-width: none; font-family: Archivo, sans-serif; font-size: 112px; line-height: .95; letter-spacing: -.035em; white-space: nowrap; }
+.int .pg-main .on--deitada .on__cab p { max-width: 631px; margin: 40px 0 0; font-size: 20px; line-height: 1.4; }
+.int .pg-main .on--deitada .on__cab .on__extra { margin-top: 20px; }
+.on--deitada .ln { display: flex; flex: none; gap: 72px; }
+.on--deitada .ln::before, .on--deitada .ln::after { top: calc(var(--bola) / 2); bottom: auto; left: -96px; right: 0; width: auto; height: 1px; }
+.on--deitada .ln::before { background: repeating-linear-gradient(90deg, rgba(10,22,48,.32) 0 3px, transparent 3px 6px); -webkit-mask: linear-gradient(90deg, transparent, #000 96px calc(100% - 120px), transparent); mask: linear-gradient(90deg, transparent, #000 96px calc(100% - 120px), transparent); }
+.on--deitada .ln::after { height: 2px; margin-top: -.5px; background: linear-gradient(90deg, rgba(48,140,255,0), #308cff 96px calc(100% - 120px), rgba(48,140,255,0)); clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0); }
+.on--deitada .ln .ln__item.ln__item { flex: none; width: var(--foto); min-height: 0; padding: calc(var(--bola) + 28px) 0 0; }
+.on--deitada .ln__n { left: 0; }
+.int .pg-main .on--deitada .ln__item h3 { margin-top: 28px; }
+.int .pg-main .on--deitada .ln__item p { max-width: 420px; margin-top: 10px; }
+@media (max-height: 760px) { .int .pg-main .on--linha.on--deitada .on__cab h2 { font-size: 96px; } .int .pg-main .on--deitada .on__cab p { margin-top: 28px; font-size: 18px; } }
