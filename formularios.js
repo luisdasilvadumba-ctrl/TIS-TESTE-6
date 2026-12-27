@@ -70,7 +70,7 @@
       const h = document.createElement('h3');
       h.textContent = fs.querySelector('legend').textContent;
       const editar = document.createElement('button');
-      editar.type = 'button'; editar.className = 'editar'; editar.textContent = 'Editar';
+      editar.type = 'button'; editar.className = 'editar caixa'; editar.innerHTML = 'Editar<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
       editar.setAttribute('aria-label', 'Editar ' + h.textContent);
       editar.addEventListener('click', () => ir(i));
       topo.append(h, editar);

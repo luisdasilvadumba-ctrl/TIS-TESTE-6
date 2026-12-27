@@ -17,9 +17,9 @@
   <script>try{if(sessionStorage.getItem("tis-volta-go")){var g=JSON.parse(sessionStorage.getItem("tis-volta")),r=document.documentElement,s=r.style;if(g&&g.rect){r.classList.add("volta");s.setProperty("--v-l",g.rect[0]+"px");s.setProperty("--v-t",g.rect[1]+"px");s.setProperty("--v-w",g.rect[2]+"px");s.setProperty("--v-h",g.rect[3]+"px");s.setProperty("--v-bg",g.bg);s.setProperty("--v-pos",g.pos);s.setProperty("--v-sombra",g.sombra?"linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)":"linear-gradient(transparent,transparent)")}}}catch(e){}</script>
   <script>/* Todos os computadores recebem a página completa. Só para testar: ?qualidade=leve ou ?qualidade=minimo */(function(){var n="normal",q=new URLSearchParams(location.search).get("qualidade");if(q==="leve"||q==="minimo")n=q;window.__nivel=n;document.documentElement.classList.add("q-"+n);document.documentElement.classList.toggle("parado",n==="minimo"||matchMedia("(prefers-reduced-motion: reduce)").matches)/* sem JavaScript fica "parado" */})()</script>
     <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(window.__nivel!=="minimo"&&!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
-<link rel="stylesheet" href="style.css?v=289">
-  <link rel="stylesheet" href="percurso/percurso.css?v=57">
-  <link rel="stylesheet" href="paginas.css?v=118">
+<link rel="stylesheet" href="style.css?v=294">
+  <link rel="stylesheet" href="percurso/percurso.css?v=58">
+  <link rel="stylesheet" href="paginas.css?v=139">
   <link rel="stylesheet" href="barra.css?v=20">
 </head>
 <body>
@@ -177,7 +177,7 @@
         <article class="path path--1">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><span class="path__n">01</span><span class="path__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/></svg></span></div>
+            <div class="path__top"><span class="path__n">01</span></div>
             <h3>Tenho uma startup</h3>
             <p>Tem uma ideia ou já um produto? Veja em que programa pode entrar.</p>
             <a class="link" href="programas/">Comparar os programas <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -186,7 +186,7 @@
         <article class="path path--2">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><span class="path__n">02</span><span class="path__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg></span></div>
+            <div class="path__top"><span class="path__n">02</span></div>
             <h3>Tenho um desafio</h3>
             <p>Há um problema que lhe custa tempo ou dinheiro? Conte-o e procuramos quem o resolva. É uma PME? <a href="parcerias/propor/?tipo=pme">Peça uma solução digital</a>.</p>
             <a class="link" href="parcerias/propor/?tipo=desafio">Propor um desafio <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -195,7 +195,7 @@
         <article class="path path--3">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><span class="path__n">03</span><span class="path__icon"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.1-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg></span></div>
+            <div class="path__top"><span class="path__n">03</span></div>
             <h3>Quero apoiar</h3>
             <p>Partilhe talento, mentoria ou patrocínio, ou acolha uma incubação nas suas instalações.</p>
             <a class="link" href="parcerias/">Escolher como apoiar <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

@@ -227,7 +227,6 @@
   let agora = null, pedido = 0;
   const desenha = () => {
     pedido = 0;
-    if (lista.closest('.on--deitada')) { agora = null; return; } // deitada, quem pinta é o bloco seguinte
     const caixa = lista.getBoundingClientRect();
     const traco = getComputedStyle(lista, '::before');
     const cima = parseFloat(traco.top), alto = caixa.height - cima - parseFloat(traco.bottom);
@@ -244,44 +243,6 @@
   addEventListener('scroll', pede, { passive: true });
   addEventListener('resize', pede);
   desenha();
-})();
-
-/* «Formas de colaborar»: a secção prende-se ao ecrã e o scroll vertical leva a faixa para a esquerda.
-   A linha pinta-se a partir do meio do ecrã e chega ao fim com a última opção. */
-(() => {
-  const secao = document.querySelector('.on--corre');
-  if (!secao) return;
-  const faixa = secao.querySelector('.on__in'), lista = secao.querySelector('.ln'), itens = [...lista.children];
-  const cabe = matchMedia('(min-width: 1001px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
-  let curso = 0, pedido = 0;
-  const desenha = () => {
-    pedido = 0;
-    if (!cabe.matches) return;
-    const p = Math.min(1, Math.max(0, -secao.getBoundingClientRect().top / curso));
-    faixa.style.transform = `translate3d(${(-p * curso).toFixed(2)}px, 0, 0)`;
-    const caixa = lista.getBoundingClientRect(), antes = 96; // a linha começa 96px antes da primeira opção
-    const ponta = innerWidth * (0.5 + 0.5 * p) - caixa.left;
-    lista.style.setProperty('--p', Math.min(1, Math.max(0, (ponta + antes) / (caixa.width + antes))).toFixed(5));
-    itens.forEach((el) => el.classList.toggle('acesa', ponta >= el.offsetLeft));
-  };
-  const pede = () => { pedido ||= requestAnimationFrame(desenha); };
-  const mede = () => {
-    secao.classList.toggle('on--deitada', cabe.matches);
-    if (!cabe.matches) { secao.style.height = faixa.style.transform = ''; return; }
-    curso = Math.max(1, faixa.offsetWidth - secao.clientWidth);
-    secao.style.height = `${Math.round(innerHeight * 1.15 + curso)}px`; // 15% do ecrã parado no fim, antes de seguir
-    desenha();
-  };
-  addEventListener('scroll', pede, { passive: true });
-  addEventListener('resize', mede);
-  document.fonts?.ready.then(mede);
-  mede();
-  // com o teclado, a opção escolhida vem para o centro do ecrã
-  itens.forEach((el) => el.addEventListener('focusin', (e) => {
-    if (!cabe.matches || !e.target.matches(':focus-visible')) return;
-    const x = lista.offsetLeft + el.offsetLeft + el.offsetWidth / 2 - innerWidth / 2;
-    scrollTo({ top: secao.getBoundingClientRect().top + scrollY + Math.min(curso, Math.max(0, x)), behavior: 'instant' });
-  }));
 })();
 
 /* Fases em pilha: enquanto o cartão seguinte sobe (a altura de um cartão no ecrã), o que vai ficando tapado encolhe e desfoca. */

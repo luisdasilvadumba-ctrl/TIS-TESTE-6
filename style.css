@@ -177,18 +177,16 @@ h1, h2, h3, p { margin: 0; }
 .path--3 { background: var(--grad-blue); color: #fff; }
 .path__photo { position: relative; flex: 0 0 56%; overflow: hidden; }
 .path__photo i { position: absolute; inset: 0 -15%; background-repeat: no-repeat; background-size: cover; will-change: transform; }
-.path--1 .path__photo i { background-image: url(assets/fotos/pi-startup.jpg); background-position: 90% 50%; }
-.path--2 .path__photo i { background-image: url(assets/fotos/pi-problema.jpg); background-position: 100% 50%; }
-.path--3 .path__photo i { background-image: url(assets/fotos/pi-parceiro.jpg); background-position: 92% 50%; }
+.path--1 .path__photo i { background-image: url(assets/card-figma/startup-equipa.jpg); background-position: 45% 30%; }
+.path--2 .path__photo i { background-image: url(assets/card-figma/solucao.jpg?v=3); background-position: 62% 45%; }
+.path--3 .path__photo i { background-image: url(assets/card-figma/parceiro.jpg); background-position: 52% 25%; }
 /* as três fotos à mesma escala: cada uma enche a altura do seu painel, sem margem extra nem paralaxe */
 .paths .path__photo i { inset: 0; transform: none !important; }
 .path__body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 24px 28px 30px; min-height: 0; }
-.path__top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+.path__top { width: 100%; margin-bottom: 14px; }
 .path__n { font-family: var(--mono); font-size: .72rem; opacity: .7; }
-.path__icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); color: inherit; }
-.path--3 .path__icon { background: rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
 .path h3 { margin-top: auto; font-weight: 300; font-size: clamp(1.7rem, 2.6vw, 2.5rem); letter-spacing: -.035em; line-height: 1.1; }
-.path p { margin-top: .8rem; font-size: .92rem; line-height: 1.6; max-width: 30ch; opacity: .85; }
+.path p { margin-top: 16px; font-size: 16px; line-height: 1.55; max-width: 440px; text-wrap: pretty; opacity: .9; }
 .link { margin-top: 1.1rem; display: inline-flex; align-items: center; gap: .6rem; font-size: .8rem; font-weight: 700; color: var(--sky); }
 .path--3 .link { color: #fff; }
 .link .ico { transition: transform .25s ease; }
@@ -393,8 +391,7 @@ h1, h2, h3, p { margin: 0; }
 /* "Qual é o seu próximo passo?": fonte, tamanhos e disposição do Figma (quadro de 1920 px) */
 .paths__head { gap: 0; font-family: "Archivo", sans-serif; }
 .paths__head > div { display: flex; flex-direction: column; align-items: flex-start; }
-.paths__head .eyebrow { display: flex; align-items: center; gap: 1.1em; margin: 0 0 .9em; font-family: "Archivo", sans-serif; font-weight: 300; font-size: clamp(14px, 1.33vw, 25.6px); letter-spacing: .037em; text-transform: lowercase; }
-.paths__head .eyebrow::before { content: ""; flex: none; width: 1.6em; height: .44em; background: radial-gradient(circle closest-side, #006ffd 96%, transparent) left / .44em .44em no-repeat, radial-gradient(circle closest-side, #006ffd 96%, transparent) right / .44em .44em no-repeat, linear-gradient(#006ffd, #006ffd) center / 80% .2em no-repeat; }
+.paths__head .eyebrow { margin: 0 0 18px; }
 .paths__head h2 { font-family: "Archivo", sans-serif; font-weight: 600; font-size: clamp(52px, 8.1vw, 116px); line-height: .95; letter-spacing: -.035em; text-transform: uppercase; }
 .paths__head .paths__intro { align-self: flex-start; margin: auto 0 0 54.8%; max-width: 22.5em; font-weight: 300; font-size: clamp(16px, 1.46vw, 28px); line-height: 1.302; letter-spacing: .043em; text-transform: lowercase; }
 @media (max-width: 900px) {
@@ -593,8 +590,7 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 .programs .program__facts dd, .programs.is-stage .program__facts dd { margin: 0; text-wrap: balance; }
 
 /* Hero: duas palavras por cima do título, com o mesmo traço das outras secções */
-.hero__impact .hero__olho { margin: 0; font-family: "Archivo", sans-serif; font-size: clamp(14px, 1.18vw, 20px); font-weight: 400; letter-spacing: .03em; text-transform: none !important; color: #fff !important; }
-.hero__impact .hero__olho::before { filter: brightness(0) invert(1); }
+.hero__impact .hero__olho { margin: 0; }
 .hero__olho + .hero__impact-title { margin-top: 10px; }
 
 /* a Hero, a navbar e o rodapé acabam nas mesmas linhas que o conteúdo central, fora dos portáteis */
@@ -626,3 +622,9 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 /* a cedilha de «começar» não fica cortada */
 :is(#paths-title, #reveal-title) .line { padding-bottom: 0; margin-bottom: -.24em; }
 :is(#paths-title, #reveal-title) .line > span { padding-bottom: .24em; }
+/* os três cartões lado a lado: títulos todos à mesma altura, textos a começar na mesma linha e links alinhados em baixo */
+@media (min-width: 901px) {
+  .path .path__body { padding: clamp(24px, 2.2vw, 40px); }
+  .path .path__body h3 { margin-top: clamp(16px, calc(9vh - 40px), 56px); }
+  .path .path__body .link { margin-top: auto; padding-top: 14px; }
+}
