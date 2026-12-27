@@ -65,7 +65,7 @@
 .int .pg-main .pg-topo { background-color: #0a1630; }
 .int .pg-main .pg-topo--foto { background-size: cover; background-repeat: no-repeat; background-position: 50% 50%; }
 .int .pg-main .pg-topo--programas { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/prog-topo.jpg?v=2); background-position: 50% 55%; }
-.int .pg-main .pg-topo--oportunidades { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/oport-topo.jpg?v=2); background-position: 50% 25%; }
+.int .pg-main .pg-topo--oportunidades { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/oport-topo.jpg?v=3); background-position: 50% 25%; }
 .int .pg-main .pg-topo--impacto { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/impacto-topo.jpg?v=2); background-position: 50% 20%; }
 .int .pg-main .pg-topo--incubacao { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/prog-incubacao.jpg?v=2); background-position: 50% 0; }
 .int .pg-main .pg-topo--contactos { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/contactos-topo.jpg?v=2); background-position: 50% 35%; }
@@ -229,7 +229,7 @@
 @media (max-width: 900px) {
   .int .pg-main .pg-topo--foto.pg-topo--foto { background-position: 80% 50%; }
   .int .pg-main .pg-topo--programas { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/prog-topo.jpg?v=2); }
-  .int .pg-main .pg-topo--oportunidades { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/oport-topo.jpg?v=2); }
+  .int .pg-main .pg-topo--oportunidades { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/oport-topo.jpg?v=3); background-position: 100% 25%; }
   .int .pg-main .pg-topo--impacto { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/impacto-topo.jpg?v=2); }
   .int .pg-main .pg-topo--incubacao { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/prog-incubacao.jpg?v=2); }
   .int .pg-main .pg-topo--contactos { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/contactos-topo.jpg?v=2); }

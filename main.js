@@ -459,8 +459,8 @@
       const sombra = document.createElement("div");
       sombra.style.cssText = "position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(4,12,29,.82) 0%,rgba(4,12,29,.45) 50%,rgba(4,12,29,.08) 100%)";
       // o cabeçalho de destino tem outra fotografia: aparece por cima enquanto o card cresce
-      const topo = [["card--1", "card-figma/incubadora-topo", "84%"], ["card--2", "fotos/prog-topo", "55%"], ["card--3", "fotos/oport-topo", "25%"]].find(([k]) => c.classList.contains(k));
-      if (topo) sombra.style.background = `linear-gradient(76.07deg,#0a1630 .27%,rgba(10,22,48,.645) 37.1%,rgba(10,22,48,0) 80.83%),url(assets/${topo[1]}.jpg${topo[1].startsWith("fotos") ? "?v=2" : ""}) 50% ${topo[2]}/cover no-repeat`;
+      const topo = [["card--1", "card-figma/incubadora-topo", "84%"], ["card--2", "fotos/prog-topo", "55%"], ["card--3", "fotos/oport-topo", "25%", 3]].find(([k]) => c.classList.contains(k));
+      if (topo) sombra.style.background = `linear-gradient(76.07deg,#0a1630 .27%,rgba(10,22,48,.645) 37.1%,rgba(10,22,48,0) 80.83%),url(assets/${topo[1]}.jpg${topo[1].startsWith("fotos") ? "?v=" + (topo[3] || 2) : ""}) 50% ${topo[2]}/cover no-repeat`;
       if (c.classList.contains("card--5")) sombra.style.background = "none";
       clone.appendChild(sombra);
       caixa.append(papel, clone);
