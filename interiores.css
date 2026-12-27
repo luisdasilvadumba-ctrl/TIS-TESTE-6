@@ -64,9 +64,9 @@
 /* ---------- topo: igual ao da Incubadora ---------- */
 .int .pg-main .pg-topo { background-color: #0a1630; }
 .int .pg-main .pg-topo--foto { background-size: cover; background-repeat: no-repeat; background-position: 50% 50%; }
-.int .pg-main .pg-topo--programas { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/prog-topo.jpg?v=2); background-position: 50% 55%; }
+.int .pg-main .pg-topo--programas { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/prog-topo.jpg?v=3); background-position: 50% 46%; }
 .int .pg-main .pg-topo--oportunidades { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/oport-topo.jpg?v=3); background-position: 50% 25%; }
-.int .pg-main .pg-topo--impacto { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/impacto-topo.jpg?v=2); background-position: 50% 20%; }
+.int .pg-main .pg-topo--impacto { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/impacto-topo.jpg?v=3); background-position: 50% 20%; }
 .int .pg-main .pg-topo--incubacao { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/prog-incubacao.jpg?v=2); background-position: 50% 0; }
 .int .pg-main .pg-topo--contactos { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/contactos-topo.jpg?v=2); background-position: 50% 35%; }
 .int .pg-main .pg-topo--fast-track { background-image: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/prog-fast-track.jpg?v=2); background-position: 50% 40%; }
@@ -74,7 +74,7 @@
 @media (min-width: 1800px) { .int .pg-main .pg-topo--incubacao { background-image: linear-gradient(90deg, #0a1630 32%, rgba(10,22,48,.62) 52%, rgba(10,22,48,0) 82%), url(assets/fotos/prog-incubacao.jpg?v=2); background-size: 100% 100%, 70% auto; background-position: 0 0, 100% 9%; } }
 /* Empresas e parceiros: começa no degradé do cartão da homepage e a fotografia aparece por cima */
 .int .pg-main .pg-topo--parcerias { background-image: radial-gradient(46% 62% at 103% 18%, rgba(92,166,255,.95), rgba(48,140,255,.6) 38%, rgba(48,140,255,0) 100%), linear-gradient(176deg, #040c1d 0%, #07193a 24%, #0b2a63 52%, #081c42 78%, #040c1d 100%); }
-.int .pg-main .pg-topo--parcerias::before { content: ""; display: block; inset: 0; width: auto; height: auto; transform: none; border-radius: 0; filter: none; background: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/parc-topo.jpg?v=2) 50% 35% / cover no-repeat; animation: i-foto 1s .1s both ease-out; }
+.int .pg-main .pg-topo--parcerias::before { content: ""; display: block; inset: 0; width: auto; height: auto; transform: none; border-radius: 0; filter: none; background: linear-gradient(76.07deg, #0a1630 .27%, rgba(10,22,48,.645) 37.1%, rgba(10,22,48,0) 80.83%), url(assets/fotos/parc-topo.jpg?v=3) 50% 35% / cover no-repeat; animation: i-foto 1s .1s both ease-out; }
 @keyframes i-foto { from { opacity: 0; } }
 .int .pg-main .pg-topo .estado { margin-top: 24px; }
 .int .pg-main .pg-topo .factos { display: flex; flex-wrap: wrap; gap: 14px 48px; margin-top: 28px; font-family: Inter, sans-serif; }
@@ -228,13 +228,13 @@
 }
 @media (max-width: 900px) {
   .int .pg-main .pg-topo--foto.pg-topo--foto { background-position: 80% 50%; }
-  .int .pg-main .pg-topo--programas { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/prog-topo.jpg?v=2); }
+  .int .pg-main .pg-topo--programas { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/prog-topo.jpg?v=3); }
   .int .pg-main .pg-topo--oportunidades { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/oport-topo.jpg?v=3); background-position: 100% 25%; }
-  .int .pg-main .pg-topo--impacto { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/impacto-topo.jpg?v=2); }
+  .int .pg-main .pg-topo--impacto { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/impacto-topo.jpg?v=3); }
   .int .pg-main .pg-topo--incubacao { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/prog-incubacao.jpg?v=2); }
   .int .pg-main .pg-topo--contactos { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/contactos-topo.jpg?v=2); }
   .int .pg-main .pg-topo--fast-track { background-image: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/prog-fast-track.jpg?v=2); }
-  .int .pg-main .pg-topo--parcerias::before { background: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/parc-topo.jpg?v=2) 80% 50% / cover no-repeat; }
+  .int .pg-main .pg-topo--parcerias::before { background: linear-gradient(180deg, rgba(10,22,48,.25), rgba(10,22,48,.85) 55%), url(assets/fotos/parc-topo.jpg?v=3) 80% 50% / cover no-repeat; }
   .int .pg-main .pg-topo:not(.pg-topo--foto) .pg-topo__in { padding-block: 48px; }
   .int .pg-main .btn { max-width: 100%; white-space: normal; text-align: center; }
   .i-cab { grid-template-columns: minmax(0, 1fr); padding-bottom: 24px; }
@@ -328,4 +328,10 @@
   .int .pg-main .chamada > .seta { margin-top: 12px; margin-bottom: 30px; }
   .int .pg-main .chamada .chamada__meta { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 28px 24px 32px; background: repeating-linear-gradient(90deg, #aab6ca 0 6px, #0000 6px 12px) 50% 0 / calc(100% - 2 * var(--boca) - 12px) 2px no-repeat, var(--papel); -webkit-mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 50% 100%, #0000 94%, #000) 50% 0 / 16px 100% round; -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--boca) at 0 0, #0000 97%, #000), radial-gradient(circle var(--boca) at 100% 0, #0000 97%, #000), radial-gradient(circle 4px at 50% 100%, #0000 94%, #000) 50% 0 / 16px 100% round; mask-composite: intersect; }
   .int .pg-main .chamada .chamada__meta::after { content: ""; position: static; width: auto; height: 56px; margin-top: 6px; background: repeating-linear-gradient(90deg, #0a1630 0 2px, #0000 2px 5px, #0a1630 5px 6px, #0000 6px 8px, #0a1630 8px 12px, #0000 12px 14px, #0a1630 14px 15px, #0000 15px 19px, #0a1630 19px 22px, #0000 22px 23px, #0a1630 23px 24px, #0000 24px 27px); }
+}
+
+/* títulos do topo mais estreitos: a segunda linha começa antes dos rostos da fotografia */
+@media (min-width: 901px) {
+  .int .pg-main .pg-topo--programas h1 { max-width: 11em; }
+  .int .pg-main .pg-topo--impacto h1 { max-width: 9.5em; }
 }

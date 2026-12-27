@@ -104,3 +104,21 @@
 .barra .site-header__bar.site-header__bar { transition: background-color .35s, translate .4s cubic-bezier(.22, 1, .36, 1); }
 .barra.escondida:not(.menu-aberto):not(:has(:focus-visible)) .site-header__bar.site-header__bar { translate: -50% calc(-100% - var(--barra-topo) - 44px); }
 @media (prefers-reduced-motion: reduce) { .barra .site-header__bar.site-header__bar { transition: none; } }
+
+/* ---------- Telemóvel e tablet: sem a barra branca. Só o logótipo à esquerda e o menu à direita ----------
+   site.js vê o que está por trás de cada um e põe .sobre-escuro no que precisa de ficar branco */
+@media (max-width: 1000px) {
+  html .barra.site-header.site-header .site-header__bar.site-header__bar.site-header__bar { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .barra .brand { display: flex; align-items: center; min-height: 44px; }
+  .barra .brand .brand__logo { height: 30px; }
+  .barra :is(.brand__sym, .brand__word) { transition: fill .25s; }
+  .barra .brand.sobre-escuro .brand__sym { fill: #5ca6ff; }
+  .barra .brand.sobre-escuro .brand__word { fill: #fff; }
+  .barra .nav-toggle.nav-toggle { margin-right: 0; border: 1px solid rgba(10,22,48,.28); background: rgba(255,255,255,.6); transition: color .25s, border-color .25s, background-color .25s; } /* o quadrado em volta do menu */
+  .barra .nav-toggle.nav-toggle .ico { width: 24px; height: 24px; }
+  .barra .nav-toggle.nav-toggle.sobre-escuro { border-color: rgba(255,255,255,.6); background: rgba(10,22,48,.35); color: #fff; }
+  /* a meio da página, quando volta ao puxar para cima: o texto que passa por baixo desfoca-se, sem desenhar uma barra */
+  .barra.a-meio::before { content: ""; position: absolute; inset: 0 0 auto; height: 88px; pointer-events: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); transition: opacity .3s; }
+  .barra.a-meio.escondida:not(.menu-aberto):not(:has(:focus-visible))::before { opacity: 0; }
+}
+@media (max-width: 1000px) and (prefers-reduced-motion: reduce) { .barra :is(.brand__sym, .brand__word, .nav-toggle), .barra.a-meio::before { transition: none !important; } }

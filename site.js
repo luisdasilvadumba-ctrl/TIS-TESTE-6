@@ -18,13 +18,16 @@
     // A barra sai ao descer, para não tapar os títulos, e volta logo que se puxa para cima.
     // Na página inicial só depois dos cards que rodam; nas outras, depois do topo da página.
     const depois = document.querySelector('.spin') && document.querySelector('.paths');
-    const noInicio = (y) => (depois ? depois.getBoundingClientRect().top > innerHeight * .25 : y < 120);
+    // No telemóvel e no tablet some logo, em todas as páginas: sem barra, o logótipo e o menu cairiam em cima dos cartões.
+    const semBarra = matchMedia('(max-width: 1000px)');
+    const noInicio = (y) => (semBarra.matches ? y < 60 : depois ? depois.getBoundingClientRect().top > innerHeight * .25 : y < 120);
     {
       let ultimo = scrollY, soma = 0;
       addEventListener('scroll', () => {
         const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight)); // o ressalto do Mac não conta
         const d = y - ultimo;
         ultimo = y;
+        header.classList.toggle('a-meio', !noInicio(y));
         if (noInicio(y)) { soma = 0; header.classList.remove('escondida'); return; }
         if (!d) return;
         soma = Math.sign(d) === Math.sign(soma) ? soma + d : d; // tremores de poucos píxeis não a mexem
@@ -34,6 +37,37 @@
     }
   }
   const botao = header?.querySelector('.nav-toggle');
+  // Telemóvel: sem barra branca, o logótipo e o menu ficam brancos sobre fundos escuros e escuros sobre os claros
+  if (header && botao) {
+    const pequeno = matchMedia('(max-width: 1000px)');
+    const luz = (cores) => cores.reduce((t, c) => t + (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255, 0) / cores.length;
+    const ler = (texto) => [...texto.matchAll(/rgba?\(([^)]+)\)/g)].map((m) => m[1].split(/[\s,/]+/).filter(Boolean).map(Number)).filter((c) => (c[3] ?? 1) > .5);
+    const escuro = (el) => {
+      const r = el.getBoundingClientRect();
+      for (const e of document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)) {
+        if (header.contains(e)) continue;
+        if (e.matches('img, video, .hero__impact, .hero__media')) return true; // as fotografias do site são escuras em cima
+        const cs = getComputedStyle(e);
+        if (cs.backgroundImage.includes('url(')) return true;
+        const cores = cs.backgroundImage === 'none' ? ler(cs.backgroundColor) : ler(cs.backgroundImage);
+        if (cores.length) return luz(cores) < .5;
+      }
+      return false;
+    };
+    let espera = 0;
+    const pintar = () => {
+      espera = 0;
+      if (!pequeno.matches || header.classList.contains('escondida')) return;
+      [header.querySelector('.brand'), botao].forEach((el) => el.classList.toggle('sobre-escuro', escuro(el)));
+    };
+    const pedir = () => { espera ||= setTimeout(pintar, 90); };
+    ['scroll', 'resize'].forEach((ev) => addEventListener(ev, pedir, { passive: true }));
+    addEventListener('load', () => { pintar(); setTimeout(pintar, 1200); setTimeout(pintar, 3000); });
+    // na página inicial, a fotografia da Hero abre com uma animação: volta a ver quando ela mexe na barra ou mostra os textos
+    const vigia = new MutationObserver(pedir);
+    [header, document.querySelector('.hero__impact')].forEach((el) => el && vigia.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }));
+    pintar();
+  }
   if (botao) {
     const fechar = () => {
       header.classList.remove('menu-aberto');
@@ -293,25 +327,29 @@
   requestAnimationFrame(passo);
 })();
 
-/* Cartões do início no telemóvel: um ponto por cartão. Acompanham o deslizar e, ao tocar, levam ao cartão. */
+/* Cartões do início no telemóvel: as setas de cima puxam o cartão anterior ou o seguinte. Nas pontas, a seta sem destino apaga-se. */
 (() => {
-  const fila = document.querySelector('.spin__ring'), pontos = document.querySelector('.spin__pontos');
-  if (!fila || !pontos) return;
-  const cartoes = [...fila.querySelectorAll('.card')];
+  const fila = document.querySelector('.spin__ring'), volta = document.querySelector('.spin__volta'), avanca = document.querySelector('.spin__avanca');
+  if (!fila || !volta || !avanca) return;
+  const cartoes = [...fila.querySelectorAll('.card')], ultimo = cartoes.length - 1;
   const suave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  const botoes = cartoes.map((c) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label', c.querySelector('.card__n').textContent.trim());
-    b.addEventListener('click', () => fila.scrollTo({ left: c.offsetLeft - cartoes[0].offsetLeft, behavior: suave }));
-    pontos.append(b);
-    return b;
-  });
-  const marca = () => {
-    const fim = fila.scrollWidth - fila.clientWidth;
-    const n = fim > 0 ? Math.round((fila.scrollLeft / fim) * (cartoes.length - 1)) : 0;
-    botoes.forEach((b, i) => (i === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+  let alvo = 0, espera;
+  const pinta = () => { volta.setAttribute('aria-disabled', alvo === 0); avanca.setAttribute('aria-disabled', alvo === ultimo); };
+  const vai = (d) => {
+    alvo = Math.max(0, Math.min(ultimo, alvo + d)); // conta a partir do destino: dois toques seguidos avançam dois cartões
+    fila.scrollTo({ left: cartoes[alvo].offsetLeft - cartoes[0].offsetLeft, behavior: suave });
+    pinta();
   };
-  fila.addEventListener('scroll', marca, { passive: true });
-  marca();
+  volta.addEventListener('click', () => vai(-1));
+  avanca.addEventListener('click', () => vai(1));
+  // ao deslizar com o dedo, acerta as setas quando a fila pára
+  fila.addEventListener('scroll', () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      const fim = fila.scrollWidth - fila.clientWidth;
+      alvo = fim > 0 ? Math.round((fila.scrollLeft / fim) * ultimo) : 0;
+      pinta();
+    }, 120);
+  }, { passive: true });
+  pinta();
 })();
