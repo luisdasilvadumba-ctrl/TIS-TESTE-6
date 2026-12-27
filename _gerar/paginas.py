@@ -69,7 +69,7 @@ def cabecalho(r, activo):
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><svg class="ico ico--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <nav class="nav" id="menu" aria-label="Principal">
         {"".join(itens)}
-        <a class="btn btn--blue" href="{r}parcerias/propor/?tipo=desafio">Propor um desafio {SETA}</a>
+        <a class="btn btn--blue" href="{r}parcerias/propor/?tipo=desafio">Propor um desafio</a>
       </nav>
     </div>
   </header>'''
@@ -83,7 +83,7 @@ def rodape(r, faixa="", nota=True):
           <p class="eyebrow eyebrow--light">Contactos</p>
           <h2>Vamos conversar?</h2>
           <p>Escreva à equipa. Para candidaturas e propostas de colaboração há formulários próprios. Não envie dados sensíveis.</p>
-          <a class="btn btn--blue" href="{r}contactos/">Falar com a equipa {SETA}</a>
+          <a class="btn btn--blue" href="{r}contactos/">Falar com a equipa</a>
         </div>
         <nav class="site-footer__nav" aria-label="Rodapé">
           <div><h3>Explorar</h3>{"".join(f'<a href="{r}{u}">{n}</a>' for u, n in MENU)}</div>
@@ -106,7 +106,7 @@ def faixa(r, titulo, um, dois, atributos=""):
     <section class="banda"{atributos}><div class="banda__in">
       <p class="eyebrow">O próximo passo</p>
       <h2>{titulo}</h2>
-      <div class="acoes"><a class="btn btn--branco" href="{r}{um[0]}">{um[1]}</a><a class="btn btn--outline" href="{r}{dois[0]}">{dois[1]} {SETA}</a></div>
+      <div class="acoes"><a class="btn btn--branco" href="{r}{um[0]}">{um[1]}</a><a class="btn btn--outline" href="{r}{dois[0]}">{dois[1]}</a></div>
     </div></section>'''
 
 
@@ -140,10 +140,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     interior = classe != "ip"  # todas menos a Incubadora: interiores.css leva-lhes o mesmo desenho
     # scroll suave como na Incubadora, menos onde há formulários (prenderia o scroll das caixas de texto)
     suave = ("assets/vendor/lenis.min.js",) if interior and not scripts else ()
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=50", *scripts, *(("interiores.js?v=1",) if interior else ())))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=51", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=55">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=56">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -154,9 +154,9 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=294">
-  <link rel="stylesheet" href="{r}paginas.css?v=139">{estilo}
-  <link rel="stylesheet" href="{r}barra.css?v=20">
+  <link rel="stylesheet" href="{r}style.css?v=295">
+  <link rel="stylesheet" href="{r}paginas.css?v=140">{estilo}
+  <link rel="stylesheet" href="{r}barra.css?v=21">
 </head>
 <body class="figma{' int' if interior else ''}">
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -502,7 +502,7 @@ def por_extenso(t):
 
 def accao(r, c):
     base = f'{r}oportunidades/'
-    return (f'<div data-quando="aberta" hidden><a class="btn btn--blue" href="{base}{c["slug"]}/candidatar/">Candidatar a minha equipa {SETA}</a></div>'
+    return (f'<div data-quando="aberta" hidden><a class="btn btn--blue" href="{base}{c["slug"]}/candidatar/">Candidatar a minha equipa</a></div>'
             f'<div data-quando="anunciada" hidden><p class="nota">As candidaturas abrem a {por_extenso(c["abre_txt"])}. Até lá, prepare a informação pedida no formulário.</p>'
             f'<a class="btn btn--blue" href="#preparar">Ver a informação a preparar</a><a class="btn btn--linha" href="{r}contactos/">Falar com a equipa</a></div>'
             f'<div data-quando="encerrada" hidden><p class="nota">Esta chamada encerrou a {por_extenso(c["fecha_txt"])}.</p><a class="btn btn--linha" href="{base}">Ver outras chamadas</a></div>')
@@ -581,21 +581,21 @@ for c in CHAMADAS:
           + campo("contacto_email", "E-mail do contacto", "email", extra='autocomplete="email"')
           + campo("provincia", "Província ou localização", "select", opcoes=iguais(PROVINCIAS))
           + campo("instituicao", "Instituição de ensino", obrig=False)
-          + f'<div class="acoes"><button type="button" class="btn btn--blue" data-avancar disabled>Seguir para a solução {SETA}</button></div></fieldset>'
+          + f'<div class="acoes"><button type="button" class="btn btn--blue" data-avancar disabled>Seguir para a solução</button></div></fieldset>'
           + '<fieldset data-passo hidden><legend>2 · Solução</legend>'
           + campo("problema", "Que problema resolve?", "textarea") + campo("publico", "Quem vai usar?") + campo("solucao", "Como o resolve?", "textarea")
           + campo("fase", "Fase do produto", "select", opcoes=iguais(["Ideia", "Protótipo", "Produto demonstrável", "Com utilizadores"]))
           + (f'<div role="status"><p class="aviso" data-nota-fase="Ideia Protótipo" hidden>Esta chamada pede um produto demonstrável. Para uma ideia ou um protótipo, conheça a <a class="seta" href="{r}programas/incubacao/">incubação</a>.</p></div>' if c["via"] == "Fast Track" else "")
           + campo("sector", "Sector", "select", opcoes=iguais(["Agricultura", "Comércio", "Educação", "Energia", "Finanças", "Saúde", "Serviços públicos", "Transportes", "Outro"]))
           + extra + campo("demo", "Ligação de demonstração", "url", obrig=False)
-          + f'<div class="acoes"><button type="button" class="btn btn--linha" data-voltar disabled>Voltar</button><button type="button" class="btn btn--blue" data-avancar disabled>Rever antes de enviar {SETA}</button></div></fieldset>'
+          + f'<div class="acoes"><button type="button" class="btn btn--linha" data-voltar disabled>Voltar</button><button type="button" class="btn btn--blue" data-avancar disabled>Rever antes de enviar</button></div></fieldset>'
           + f'<fieldset data-passo hidden><legend>3 · Revisão</legend><p><strong>{c["nome"]}</strong><br>Prazo: {hora(c["fecha_txt"])}.</p><div class="resumo"></div>'
           + lido(r)
           + '<p class="aviso aviso--erro" data-estado-geral role="alert" hidden></p>'
           + '<div class="acoes"><button type="button" class="btn btn--linha" data-voltar disabled>Voltar</button><button type="submit" class="btn btn--blue" disabled>Enviar candidatura</button></div></fieldset></form>'
           + f'<div class="form" data-fechou tabindex="-1" hidden><h2>As candidaturas não estão abertas.</h2>'
             f'<p>Período de candidaturas: {c["abre_txt"].replace(" WAT", "")} a {hora(c["fecha_txt"])}. Fora desse período, não é possível enviar.</p>'
-            f'<div class="acoes"><button type="button" class="btn btn--linha" data-copiar hidden>Copiar o texto que escrevi</button><a class="btn btn--blue" href="{r}oportunidades/">Ver outras chamadas {SETA}</a></div>'
+            f'<div class="acoes"><button type="button" class="btn btn--linha" data-copiar hidden>Copiar o texto que escrevi</button><a class="btn btn--blue" href="{r}oportunidades/">Ver outras chamadas</a></div>'
             '<div class="campo" ><textarea hidden aria-label="Texto introduzido" readonly></textarea></div></div>'
           + confirmacao(r, "Recebemos a sua candidatura.", "A equipa irá analisar as candidaturas desta chamada.", ("oportunidades/", "Ver outras chamadas"))))
         + '</div>', activo="oportunidades/", scripts=["formularios.js?v=6"])
@@ -647,7 +647,7 @@ pagina("parcerias/propor/", "Propor colaboração", "Para empresas, PME e instit
       + quando("patrocinio", campo("contribuicao", "Tipo de contribuição"))
       + quando("pme", campo("procura", "Solução procurada", "textarea"))
       + campo("descricao", "Contexto do pedido", "textarea", ajuda="O que mais devemos saber? Não inclua dados pessoais sensíveis nem informação confidencial.")
-      + f'<div class="acoes"><button type="button" class="btn btn--blue" data-avancar disabled>Rever antes de enviar {SETA}</button></div></fieldset>'
+      + f'<div class="acoes"><button type="button" class="btn btn--blue" data-avancar disabled>Rever antes de enviar</button></div></fieldset>'
       + '<fieldset data-passo hidden><legend>2 · Revisão</legend><div class="resumo"></div>'
       + lido(r) + '<p class="aviso aviso--erro" data-estado-geral role="alert" hidden></p>'
       + '<div class="acoes"><button type="button" class="btn btn--linha" data-voltar disabled>Voltar</button><button type="submit" class="btn btn--blue" disabled>Enviar proposta</button></div></fieldset></form>'
@@ -667,7 +667,7 @@ pagina("impacto/", "Projectos e impacto", "Saiba como a Incubadora TIS vai avali
           + numeradas([("Acordar", "Antes de começar: o problema, o que se espera, o prazo e como medir."),
                        ("Testar", "O cliente usa a solução no seu trabalho, não numa demonstração."),
                        ("Registar", "O que aconteceu, com data e fonte. Publica-se apenas com autorização.")])
-          + f'<div class="acoes"><a class="btn btn--blue" href="{r}parcerias/propor/?tipo=desafio">Propor um desafio {SETA}</a>'
+          + f'<div class="acoes"><a class="btn btn--blue" href="{r}parcerias/propor/?tipo=desafio">Propor um desafio</a>'
           f'<a class="btn btn--linha" href="{r}impacto/projecto-exemplo/">Ver um exemplo fictício de projecto</a></div>').replace('<section ', '<section id="avaliacao" ', 1),
     activo="impacto/")
 
@@ -675,7 +675,7 @@ pagina("impacto/projecto-exemplo/", "Projecto de exemplo", "Exemplo fictício de
     topo(r, "Ficha de projecto · Exemplo fictício", "Controlo de stock para pequenas lojas.", "Sector: comércio.", migalhas=[("impacto/", "Projectos e impacto")], aqui="Projecto de exemplo")
     + sec(duas('<p class="eyebrow">Problema</p><h2>Lojas que registam o stock em papel ficam sem produtos sem dar conta.</h2>'
                '<p class="aviso">Este projecto, a startup e o cliente não existem. Serve apenas para mostrar o modelo da ficha.</p>'
-               f'<div class="acoes"><a class="btn btn--blue" href="{r}contactos/">Falar com a equipa {SETA}</a></div>',
+               f'<div class="acoes"><a class="btn btn--blue" href="{r}contactos/">Falar com a equipa</a></div>',
           lista([("Startup", "Constrói e adapta a aplicação de registo de stock."),
                    ("Cliente", "Disponibiliza uma loja para o teste e confirma os dados."),
                    ("TIS", "Mentoria, apoio de engenharia e acompanhamento da medição."),
