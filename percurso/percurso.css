@@ -21,8 +21,6 @@
 .perc__troca span { display: grid; gap: 2px; padding: 9px 14px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); border-radius: 10px; }
 .perc__troca small { font: 500 .62rem var(--mono); letter-spacing: .14em; text-transform: uppercase; opacity: .65; }
 .perc__troca i { font-style: normal; opacity: .6; }
-.perc__forma { position: absolute; z-index: 3; top: 7%; left: 50%; width: 46%; margin: 0; text-align: center; font: 500 .74rem var(--mono); letter-spacing: .2em; text-transform: uppercase; opacity: .7; color: var(--tinta-cima); }
-.perc[data-lado="esquerda"] .perc__forma { left: 4%; }
 .perc__trilho { position: absolute; z-index: 4; left: 7%; right: 7%; bottom: 22px; display: grid; grid-template-columns: repeat(5, 1fr); color: var(--tinta-baixo); transition: color .25s; }
 .perc__trilho > i { position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: currentColor; opacity: .3; }
 .perc__trilho button { position: relative; display: grid; justify-items: start; gap: 3px; padding: 0 8px 4px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; opacity: .55; transition: opacity .25s; }
@@ -42,7 +40,6 @@
   .perc__bloco h3 { font-size: 1.8rem; margin-bottom: 10px; }
   .perc__bloco > p:not([class]) { font-size: .92rem; line-height: 1.5; }
   .perc__troca { margin-top: 14px; font-size: .8rem; gap: 8px; }
-  .perc__forma, .perc[data-lado="esquerda"] .perc__forma { left: 0; width: 100%; top: 14px; }
   .perc__trilho { left: 22px; right: 22px; bottom: 14px; }
   .perc__trilho span { display: none; }
 }
@@ -211,9 +208,18 @@
 /* o centro de cada texto fica a meio do ecrã, na mesma linha da forma 3D (alturaDe, em percurso.js):
    .perc__textos acaba 92px antes do fundo e desce 36px, daí os 10px */
 @media (min-width: 901px) { .perc__bloco.perc__bloco { top: calc(50% + 10px); } }
-/* telemóveis baixos: o texto desce para o espaço vazio do fundo e deixa lugar à forma 3D */
-@media (max-width: 900px) and (max-height: 720px) { .perc__textos { bottom: 6px; } }
-/* telemóvel: o esbatido do fundo começa por baixo da ligação (34px do fundo), que fica bem visível */
+/* telemóvel: a forma e o texto dividem o ecrã quase ao meio. O texto é mais pequeno e desce até ao fundo;
+   ao mudar de fase, desaparece na linha que o separa da forma (--corte, em percurso.js) e nunca passa por cima dela */
 @media (max-width: 900px) {
-  .perc .perc__textos { -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 calc(100% - 30px), transparent); }
+  .perc .perc__textos { bottom: 8px; --fim: calc(100% - 26px);
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--corte, 0px), #000 calc(var(--corte, 0px) + 16px), #000 var(--fim), transparent);
+    mask-image: linear-gradient(180deg, transparent var(--corte, 0px), #000 calc(var(--corte, 0px) + 16px), #000 var(--fim), transparent); }
+  .perc .perc__bloco.perc__bloco { bottom: 28px; }
+  .perc .perc__bloco .perc__olho { margin-bottom: 10px; font-size: 12px; }
+  .perc .perc__bloco h3 { margin-bottom: 8px; font-size: 1.5rem; }
+  .perc .perc__bloco .perc__gancho { margin-bottom: 8px; font-size: .9375rem; letter-spacing: .02em; }
+  .perc .perc__bloco > p:not([class]) { font-size: .875rem; line-height: 1.4; letter-spacing: .01em; }
+  .perc .perc__troca { margin-top: 12px; letter-spacing: .02em; }
+  .perc .perc__troca span { font-size: .8125rem; }
+  .perc .perc__mais { margin-top: 16px; }
 }

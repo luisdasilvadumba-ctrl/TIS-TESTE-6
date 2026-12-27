@@ -335,7 +335,7 @@ export function criarObjeto(canvas, fases, lados, alturaDe) {
     const estreito = W <= 900; // o mesmo limite do CSS, com o texto em baixo
     // um só movimento contínuo: um vaivém em curva, direita nas fases pares e esquerda nas ímpares
     const onda = Math.cos(Math.PI * u), vai = Math.sin(Math.PI * u);
-    const x = estreito ? onda * meiaLargura * 0.12 : onda * meiaLargura * 0.46;
+    const x = estreito ? onda * meiaLargura * 0.04 : onda * meiaLargura * 0.46;
     const lugar = estreito && alturaDe.estreito(u, W, H);
     const escala = lugar ? lugar.escala : Math.min(1, meiaLargura / 5.2);
     grupo.position.set(x, (lugar ? lugar.y : alturaDe(u, escala, H)) + Math.sin(t * 0.9) * 0.07 * vai * vai, // parada na fase, fica presa à linha do texto

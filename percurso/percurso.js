@@ -80,7 +80,6 @@ if (host) {
   root.innerHTML = `
     <div class="perc__fundo" aria-hidden="true"></div>
     <canvas class="perc__canvas" aria-hidden="true"></canvas>
-    <p class="perc__forma" aria-hidden="true"></p>
     <div class="perc__textos">
       <article class="perc__bloco perc__bloco--abre">
         <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt="">Da ideia ao cliente</p>
@@ -131,7 +130,7 @@ if (host) {
   const blocos = [...root.querySelectorAll('.perc__bloco')];
   blocos.forEach((el, i) => { el.style.color = FASES[i].tinta; }); // cada texto vai preso à cor do seu fundo
   const botoes = [...root.querySelectorAll('[data-fase]')];
-  const rotulo = root.querySelector('.perc__forma');
+  const textos = root.querySelector('.perc__textos');
 
   // avanço alvo (0..1) e o que está no ecrã (persegue o alvo, para o movimento ser macio)
   let alvo = 0;
@@ -178,7 +177,7 @@ if (host) {
       const lugar = estreito && alturaDe.estreito(u, W, H);
       const escala = lugar ? lugar.escala : Math.min(1, (meia * W) / H / 5.2);
       const onda = Math.cos(Math.PI * u);
-      const x = onda * W * (estreito ? 0.06 : 0.23);
+      const x = onda * W * (estreito ? 0.02 : 0.23);
       const alvoY = lugar ? lugar.y : alturaDe(u, escala, H);
       const mistura = m * m * (3 - 2 * m);
       // balanço: vira-se devagar para um lado e para o outro, como o 3D; só transformações, quase sem custo
@@ -197,24 +196,32 @@ if (host) {
     };
   }
 
-  // Telemóvel: a forma ocupa o espaço livre entre o nome dela, em cima, e o texto da fase, em baixo.
-  // ALTO é a altura de cada forma, nas unidades da cena 3D.
-  const ALTO = [1.85, 3.2, 3.95, 4.15, 4.45, 4.9];
+  // Telemóvel: a forma ocupa todo o espaço entre a barra, em cima, e o texto da fase, em baixo.
+  // ALTO e LARGO são a altura e a largura de cada forma, nas unidades da cena 3D.
+  const ALTO = [1.85, 3.6, 3.95, 4.15, 4.45, 4.9];
+  const LARGO = [1.6, 2.4, 3.6, 4.1, 4, 4.9];
+  const FOLGA = 26; // entre a forma e o texto
   let topos = null; // onde começa cada texto, em píxeis
   const esquece = () => { topos = null; };
   window.addEventListener('resize', esquece);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(esquece);
+  const medeTopos = () => { if (!topos) topos = blocos.map((el) => textos.offsetTop + el.offsetTop); };
+  // a linha que separa a forma do texto, em píxeis: acompanha a passagem de uma fase para a outra
+  const linhaDe = (u) => {
+    medeTopos();
+    const k = Math.min(Math.floor(u), ULTIMA - 1), f = u - k, s = f * f * (3 - 2 * f);
+    return topos[k] + (topos[k + 1] - topos[k]) * s - FOLGA;
+  };
   alturaDe.estreito = (u, W, H) => {
-    if (!topos) { const t = root.querySelector('.perc__textos').offsetTop; topos = blocos.map((el) => t + el.offsetTop); }
-    const px = (2 * MEIA) / H, DE = 108, desce = 36; // 36 px: o que a barra.css desce a tela
-    const largo = (MEIA * W) / H / 2.7;
+    medeTopos();
+    const px = (2 * MEIA) / H, DE = 84, desce = 36; // 36 px: o que a barra.css desce a tela
     const fase = (i) => {
-      const livre = Math.max(80, topos[i] - 14 - DE);
-      const escala = Math.min(0.62, largo, (livre * px) / ALTO[i]);
+      const livre = Math.max(80, topos[i] - FOLGA - DE);
+      const escala = Math.min(1.05, (W * 0.94 * px) / LARGO[i], (livre * px) / ALTO[i]);
       return { escala, y: MEIA - (DE + livre / 2 - desce) * px - CENTRO[i] * escala };
     };
     const k = Math.min(Math.floor(u), ULTIMA - 1), f = u - k, s = f * f * (3 - 2 * f), a = fase(k), b = fase(k + 1);
-    return { escala: a.escala + (b.escala - a.escala) * s, y: a.y + (b.y - a.y) * s - 0.275 * Math.sin(Math.PI * u) ** 2 };
+    return { escala: a.escala + (b.escala - a.escala) * s, y: a.y + (b.y - a.y) * s };
   };
 
   let desenhar = null;
@@ -233,15 +240,16 @@ if (host) {
     const m = clamp((f - 0.3) / 0.4);
     const A = FASES[k];
     fundo.style.transform = `translate3d(0,${(-u * PASSO * host.clientHeight).toFixed(1)}px,0)`;
-    // o trilho (em baixo) e o nome da forma (em cima) tomam a cor que está por trás deles
+    // o trilho toma a cor que está por trás dele
     const tintaEm = (y) => FASES[Math.min(ULTIMA, Math.max(0, Math.floor((u * PASSO + y + 0.18) / PASSO)))].tinta;
     root.style.setProperty('--tinta-baixo', tintaEm(0.95));
-    root.style.setProperty('--tinta-cima', tintaEm(0.08));
     root.style.setProperty('--linha-trilho', tintaEm(0.95) === '#ffffff' ? '#ffffff' : '#308cff'); // a barra: azul principal em fundo claro, branca em fundo azul
     // preenchimento da barra: avança com o scroll de um ponto para o seguinte
     root.style.setProperty('--prog', clamp((u - 1) / (ULTIMA - 1)).toFixed(4));
     root.style.setProperty('--fundo-trilho', FASES[Math.min(ULTIMA, Math.max(0, Math.floor((u * PASSO + 0.95 + 0.18) / PASSO)))].fundo);
     botoes.forEach((b) => b.classList.toggle('is-chegou', u >= Number(b.dataset.fase) - 0.03));
+    // telemóvel: o texto que sai desaparece nesta linha, sem passar por cima da forma
+    if (host.clientWidth <= 900) textos.style.setProperty('--corte', `${(linhaDe(u) + 10 - textos.offsetTop).toFixed(1)}px`);
     blocos.forEach((el, i) => {
       // o texto sobe com o scroll, como o resto de uma página
       const d = i - u;
@@ -255,7 +263,6 @@ if (host) {
     const agora = f > 0.5 ? k + 1 : k;
     if (agora !== activa) {
       activa = agora;
-      rotulo.textContent = FASES[agora].forma;
       root.dataset.lado = LADO[agora] > 0 ? 'direita' : 'esquerda';
       botoes.forEach((b) => {
         const n = Number(b.dataset.fase);
@@ -290,7 +297,7 @@ if (host) {
     if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     if (modo === 'pontos') {
       try {
-        const { criarPontos } = await import('./pontos3d.js?v=8');
+        const { criarPontos } = await import('./pontos3d.js?v=9');
         desenhar = criarPontos(root.querySelector('canvas'), FASES, alturaDe);
       } catch (erro) {
         console.error('[percurso] sem 3D leve:', erro);
@@ -299,7 +306,7 @@ if (host) {
       return;
     }
     try {
-      const { criarObjeto } = await import('./objeto.js?v=56');
+      const { criarObjeto } = await import('./objeto.js?v=57');
       desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO, alturaDe);
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
@@ -323,7 +330,7 @@ if (host) {
     if (ver && !carregada) {
       if (!pinned) carregar();
       else if (modo3D() !== 'vivo') carregar().then(() => pintar(0, 1));
-      else import('./objeto.js?v=56').catch(() => {});
+      else import('./objeto.js?v=57').catch(() => {});
     }
     if (ver && !ligado) { ligado = true; antes = performance.now(); quadro = requestAnimationFrame(ciclo); }
     if (!ver && ligado) { ligado = false; cancelAnimationFrame(quadro); }

@@ -104,7 +104,7 @@ export function criarPontos(canvas, fases, alturaDe) {
     const meiaLargura = meiaAltura * (W / H);
     const estreito = W <= 900;
     const onda = Math.cos(Math.PI * u_), vai = Math.sin(Math.PI * u_);
-    const x = onda * meiaLargura * (estreito ? 0.12 : 0.46);
+    const x = onda * meiaLargura * (estreito ? 0.04 : 0.46);
     const lugar = estreito && alturaDe.estreito(u_, W, H);
     const escala = lugar ? lugar.escala : Math.min(1, meiaLargura / 5.2);
     const y = (lugar ? lugar.y : alturaDe(u_, escala, H)) + Math.sin(t * 0.9) * 0.07 * vai * vai;
