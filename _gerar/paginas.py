@@ -140,10 +140,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     interior = classe != "ip"  # todas menos a Incubadora: interiores.css leva-lhes o mesmo desenho
     # scroll suave como na Incubadora, menos onde há formulários (prenderia o scroll das caixas de texto)
     suave = ("assets/vendor/lenis.min.js",) if interior and not scripts else ()
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=43", *scripts, *(("interiores.js?v=1",) if interior else ())))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=50", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=46">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=55">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -154,8 +154,8 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=289">
-  <link rel="stylesheet" href="{r}paginas.css?v=129">{estilo}
+  <link rel="stylesheet" href="{r}style.css?v=294">
+  <link rel="stylesheet" href="{r}paginas.css?v=139">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=20">
 </head>
 <body class="figma{' int' if interior else ''}">
@@ -220,13 +220,13 @@ def atalhos(itens):
     return '<ul class="i-atalhos">' + "".join(f'<li><a href="{u}"><h3>{a}</h3><p>{b}</p>{SETA}</a></li>' for a, b, u in itens) + "</ul>"
 
 
-def painel(titulo, texto, itens, frase, botao, etiqueta="", tom=""):
+def painel(r, titulo, texto, itens, frase, botao, etiqueta="", tom=""):
     """Título à esquerda e texto à direita; em baixo, um painel com o gradiente do site e a lista numerada."""
     e = f'<p class="eyebrow">{etiqueta}</p>' if etiqueta else ""
     lis = "".join(f'<li><span class="pr__n" aria-hidden="true">{n:02d}</span><div><h3>{a}</h3><p>{b}</p></div></li>' for n, (a, b) in enumerate(itens, 1))
     u, l = botao
     return sec(f'<div class="pr__cab"><div>{e}<h2>{titulo}</h2></div><p>{texto}</p></div>'
-               f'<div class="pr__corpo"><div class="pr__painel"><p class="pr__frase">{frase}</p><a class="btn pr__btn" href="{u}">{l}</a></div>'
+               f'<div class="pr__corpo"><div class="pr__painel"><img class="pr__pontos" src="{r}assets/card-figma/pontos-esq.png" alt="" loading="lazy"><p class="pr__frase">{frase}</p><a class="btn pr__btn" href="{u}">{l}</a></div>'
                f'<ol class="pr__lista" role="list">{lis}</ol></div>', tom).replace('class="pg-sec__in"', 'class="pg-sec__in pr"', 1)
 
 
@@ -330,7 +330,7 @@ FOTOS_FASE = {
 def percurso_fases(r):
     """Percurso na própria página: um cartão por fase (#descoberta … #escala)."""
     saida = ('\n    <section id="percurso" class="fg"><div class="fg-pilha">'
-             '\n    <div class="fg-cab"><div class="fg-cab__in"><div class="fg-cab__linha"><h2>Da semente à <br>floresta, passo a passo.</h2>'
+             '\n    <div class="fg-cab"><div class="fg-cab__in"><div class="fg-cab__linha"><div class="com-tag"><p class="eyebrow">Da ideia ao cliente</p><h2>Da semente à <br>floresta, passo a passo.</h2></div>'
              '<p class="pg-sec__intro">Cinco fases, cada uma com o que vai fazer e o próximo passo. Entre onde a sua solução já está.</p></div></div></div>')
     for n, (i, nome) in enumerate(FASES, 1):
         g = GUIAS[i]
@@ -338,7 +338,7 @@ def percurso_fases(r):
         foto, alt, foco = FOTOS_FASE[i]
         saida += (f'\n    <span id="{i}" class="fase__ancora"></span><section class="fase"><div class="fase__cartao">'
                   f'<div class="fase__foto fase__foto--{foto}"><img src="{r}assets/fotos/{foto}.jpg" alt="{alt}" style="object-position:{foco}" loading="lazy"></div>'
-                  f'<div class="fase__texto"><p class="fase__passo">Fase {n:02d} de 05 · {nome}</p><h3>{g["titulo"]}</h3><p class="fase__lead">{g["lead"]}</p>'
+                  f'<div class="fase__texto"><p class="fase__passo eyebrow">Fase {n:02d} de 05 · {nome}</p><h3>{g["titulo"]}</h3><p class="fase__lead">{g["lead"]}</p>'
                   f'<div class="fase__passos"><h4>O que vai fazer:</h4><ol role="list">{"".join(f"<li>{x}</li>" for x in g["passos"])}</ol></div>'
                   f'<a class="fase__cta" href="{r}{u}">{t}</a></div></div></section>')
     return saida + '</div></section>'
@@ -354,13 +354,13 @@ def missao(r, titulo, texto, itens):
     """«A missão e o papel da TIS»: a mesma organização de «O que a TIS põe na mesa», com outros objectos 3D. Traz a folha de estilos das duas."""
     return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">'
             f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=15">'
-            f'\n    <section id="missao" class="of of--papel"><div class="of__in"><div class="of__cab"><h2>{titulo}</h2><p>{texto}</p></div>'
+            f'\n    <section id="missao" class="of of--papel"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">Quem somos</p><h2>{titulo}</h2></div><p>{texto}</p></div>'
             f'<ol class="of__lista">{of_linhas(itens)}<li class="of__objecto" data-formas="missao" aria-hidden="true"><canvas></canvas></li></ol></div></section>')
 
 
 def oferta(r, itens):
     """«O que a TIS põe na mesa»: três linhas e um objecto 3D que muda com a linha escolhida."""
-    return ('\n    <section id="oferta" class="of"><div class="of__in"><div class="of__cab"><h2>O que a TIS põe na mesa.</h2>'
+    return ('\n    <section id="oferta" class="of"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">O que oferecemos</p><h2>O que a TIS põe na mesa.</h2></div>'
             '<p>Três apoios para levar a sua ideia até um cliente: quem a questiona, quem constrói consigo e quem a põe à prova.</p></div>'
             f'<ol class="of__lista">{of_linhas(itens)}<li class="of__objecto" aria-hidden="true"><canvas></canvas></li></ol></div></section>'
             f'<script type="module" src="{r}oferta/oferta.js?v=8"></script>')
@@ -371,9 +371,9 @@ def onde(r, situacoes):
     fotos = [("fotos/onde-ideia.jpg", "50% 50%"), ("fotos/onde-prototipo.jpg", "50% 50%"), ("fotos/onde-produto.jpg", "50% 50%"), ("fotos/onde-organizacao.jpg", "50% 50%")]
     itens = "".join(f'<li class="ln__item"><span class="ln__n" aria-hidden="true">0{n}</span>'
                     f'<a href="{u}"><span class="ln__foto"><img src="{r}assets/{f}" alt="" style="object-position:{foco}" loading="lazy"></span>'
-                    f'<h3>{t}</h3><p>{p}</p><span class="ln__ir">{l}<span class="ln__seta" aria-hidden="true"></span></span></a></li>'
+                    f'<h3>{t}</h3><p>{p}</p><span class="ln__ir caixa"><span class="roll"><span>{l}</span></span>{SETA}</span></a></li>'
                     for n, ((t, p, u, l), (f, foco)) in enumerate(zip(situacoes, fotos), 1))
-    return ('\n    <section id="onde" class="on on--linha"><div class="on__in"><div class="on__cab"><h2>Onde está a <br>sua solução hoje?</h2>'
+    return ('\n    <section id="onde" class="on on--linha"><div class="on__in"><div class="on__cab"><div class="com-tag"><p class="eyebrow">Por onde começar</p><h2>Onde está a <br>sua solução hoje?</h2></div>'
             '<p>Escolha a frase que podia <br>ser sua. Levamo-lo directamente ao passo certo.</p></div>'
             f'<ol class="ln">{itens}</ol></div></section>')
 
@@ -399,7 +399,7 @@ def incubadora(r):
                    ("Social", "Contribuir para que estudantes e equipas ganhem competências a resolver problemas reais."),
                    ("Financeira", "Contribuir para que as soluções testadas se tornem negócios capazes de crescer.")]
     def pv(titulo, texto, itens, tom=""):
-        return sec(f'<div class="pv__texto"><h2>{titulo}</h2>{texto}</div>{trio(itens, "pv__lista")}', tom).replace('class="pg-sec__in"', 'class="pg-sec__in pv"', 1)
+        return sec(f'<div class="pv__texto"><div class="com-tag"><p class="eyebrow">Os nossos valores</p><h2>{titulo}</h2></div>{texto}</div>{trio(itens, "pv__lista")}', tom).replace('class="pg-sec__in"', 'class="pg-sec__in pv"', 1)
     # ordem da página: o que é, o que oferece, para quem é, como funciona, em que acredita, dúvidas
     return (topo(r, "A Incubadora", "Quem cria, ao lado de quem tem o problema.",
                  "Juntamos equipas e organizações para resolver desafios reais, com mentoria, engenharia da TIS e acesso a clientes.", foto="incubadora")
@@ -408,10 +408,10 @@ def incubadora(r):
             + oferta(r, traz)
             + onde(r, situacoes)
             + fases_html
-            + painel("As nossas prioridades, por&nbsp;ordem.", "Quando houver medições, serão publicadas com período, medida e fonte.", prioridades,
-                     "São objectivos, não resultados.", (f"{r}impacto/", "Ver projectos e impacto"))
+            + painel(r, "As nossas prioridades, por&nbsp;ordem.", "Quando houver medições, serão publicadas com período, medida e fonte.", prioridades,
+                     "São objectivos, não resultados.", (f"{r}impacto/", "Ver projectos e impacto"), etiqueta="Objectivos")
             + pv("Primeiro a prova, <br>depois o crescimento.", "<p>Três valores orientam as nossas decisões, da selecção ao resultado.</p>", valores)
-            + f'\n    <section id="perguntas" class="pg-sec pg-sec--claro"><div class="pg-sec__in"><h2>Perguntas frequentes.</h2>{perguntas}</div></section>')
+            + f'\n    <section id="perguntas" class="pg-sec pg-sec--claro"><div class="pg-sec__in"><div class="com-tag"><p class="eyebrow">Dúvidas</p><h2>Perguntas frequentes.</h2></div>{perguntas}</div></section>')
 
 
 pagina("incubadora/", "A Incubadora", "Conheça a missão, as prioridades e o papel da Incubadora TIS em Angola, os apoios, o percurso em cinco fases e as perguntas frequentes.", incubadora, activo="incubadora/", classe="ip")
@@ -430,14 +430,14 @@ def programas_pagina(r):
         linhas = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in
                          (("Entra com", entra), ("Apoio", apoio), ("Condições", condicoes), ("Candidatura", cand)))
         return (f'<article class="via"><span class="via__n">{n:02d}</span><header><h3>{nome}</h3><p>{frase}</p></header>'
-                f'<dl>{linhas}</dl><a class="via__ir" href="{r}{url}">{accao} {SETA}</a></article>')
-    comp = ('<section id="comparar" class="pg-sec pg-sec--claro"><div class="pg-sec__in">' + cab("Os três programas, lado a lado.") +
+                f'<dl>{linhas}</dl><a class="via__ir caixa" href="{r}{url}"><span class="roll"><span>{accao}</span></span>{SETA}</a></article>')
+    comp = ('<section id="comparar" class="pg-sec pg-sec--claro"><div class="pg-sec__in">' + cab("Os três programas, lado a lado.", etiqueta="Comparar") +
             '<div class="vias">' + "".join(coluna(n, v) for n, v in enumerate(vias, 1)) + '</div></div></section>')
     studio = (f'<section id="studio" class="pg-sec"><div class="pg-sec__in"><div class="fase__cartao"><div class="fase__foto"><img src="{r}assets/fotos/prog-studio.jpg" alt="Pessoa a montar um protótipo ao lado de uma impressora 3D" style="object-position:85% 50%" loading="lazy"></div>'
-              '<div class="fase__texto"><p class="fase__passo">Por convite ou selecção</p><h2>Studio: produtos novos, criados em conjunto.</h2>'
+              '<div class="fase__texto"><p class="fase__passo eyebrow">Por convite ou selecção</p><h2>Studio: produtos novos, criados em conjunto.</h2>'
               '<p class="fase__lead">A TIS e uma equipa escolhida criam um produto novo. Não há candidaturas abertas: a participação é por convite ou selecção.</p>'
               f'<a class="fase__cta" href="{r}contactos/?assunto=studio">Perguntar pelo Studio</a></div></div></div></section>')
-    pontes = ('<section class="pg-sec pg-sec--claro"><div class="pg-sec__in">' + cab("Para onde quer ir agora?")
+    pontes = ('<section class="pg-sec pg-sec--claro"><div class="pg-sec__in">' + cab("Para onde quer ir agora?", etiqueta="Continuar")
               + atalhos([("Ver o percurso inteiro", "Da semente à floresta, fase a fase.", f"{r}incubadora/#percurso"),
                          ("Ver as chamadas", "Só se recebem candidaturas com uma chamada aberta.", f"{r}oportunidades/"),
                          ("Propor um desafio", "Tem uma organização, não uma startup? Traga o problema e procuramos quem o resolva.", f"{r}parcerias/propor/?tipo=desafio")])
@@ -454,7 +454,7 @@ def programa(slug, nome, lead, para, apoio, condicoes, passos, via, fase="", met
         topo(r, "Programa", nome, lead, migalhas=[("programas/", "Programas")], foto=slug, aqui=nome)
         + sec(duas('<p class="eyebrow">Para quem é</p><h2>' + para + '</h2>' + (fase and f'<p>{fase}</p><a class="seta" href="{r}incubadora/#percurso">Ver o percurso inteiro →</a>') + (f'<p>Só tem uma ideia ou um protótipo? <a class="seta" href="{r}programas/incubacao/">Conhecer a incubação</a></p>' if slug == "fast-track" else ""), lista(apoio)), "claro")
         + sec(duas('<p class="eyebrow">Condições</p><h2>O que precisa de saber para entrar.</h2>', lista(condicoes)))
-        + sec(cab("Como decorre") + numeradas(passos), "claro")
+        + sec(cab("Como decorre", etiqueta="Etapas") + numeradas(passos), "claro")
         + sec(cab("Veja o estado e o prazo de cada uma.", etiqueta="Chamadas deste programa") + lista_chamadas(r, via)
               + '<p class="aviso" data-sem-abertas="anunciada" hidden>As candidaturas a este programa ainda não abriram. Consulte a chamada anunciada: a ficha indica a data de abertura e a informação a preparar.</p>'
               f'<p class="aviso" data-sem-abertas="encerrada" hidden>De momento, não há candidaturas abertas nem anunciadas para este programa. As novas chamadas são publicadas em <a class="seta" href="{r}oportunidades/">Oportunidades</a>.</p>'),
@@ -489,7 +489,7 @@ pagina("oportunidades/", "Oportunidades", "Para startups e equipas em Angola: ve
     topo(r, "Oportunidades", "Chamadas para candidatar a sua equipa.", "Encontre a chamada que encaixa na sua equipa, veja os critérios e o prazo e candidate-se sem criar conta.", foto="oportunidades")
     + sec('<p class="aviso">Chamadas fictícias, para demonstração. Os prazos estão em hora de Angola (WAT).</p>'
           f'<p class="aviso" data-sem-abertas hidden>Neste momento não há chamadas abertas. <a class="seta" href="{r}programas/">Comparar os programas →</a></p>'
-          '<div class="filtro"><h2 class="filtro__titulo">Filtrar por estado</h2><div class="filtro__opcoes" role="group" aria-label="Filtrar por estado">'
+          '<div class="filtro"><div class="com-tag"><p class="eyebrow">Chamadas</p><h2 class="filtro__titulo">Filtrar por estado</h2></div><div class="filtro__opcoes" role="group" aria-label="Filtrar por estado">'
           + "".join(f'<button type="button" class="pilula" data-filtro="{v}" aria-pressed="{"true" if not v else "false"}">{t}</button>'
                     for v, t in [("", "Todas"), ("aberta", "Abertas"), ("anunciada", "Anunciadas"), ("encerrada", "Encerradas")])
           + '</div></div>' + lista_chamadas(r) + '<p class="nota" data-filtro-vazio hidden role="status">Não há chamadas neste estado.</p>'),
@@ -598,23 +598,23 @@ for c in CHAMADAS:
             f'<div class="acoes"><button type="button" class="btn btn--linha" data-copiar hidden>Copiar o texto que escrevi</button><a class="btn btn--blue" href="{r}oportunidades/">Ver outras chamadas {SETA}</a></div>'
             '<div class="campo" ><textarea hidden aria-label="Texto introduzido" readonly></textarea></div></div>'
           + confirmacao(r, "Recebemos a sua candidatura.", "A equipa irá analisar as candidaturas desta chamada.", ("oportunidades/", "Ver outras chamadas"))))
-        + '</div>', activo="oportunidades/", scripts=["formularios.js?v=5"])
+        + '</div>', activo="oportunidades/", scripts=["formularios.js?v=6"])
 
 # ================= Empresas e parceiros =================
 DISTINGUE = "Quer testar uma solução num piloto? Escolha «Propor um desafio». É uma PME à procura de quem lhe faça uma? Escolha «Solução digital para PME»."
 
 
 def portas(r):
-    """As quatro formas de colaborar, numa linha que corre na horizontal com o scroll (site.js); em ecrãs pequenos fica na vertical."""
+    """As quatro formas de colaborar: título parado à esquerda e, à direita, a linha vertical que o scroll pinta (como em onde())."""
     itens = [("Propor um desafio", "Diga o que trava a sua organização e que resultado espera de um piloto. A TIS avalia o pedido e procura quem o possa resolver.", f"{r}parcerias/propor/?tipo=desafio", "Preencher a proposta", "fotos/parc-desafio.jpg", "50% 50%"),
              ("Parceria institucional", "Contribua com talento, mentoria, conhecimento ou espaço, num formato acordado consigo.", f"{r}parcerias/propor/?tipo=institucional", "Propor uma parceria", "fotos/parc-institucional.jpg", "85% 50%"),
              ("Incubação nas suas instalações", "Acolha equipas no seu espaço, com o acompanhamento da Incubadora TIS.", "#onpremises", "Saber como funciona", "fotos/parc-espaco.jpg", "50% 50%"),
              ("Solução digital para PME", "Tem uma PME? Descreva a solução digital que procura. A equipa entra em contacto consigo para procurar quem a possa desenvolver.", f"{r}parcerias/propor/?tipo=pme", "Pedir contacto", "fotos/parc-pme.jpg", "85% 50%")]
     lis = "".join(f'<li class="ln__item"><span class="ln__n" aria-hidden="true">0{n}</span>'
                   f'<a href="{u}"><span class="ln__foto"><img src="{r}assets/{f}" alt="" style="object-position:{foco}" loading="lazy"></span>'
-                  f'<h3>{t}</h3><p>{p}</p><span class="ln__ir">{l}<span class="ln__seta" aria-hidden="true"></span></span></a></li>'
+                  f'<h3>{t}</h3><p>{p}</p><span class="ln__ir caixa"><span class="roll"><span>{l}</span></span>{SETA}</span></a></li>'
                   for n, (t, p, u, l, f, foco) in enumerate(itens, 1))
-    return (f'\n    <section id="formas" class="on on--linha on--corre"><div class="on__in"><div class="on__cab"><p class="eyebrow">Comece por aqui</p><h2>Formas de <br>colaborar.</h2><p>{DISTINGUE}</p>'
+    return (f'\n    <section id="formas" class="on on--linha"><div class="on__in"><div class="on__cab"><div class="com-tag"><p class="eyebrow">Comece por aqui</p><h2>Formas de <br>colaborar.</h2></div><p>{DISTINGUE}</p>'
             f'<p class="on__extra">O patrocínio tem um pedido próprio. {seta(f"{r}parcerias/propor/?tipo=patrocinio", "Propor um patrocínio")}</p></div>'
             f'<ol class="ln" role="list">{lis}</ol></div></section>')
 
@@ -622,7 +622,7 @@ def portas(r):
 pagina("parcerias/", "Empresas e parceiros", "Para empresas, PME e instituições: proponha um desafio, uma parceria ou incubação nas suas instalações, ou descreva uma necessidade de PME.", lambda r:
     topo(r, "Empresas e parceiros", "Traga um problema ou apoie quem o resolve.", "Escolha a forma de colaborar que corresponde ao seu caso. Enviar um pedido não garante um piloto.", foto="parcerias")
     + portas(r)
-    + painel("Como acolher equipas no&nbsp;seu&nbsp;espaço.", "Para universidades, incubadoras e organizações que têm espaço e querem acolher equipas.",
+    + painel(r, "Como acolher equipas no&nbsp;seu&nbsp;espaço.", "Para universidades, incubadoras e organizações que têm espaço e querem acolher equipas.",
           [("Quem acolhe as equipas", "A instituição parceira, com o local e os recursos que disponibiliza."),
                    ("Quem acompanha o programa", "A equipa da Incubadora TIS, com uma pessoa de contacto indicada pelo parceiro."),
                    ("Como começar", "Peça uma conversa e indique o local e os recursos de que dispõe.")],
@@ -652,12 +652,12 @@ pagina("parcerias/propor/", "Propor colaboração", "Para empresas, PME e instit
       + lido(r) + '<p class="aviso aviso--erro" data-estado-geral role="alert" hidden></p>'
       + '<div class="acoes"><button type="button" class="btn btn--linha" data-voltar disabled>Voltar</button><button type="submit" class="btn btn--blue" disabled>Enviar proposta</button></div></fieldset></form>'
       + confirmacao(r, "Recebemos a sua proposta.", "A equipa irá avaliar o seu pedido. Recebê-lo não significa que esteja aceite.", ("parcerias/", "Voltar a Empresas e parceiros")))),
-    activo="parcerias/", scripts=["formularios.js?v=5"])
+    activo="parcerias/", scripts=["formularios.js?v=6"])
 
 # ================= Impacto =================
 pagina("impacto/", "Projectos e impacto", "Saiba como a Incubadora TIS vai avaliar os pilotos e que resultados vai medir, e veja um exemplo fictício de projecto.", lambda r:
     topo(r, "Projectos e impacto", "Provas, não promessas.", "Ainda não há casos autorizados para publicar. Até lá, mostramos como vamos distinguir uma promessa de um resultado.", foto="impacto")
-    + painel("O que vamos medir, e&nbsp;como.", "Cada indicador publicado terá período de referência, descrição da medida e fonte.",
+    + painel(r, "O que vamos medir, e&nbsp;como.", "Cada indicador publicado terá período de referência, descrição da medida e fonte.",
           [("Problemas validados", "Quantos problemas foram confirmados por quem os vive, em cada período."),
                    ("Soluções testadas", "Que pilotos se realizaram e o que se testou em cada um."),
                    ("Capacidade desenvolvida", "Quantas pessoas participaram na mentoria e no trabalho de engenharia."),
@@ -696,7 +696,7 @@ pagina("contactos/", "Contactos", "Para startups, empresas, imprensa e comunidad
       + '<p class="aviso aviso--erro" data-estado-geral role="alert" hidden></p>'
       + '<div class="acoes"><button type="submit" class="btn btn--blue" disabled>Enviar mensagem</button></div></fieldset></form>'
       + confirmacao(r, "Recebemos a sua mensagem.", "A equipa irá ler a sua mensagem.", ("./", "Voltar ao início")))),
-    scripts=["formularios.js?v=5"])
+    scripts=["formularios.js?v=6"])
 
 pagina("privacidade/", "Privacidade", "Saiba que dados pedem os formulários da Incubadora TIS, para que servem e o que acontece ao que escreve neste site de demonstração.", lambda r:
     topo(r, "Privacidade", "O que acontece aos seus dados.")
