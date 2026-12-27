@@ -223,3 +223,13 @@
   .perc .perc__troca span { font-size: .8125rem; }
   .perc .perc__mais { margin-top: 16px; }
 }
+
+/* entre Entra e Sai: uma seta, para se ler «isto passa a isto» */
+.perc .perc__troca i { height: 14px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 41 14' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 7h38M33 1l6 6-6 6'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 41 14' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 7h38M33 1l6 6-6 6'/%3E%3C/svg%3E") no-repeat center / contain; }
+/* telemóvel e tablet: duas caixas fechadas, com a mesma largura e a mesma altura, seja qual for o texto */
+@media (max-width: 900px) {
+  .perc .perc__troca { align-items: stretch; }
+  .perc .perc__troca span:is(:first-child, :last-child) { flex: 1 1 0; min-width: 0; max-width: 240px; height: auto; min-height: 58px; padding: 10px 14px; border: 1px solid; border-radius: 4px !important; align-content: start; }
+  .perc .perc__troca span:is(:first-child, :last-child)::before, .perc .perc__troca span:is(:first-child, :last-child)::after { content: none; }
+  .perc .perc__troca i { flex: none; width: 32px; margin: 0 8px; align-self: center; }
+}
