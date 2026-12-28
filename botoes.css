@@ -13,7 +13,7 @@
 :root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) {
   /* o primeiro botão do site: gradiente vibrante, fio de luz em cima e brilho azul por baixo */
   background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%) border-box; color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 17px rgba(48,140,255,.7); }
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(18,89,217,.12), 0 8px 20px rgba(18,89,217,.28); }
 :root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) {
   position: relative; isolation: isolate; }
 /* seta em pontos, num quadrado branco à direita; ao passar o rato os pontos acendem em sequência */
@@ -28,12 +28,12 @@
 :root:root:root.onda :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)):not(:disabled):hover {
   background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%) border-box !important; }
 .btn__codigo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; } /* botoes.js */
-:root:root:root .barra .nav .btn--blue { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); } /* na barra, sem brilho por baixo: não cabe */
+:root:root:root .barra .nav .btn--blue { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px rgba(18,89,217,.3); } /* na barra, a sombra é mais curta, para caber */
 /* secundário: contorno escuro em fundo claro, contorno branco em fundo escuro */
 :root:root:root :is(.btn--linha, .pilula) { border-color: rgba(10,22,48,.4); background: transparent; color: #0a1630; }
 :root:root:root :is(.btn--outline, .hero__cta--sec) { border-color: rgba(255,255,255,.7); background: rgba(10,22,48,.3); color: #fff; }
 /* filtro escolhido: o gradiente e o brilho do botão principal */
-:root:root:root .pilula[aria-pressed="true"] { border-color: transparent; background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%) border-box; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 17px rgba(48,140,255,.7); }
+:root:root:root .pilula[aria-pressed="true"] { border-color: transparent; background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%) border-box; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(18,89,217,.12), 0 8px 20px rgba(18,89,217,.28); }
 
 /* rato e teclado: o mesmo azul vibrante em todos */
 @media (hover: hover) {

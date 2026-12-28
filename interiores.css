@@ -88,7 +88,7 @@
 .vias { --calha: clamp(36px, 5.4vw, 88px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--calha); }
 .via { position: relative; display: grid; grid-row: span 7; grid-template-rows: subgrid; }
 .via + .via::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--calha) / -2); border-left: 1px dashed #b9c6dc; }
-.via__n { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 6px; background: var(--grad-blue); box-shadow: var(--glow-blue); font: 600 14px/1 Inter, sans-serif; color: #fff; }
+.via__n { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 6px; background: var(--grad-blue); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(18,89,217,.12), 0 8px 20px rgba(18,89,217,.28); font: 600 14px/1 Inter, sans-serif; color: #fff; }
 .via header { padding: 32px 0 28px; }
 .int .pg-main .via h3 { margin: 0; font-size: clamp(26px, 2.2vw, 34px); line-height: 1.15; letter-spacing: -.37px; }
 .int .pg-main .via header p { margin: 12px 0 0; font-size: var(--txt); line-height: 1.55; color: var(--suave); }
@@ -369,4 +369,26 @@
   .int .pg-main .i-duas .lista li { align-items: start; }
   .int .pg-main .i-duas__lista > :first-child > li:first-child, .int .pg-main .i-duas__lista > .i-corrido:first-child { border-top: 0; min-height: 0; padding-top: calc((var(--t2) * .5 - var(--t3) * .55) / 2); }
   .i-duas:has(> .i-duas__texto > .eyebrow) > .i-duas__lista { margin-top: 39px; }
+}
+/* «Formas de colaborar»: o botão principal do site em cada cartão (o cartão inteiro continua a ser a ligação) */
+.int .pg-main .ln__btn { margin-top: 22px; }
+/* «Condições» dos programas: título e dois blocos lado a lado (como em «Os três programas»), com a fotografia à direita */
+@media (min-width: 561px) {
+  .vias--duas { --calha: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+  .vias--duas .via { grid-row: span 2; grid-template-rows: subgrid; }
+  .vias--duas .via + .via { margin-top: 0; padding-top: 0; }
+  .vias--duas .via + .via::before { inset: 0 auto 0 calc(var(--calha) / -2); border-top: 0; border-left: 1px dashed; }
+}
+.vias--duas .via + .via::before { border-color: #93a5c4; }
+.vias--duas .via header { padding: 18px 0 0; }
+.int .pg-main .vias--duas .via h3 { font-size: 26px; }
+.int .pg-main .vias--duas .via header p { text-wrap: pretty; }
+.cond { display: grid; gap: 40px; }
+.cond .vias--duas { margin-top: 28px; }
+.cond__foto { overflow: hidden; aspect-ratio: 4 / 3; background: #dfe8f6; }
+.cond__foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 88% 50%; }
+@media (min-width: 901px) {
+  .cond { grid-template-columns: minmax(0, clamp(450px, 48vw, 520px)) minmax(0, 1fr); gap: clamp(40px, 5vw, 96px); align-items: stretch; }
+  .cond__foto { position: relative; aspect-ratio: auto; min-height: clamp(320px, 20vw, 380px); }
+  .cond__foto img { position: absolute; inset: 0; }
 }

@@ -171,7 +171,7 @@ button.btn { font-family: inherit; cursor: pointer; }
   .eyebrow.eyebrow, .card__body .card__n.card__n, .perc .perc__olho.perc__olho { gap: 12px !important; letter-spacing: .03em !important; }
 }
 /* ÍCONES DAS ETIQUETAS (escrito por _gerar/etiquetas.py) */
-:root { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 19'%3E%3Cpath d='M0 0h3v3h-3zM4 0h3v3h-3zM12 0h3v3h-3zM16 0h3v3h-3zM0 4h3v3h-3zM16 4h3v3h-3zM0 12h3v3h-3zM16 12h3v3h-3zM0 16h3v3h-3zM4 16h3v3h-3zM12 16h3v3h-3zM16 16h3v3h-3z'/%3E%3C/svg%3E"); }
+:root { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 19'%3E%3Cpath d='M0 0h3v3h-3zM4 0h3v3h-3zM12 0h3v3h-3zM16 0h3v3h-3zM0 4h3v3h-3zM16 4h3v3h-3zM8 8h3v3h-3zM0 12h3v3h-3zM16 12h3v3h-3zM0 16h3v3h-3zM4 16h3v3h-3zM12 16h3v3h-3zM16 16h3v3h-3z'/%3E%3C/svg%3E"); }
 /* fim dos ícones das etiquetas */
 /* etiqueta e título juntos na mesma coluna */
 .com-tag { grid-column: 1; min-width: 0; }

@@ -17,11 +17,11 @@
   <script>try{if(sessionStorage.getItem("tis-volta-go")){var g=JSON.parse(sessionStorage.getItem("tis-volta")),r=document.documentElement,s=r.style;if(g&&g.rect){r.classList.add("volta");s.setProperty("--v-l",g.rect[0]+"px");s.setProperty("--v-t",g.rect[1]+"px");s.setProperty("--v-w",g.rect[2]+"px");s.setProperty("--v-h",g.rect[3]+"px");s.setProperty("--v-bg",g.bg);s.setProperty("--v-pos",g.pos);s.setProperty("--v-sombra",g.sombra?"linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)":"linear-gradient(transparent,transparent)")}}}catch(e){}</script>
   <script>/* Todos os computadores recebem a página completa. Só para testar: ?qualidade=leve ou ?qualidade=minimo */(function(){var n="normal",q=new URLSearchParams(location.search).get("qualidade");if(q==="leve"||q==="minimo")n=q;window.__nivel=n;document.documentElement.classList.add("q-"+n);document.documentElement.classList.toggle("parado",n==="minimo"||matchMedia("(prefers-reduced-motion: reduce)").matches)/* sem JavaScript fica "parado" */})()</script>
     <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(window.__nivel!=="minimo"&&!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
-<link rel="stylesheet" href="style.css?v=314">
-  <link rel="stylesheet" href="percurso/percurso.css?v=68">
-  <link rel="stylesheet" href="paginas.css?v=168">
+<link rel="stylesheet" href="style.css?v=319">
+  <link rel="stylesheet" href="percurso/percurso.css?v=78">
+  <link rel="stylesheet" href="paginas.css?v=171">
   <link rel="stylesheet" href="barra.css?v=25">
-  <link rel="stylesheet" href="botoes.css?v=22">
+  <link rel="stylesheet" href="botoes.css?v=26">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -183,7 +183,7 @@
         <article class="path path--1">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><svg class="path__ico" viewBox="0 0 29 29" aria-hidden="true"><path d="M0 0h5v5h-5zM24 0h5v5h-5zM0 6h5v5h-5zM6 6h5v5h-5zM18 6h5v5h-5zM24 6h5v5h-5zM12 12h5v5h-5zM12 18h5v5h-5zM6 24h5v5h-5zM12 24h5v5h-5zM18 24h5v5h-5z"/></svg><span class="path__n">01</span></div>
+            <div class="path__top"><span class="path__n">01</span></div>
             <h3>Tenho uma startup</h3>
             <p>Tem uma ideia ou já um produto? Veja em que programa pode entrar.</p>
             <a class="link" href="programas/">Comparar os programas <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -192,7 +192,7 @@
         <article class="path path--2">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><svg class="path__ico" viewBox="0 0 29 29" aria-hidden="true"><path d="M6 0h5v5h-5zM12 0h5v5h-5zM18 0h5v5h-5zM0 6h5v5h-5zM24 6h5v5h-5zM0 12h5v5h-5zM12 12h5v5h-5zM24 12h5v5h-5zM0 18h5v5h-5zM24 18h5v5h-5zM6 24h5v5h-5zM12 24h5v5h-5zM18 24h5v5h-5z"/></svg><span class="path__n">02</span></div>
+            <div class="path__top"><span class="path__n">02</span></div>
             <h3>Tenho um desafio</h3>
             <p>Há um problema que lhe custa tempo ou dinheiro? Conte-o e procuramos quem o resolva. É uma PME? <a href="parcerias/propor/?tipo=pme">Peça uma solução digital</a>.</p>
             <a class="link" href="parcerias/propor/?tipo=desafio">Propor um desafio <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -201,7 +201,7 @@
         <article class="path path--3">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><svg class="path__ico" viewBox="0 0 29 29" aria-hidden="true"><path d="M6 0h5v5h-5zM18 0h5v5h-5zM0 6h5v5h-5zM6 6h5v5h-5zM12 6h5v5h-5zM18 6h5v5h-5zM24 6h5v5h-5zM0 12h5v5h-5zM6 12h5v5h-5zM12 12h5v5h-5zM18 12h5v5h-5zM24 12h5v5h-5zM6 18h5v5h-5zM12 18h5v5h-5zM18 18h5v5h-5zM12 24h5v5h-5z"/></svg><span class="path__n">03</span></div>
+            <div class="path__top"><span class="path__n">03</span></div>
             <h3>Quero apoiar</h3>
             <p>Partilhe talento, mentoria ou patrocínio, ou acolha uma incubação nas suas instalações.</p>
             <a class="link" href="parcerias/">Escolher como apoiar <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -246,7 +246,7 @@
               <div><dt>Apoio</dt><dd>Mentoria e engenharia TIS</dd></div>
               <div><dt>Condições</dt><dd>Entrada gratuita, sem cedência de capital</dd></div>
             </dl>
-            <a class="link link--ink" href="programas/incubacao/">Conhecer a incubação <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn--blue" href="programas/incubacao/">Conhecer a incubação</a>
           </article>
           <article class="program program--feature" data-reveal>
             <div class="program__top"><span class="program__n">02</span><span class="program__state" data-via-chamadas="2026-12-01T09:00:00+01:00/2027-02-28T17:00:00+01:00">Candidaturas abertas</span></div>
@@ -257,7 +257,7 @@
               <div><dt>Apoio</dt><dd>Ligação directa ao cliente e piloto</dd></div>
               <div><dt>Condições</dt><dd>Evidência de produto, segundo a ficha</dd></div>
             </dl>
-            <a class="link" href="programas/fast-track/">Conhecer o Fast Track <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn--blue" href="programas/fast-track/">Conhecer o Fast Track</a>
           </article>
           <article class="program" data-reveal>
             <div class="program__top"><span class="program__n">03</span><span class="program__state program__state--soft">Por selecção</span></div>
@@ -268,7 +268,7 @@
               <div><dt>Apoio</dt><dd>Equipa e engenharia partilhadas</dd></div>
               <div><dt>Condições</dt><dd>A definir caso a caso</dd></div>
             </dl>
-            <a class="link link--ink" href="programas/#studio" aria-label="Conhecer o Studio"><span class="roll"><span>Conhecer o Studio</span></span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn--blue" href="programas/#studio">Conhecer o Studio</a>
           </article>
         </div>
         </div>
@@ -329,7 +329,7 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script type="module" src="percurso/percurso.js?v=126"></script>
+  <script type="module" src="percurso/percurso.js?v=128"></script>
   <script src="hero-viva.js?v=5" defer></script>
   <script src="main.js?v=232" defer></script>
   <script src="site.js?v=57" defer></script>

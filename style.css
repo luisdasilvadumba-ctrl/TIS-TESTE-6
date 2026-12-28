@@ -96,7 +96,7 @@ h1, h2, h3, p { margin: 0; }
 .hero__impact-lead { margin-top: 18px; }
 .hero__impact-lead p { max-width: 461px; font-size: 16px; line-height: 1.25; }
 .btn.hero__cta { display: inline-flex; align-items: center; gap: 9.6px; margin-top: 25px; padding: 16.8px 16px; border-radius: 4px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: 12.8px; line-height: 19.84px; color: #fff;
-  background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 17px rgba(48,140,255,.7); }
+  background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(18,89,217,.12), 0 8px 20px rgba(18,89,217,.28); }
 .hero__cta img { width: 14px; height: 14px; }
 .hero.is-anim .hero__pill { background: none; }
 .hero.is-anim .hero__pill img { visibility: hidden; }
@@ -184,9 +184,7 @@ h1, h2, h3, p { margin: 0; }
 .paths .path__photo i { inset: 0; transform: none !important; }
 .path__body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 24px 28px 30px; min-height: 0; }
 .path__top { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 14px; }
-/* ícones em pontos quadrados, da família do ícone das etiquetas */
-.path__ico { flex: none; width: 29px; height: 29px; fill: currentColor; }
-.path__n { font-family: var(--mono); font-size: .72rem; opacity: .7; }
+.path__n { font: 600 34px/29px Archivo, sans-serif; letter-spacing: -.02em; opacity: .8; } /* no lugar dos ícones, quase do tamanho deles */
 .path h3 { margin-top: auto; font-weight: 300; font-size: clamp(1.7rem, 2.6vw, 2.5rem); letter-spacing: -.035em; line-height: 1.1; }
 .path p { margin-top: 16px; font-size: 16px; line-height: 1.55; max-width: 440px; text-wrap: pretty; opacity: .9; }
 .link { margin-top: 1.1rem; display: inline-flex; align-items: center; gap: .6rem; font-size: .8rem; font-weight: 700; color: var(--sky); }
@@ -680,3 +678,7 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 .paths__outro, .call { isolation: isolate; }
 .fundo__codigo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .call { position: relative; z-index: 1; margin-top: -2px; } /* tapa a junta com «Três programas», onde a floresta espreitava */
+
+/* programas: o botão principal no fim de cada coluna, os três à mesma altura */
+.programs.programs .program .btn { align-self: flex-start; margin-top: auto; }
+.programs.programs .program__facts { margin-bottom: clamp(16px, 3vh, 32px); }
