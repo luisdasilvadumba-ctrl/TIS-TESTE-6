@@ -647,7 +647,7 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 
 /* «Por onde quer começar?» e «De uma semente a uma floresta.»: do mesmo tamanho, a linha mais comprida
    («De uma semente») enche a largura do conteúdo; no telemóvel é a palavra mais comprida que a enche */
-@media (min-width: 1001px) { :is(#paths-title, #reveal-title):is(h2) { font-size: calc((100vw - 2 * var(--larga)) / 8.6); } }
+@media (min-width: 1001px) { :is(#paths-title, #reveal-title):is(h2) { font-size: calc((100vw - 2 * var(--larga)) / 10.3); } }
 @media (max-width: 599px) { :is(#paths-title, #reveal-title):is(h2) { font-size: calc((100vw - 40px) / 5.8); } }
 /* os três cartões: título a negrito e descrição em 18px */
 .path .path__body h3 { font-weight: 700; }

@@ -10,7 +10,9 @@
 :root:root:root .btn:hover { transform: none; }
 
 /* principal */
-:root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) { background: #1a62e0; color: #fff; }
+:root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) {
+  /* gradiente da marca; o azul claro fica no canto, para a letra branca assentar sempre na parte mais escura */
+  background: linear-gradient(162deg, #5ca6ff 0%, #1f6fe6 26%, #1259d9 62%, #0f4cbd 100%) border-box; color: #fff; }
 /* secundário: contorno escuro em fundo claro, contorno branco em fundo escuro */
 :root:root:root :is(.btn--linha, .pilula) { border-color: rgba(10,22,48,.4); background: transparent; color: #0a1630; }
 :root:root:root :is(.btn--outline, .hero__cta--sec, .pr__btn) { border-color: rgba(255,255,255,.7); background: rgba(10,22,48,.3); color: #fff; }

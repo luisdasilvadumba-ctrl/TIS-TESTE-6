@@ -335,3 +335,16 @@
   .int .pg-main .pg-topo--programas h1 { max-width: 11em; }
   .int .pg-main .pg-topo--impacto h1 { max-width: 9.5em; }
 }
+
+/* Programas · Studio: fundo branco como as secções vizinhas, sem a caixa à volta do conteúdo, e a fotografia mais alta */
+.int .pg-main .pg-sec#studio { background: #fbfcff; }
+#studio .fase__cartao { background: none; box-shadow: none; }
+@media (min-width: 801px) {
+  .figma #studio .fase__foto, #studio .fase__foto { min-height: 420px; }
+}
+@media (min-width: 1537px) { .figma #studio .fase__foto, #studio .fase__foto { min-height: 460px; } }
+@media (min-width: 1800px) { .figma #studio .fase__foto, #studio .fase__foto { min-height: 520px; } }
+@media (max-width: 800px) {
+  #studio .fase__cartao { grid-template-columns: minmax(0, 1fr); }
+  #studio .fase__texto { grid-column: 1; }
+}

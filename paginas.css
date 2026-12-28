@@ -155,14 +155,20 @@ button.btn { font-family: inherit; cursor: pointer; }
   .nav .btn.btn--blue { width: auto; padding-inline: 10px; }
 }
 
+/* etiquetas sempre azuis: a segunda cor é para fundos escuros, a terceira para as fases de fundo azul do percurso */
+:root { --etiqueta: #1a5fd8; --etiqueta-escuro: #7db8ff; --etiqueta-azul: #cfe3ff; }
 /* ---- Etiquetas: uma só, igual à "Da ideia ao cliente" do percurso da semente (percurso.css): elemento de 50 x 11 px e letra Archivo em maiúsculas ---- */
 .eyebrow.eyebrow, .card__body .card__n.card__n {
-  display: flex !important; align-items: center; gap: 1.6em !important; font: 500 clamp(.875rem, .97vw, 1.15rem)/1.3 "Archivo", sans-serif !important;
-  letter-spacing: .075em !important; text-transform: uppercase !important; color: rgba(11, 31, 69, .7) !important;
+  display: flex !important; align-items: center; gap: 1.6em !important; font: 500 16px/1.3 "Archivo", sans-serif !important;
+  letter-spacing: .075em !important; text-transform: uppercase !important; color: var(--etiqueta) !important;
 }
 .eyebrow.eyebrow::before, .card__body .card__n.card__n::before {
   content: "" !important; flex: none !important; width: 50px !important; height: 11px !important; transform: none; filter: none !important; background: currentColor !important;
   -webkit-mask: url(assets/percurso-figma/marca.svg) center / 100% 100% no-repeat !important; mask: url(assets/percurso-figma/marca.svg) center / 100% 100% no-repeat !important;
+}
+.perc .perc__olho.perc__olho { font-size: 16px !important; } /* as do percurso, também no telemóvel */
+@media (max-width: 599px) { /* para caberem numa linha a 16px */
+  .eyebrow.eyebrow, .card__body .card__n.card__n, .perc .perc__olho.perc__olho { gap: 12px !important; letter-spacing: .03em !important; }
 }
 /* etiqueta e título juntos na mesma coluna */
 .com-tag { grid-column: 1; min-width: 0; }
@@ -178,7 +184,7 @@ button.btn { font-family: inherit; cursor: pointer; }
 }
 .int .pg-main .aviso ~ .filtro.filtro { margin-top: 40px; }
 /* sobre fundo escuro */
-.eyebrow.eyebrow:is(.eyebrow--light, .hero__olho, .pg-topo *, .banda *, .site-footer *), .card__body .card__n.card__n { color: rgba(255, 255, 255, .85) !important; }
+.eyebrow.eyebrow:is(.eyebrow--light, .hero__olho, .pg-topo *, .banda *, .site-footer *), .card__body .card__n.card__n { color: var(--etiqueta-escuro) !important; }
 
 /* ==== Páginas interiores: linha do vídeo de referência, com a paleta TIS ==== */
 .pg-main { font-family: "Archivo", sans-serif; background: #fbfcff; }
@@ -470,10 +476,10 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   .fase__texto { grid-column: 2; padding-block: 28px 32px; }
   .fase__cta { margin-top: 32px; }
 }
-/* pilha: um cartão de cada vez, ao centro do ecrã, em todos os computadores. O título sobe com a página e apaga-se quando o primeiro cartão
-   chega ao centro (site.js); o cartão seguinte entra pela borda de baixo e sobe, enquanto o de trás encolhe e desfoca. */
+/* pilha: um cartão de cada vez, em todos os computadores. O título sobe com a página e apaga-se quando o primeiro cartão
+   chega ao seu lugar (site.js); o cartão seguinte entra pela borda de baixo e sobe, enquanto o de trás encolhe e desfoca. */
 @media (min-width: 1001px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-  .fg-pilha { --cartao: 472px; --topo: max(calc(var(--header-h) + 16px), calc((100vh - var(--cartao)) / 2)); }
+  .fg-pilha { --cartao: 472px; --topo: max(calc(var(--header-h) + 16px), calc((100vh - var(--cartao)) * .32)); } /* acima do meio, mais perto da barra */
   .fase { position: sticky; top: var(--topo); height: calc(100vh - var(--topo)); } /* do topo do cartão ao fundo do ecrã: é o scroll entre dois cartões */
   .fg .fase + .fase__ancora + .fase { margin-top: 0; }
   .fase__ancora { scroll-margin-top: var(--topo); }
@@ -512,6 +518,16 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .pg-main .pg-sec .pv h3 { margin: 0; font-family: Outfit, sans-serif; font-weight: 600; font-size: clamp(19px, 1.67vw, 24px); letter-spacing: -.37px; text-transform: uppercase; color: rgba(10,22,48,.8); }
 .pv__lista p { margin: 0; font-family: Inter, sans-serif; font-size: 16px; line-height: 1.22; color: rgba(10,22,48,.7); }
 .pv__lista article:nth-child(2) p { max-width: 345px; }
+/* sem a linha entre esta secção e as vizinhas */
+.pg-main .pg-sec:has(> .pv), .pg-main .pg-sec:has(+ .pg-sec > .pv) { border-bottom: 0; }
+/* no computador, topo a topo: a etiqueta, o primeiro valor e a sua descrição começam à mesma altura */
+@media (min-width: 1001px) {
+  .pg-main .pg-sec .pv { align-items: start; }
+  .pg-main .pg-sec .pv .pv__lista { margin-top: 0; }
+  .pv__lista article { align-items: start; min-height: 0; }
+  .pv__lista article:first-child { padding-top: 0; border-top: 0; }
+  .pv__lista p { padding-top: 4px; }
+}
 @media (max-width: 900px) {
   .pg-main .pg-sec .pv { grid-template-columns: minmax(0,1fr); row-gap: 40px; }
   .pv__lista { grid-column: 1; }
@@ -528,6 +544,7 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   font-family: Outfit, sans-serif; font-weight: 600; letter-spacing: -.37px; text-transform: uppercase; }
 .figma .pg-main .pg-sec:has(.faq) h2, .figma .site-footer .banda h2, .figma .site-footer__lead h2 { font-size: clamp(28px, 3.4vw, 49px); line-height: 1.26; }
 .figma .site-footer .banda h2 { max-width: none; }
+@media (max-width: 599px) { .site-footer .banda h2.longo br { display: none; } } /* não cabem em duas linhas no telemóvel: repartem-se por igual */
 .figma .pg-main .faq summary { font-weight: 500; }
 .figma .site-footer__nav h3 { font-family: Inter, sans-serif; font-size: 13px; letter-spacing: .04em; }
 /* botões azuis: texto branco com contraste de pelo menos 4,5:1 em todo o degradé */
@@ -683,3 +700,18 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .path .link:focus-visible .caixa.caixa, .pn__item a:focus-visible .pn__ir { color: var(--vivo-escuro) !important; }
 /* o terceiro cartão já é azul: ali a letra fica branca, com um traço por baixo */
 .path.path--3 .link:is(:hover, :focus-visible) .caixa.caixa { color: #fff !important; box-shadow: 0 1px 0 #fff; }
+
+/* Projectos e impacto · o que vamos medir: números como os de «Como avaliamos um piloto»;
+   a descrição começa à altura da primeira linha do título e na coluna da lista */
+.pr--medir .pr__n { padding-top: 0; font-family: Outfit, sans-serif; font-weight: 500; font-size: 28px; line-height: 1.2; color: #1a63dc; }
+@media (max-width: 1000px) { .pr--medir .pr__n { font-size: 22px; line-height: 1.4; } }
+@media (min-width: 1001px) {
+  .pr--medir .pr__lista li { grid-template-columns: 76px minmax(0, 1fr); }
+  .pr--medir .pr__cab { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(40px, 6vw, 112px); align-items: start; }
+  .pr--medir .pr__cab > div { display: contents; }
+  .pr--medir .pr__cab .eyebrow { grid-column: 1 / -1; }
+  .pg-main .pr--medir .pr__cab h2 { grid-column: 1; }
+  .pg-main .pr--medir .pr__cab > p { grid-column: 2; margin: 3px 0 0; max-width: 26em; }
+}
+@media (min-width: 1537px) { .pg-main .pr--medir .pr__cab > p { margin-top: 6px; } }
+@media (min-width: 1800px) { .pg-main .pr--medir .pr__cab > p { margin-top: 8px; } }
