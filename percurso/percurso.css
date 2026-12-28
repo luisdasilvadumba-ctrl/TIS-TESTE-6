@@ -233,3 +233,14 @@
   .perc .perc__troca span:is(:first-child, :last-child)::before, .perc .perc__troca span:is(:first-child, :last-child)::after { content: none; }
   .perc .perc__troca i { flex: none; width: 32px; margin: 0 8px; align-self: center; }
 }
+
+/* o botão principal do site em todas as fases */
+.perc .perc__btn { margin-top: clamp(28px, 5vh, 56px); }
+.perc .perc__troca + .perc__btn { margin-top: clamp(24px, 4vh, 44px); }
+@media (max-width: 900px) { .perc .perc__bloco .perc__btn.perc__btn { margin-top: 16px; } }
+/* «Validação com cliente» e «Escala»: botão branco com seta azul; com o rato volta ao azul de sempre */
+:root:root:root .perc .perc__bloco:is(:nth-child(4), :nth-child(6)) .btn--blue.perc__btn:not(:hover) { background: #fff !important; color: #0a1630; box-shadow: 0 2px 4px rgba(10,22,48,.08), 0 8px 20px rgba(10,22,48,.16); }
+:root:root:root .perc .perc__bloco:is(:nth-child(4), :nth-child(6)) .btn--blue.perc__btn:not(:hover)::after { background-color: #dceaff; }
+:root:root:root .perc .perc__bloco:nth-child(n+3) .perc__btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+/* telemóveis muito estreitos: a frase do botão cabe inteira */
+@media (max-width: 359px) { .perc .perc__bloco .perc__btn.perc__btn { max-width: 100%; font-size: 11.5px; letter-spacing: 0; padding-left: 14px; } }

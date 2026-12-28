@@ -89,7 +89,7 @@ if (host) {
         <h3>Da primeira ideia ao <br>primeiro cliente.</h3>
         <p class="perc__gancho perc__gancho--min">Toda a árvore começa numa semente</p>
         <p>Veja a sua ideia crescer em cinco fases, de suposição a prova. Não precisa de começar do zero: entre onde a sua solução já está.</p>
-        <a class="perc__mais" href="incubadora/#onde"><span class="roll"><span>Descobrir por onde começar</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
+        <a class="btn btn--blue perc__btn" href="incubadora/#onde">Descobrir por onde começar</a>
       </article>
       ${FASES.slice(1).map((f, i) => `
       <article class="perc__bloco">
@@ -98,7 +98,7 @@ if (host) {
         <p class="perc__gancho">${f.gancho}</p>
         <p>${f.texto}</p>
         <p class="perc__troca"><span><small>Entra</small>${f.entra}</span><i></i><span><small>Sai</small>${f.forma}</span></p>
-        <a class="perc__mais" href="${f.destino}"><span class="roll"><span>${f.botao}</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
+        <a class="btn btn--blue perc__btn" href="${f.destino}">${f.botao}</a>
       </article>`).join('')}
     </div>
     <nav class="perc__trilho" aria-label="Fases do percurso"><i></i>
