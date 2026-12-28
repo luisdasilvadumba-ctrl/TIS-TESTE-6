@@ -74,7 +74,7 @@
 .perc__troca span:last-child::after { right: -5px; top: 21px; }
 .perc__troca i { position: relative; width: 36px; height: 1px; margin: 0 6px; background: #2f7bf0; opacity: 1; align-self: center; }
 .perc__troca i::after { content: ""; position: absolute; right: -3px; top: -3px; width: 7px; height: 7px; background: #2f7bf0; transform: rotate(45deg); }
-.perc__mais { display: inline-flex; align-items: center; gap: 16px; margin-top: 30px; font-weight: 300; font-size: clamp(1rem, 1.04vw, 1.25rem); letter-spacing: .074em; text-transform: uppercase; color: #0b1f45; text-decoration: none; }
+.perc__mais { display: inline-flex; align-items: center; gap: 12px; margin-top: 30px; font-weight: 300; font-size: clamp(1rem, 1.04vw, 1.25rem); letter-spacing: .074em; text-transform: uppercase; color: #0b1f45; text-decoration: none; }
 .perc__mais img { width: 17px; height: 17px; transition: transform .25s; }
 .perc__mais:hover img { transform: translateX(4px); }
 @media (min-width: 901px) {
@@ -200,7 +200,7 @@
   .perc__bloco.perc__bloco .perc__gancho { margin-bottom: clamp(18px, 2.6vh, 28px); }
   .perc__bloco.perc__bloco:nth-child(n) > p:not([class]) { max-width: 28em; }
   .perc__bloco.perc__bloco .perc__troca { margin-top: clamp(26px, 3.6vh, 38px); }
-  .perc__bloco.perc__bloco .perc__mais { gap: 2.6em; margin-top: clamp(40px, 6.6vh, 70px); }
+  .perc__bloco.perc__bloco .perc__mais { gap: 12px; margin-top: clamp(40px, 6.6vh, 70px); }
   .perc__bloco.perc__bloco .perc__troca + .perc__mais { margin-top: clamp(32px, 4.6vh, 48px); } /* as caixas Entra/Sai já separam */
 }
 /* telemóvel: a ligação cabe inteira numa linha */
