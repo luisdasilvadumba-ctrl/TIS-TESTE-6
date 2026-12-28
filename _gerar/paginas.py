@@ -57,10 +57,10 @@ COM_BANDA = ("incubadora/", "programas/", "oportunidades/", "parcerias/", "impac
 
 
 def cabecalho(r, activo):
-    itens = [f'<a class="nav__ligacao" href="{r}./">Início</a>']
+    itens = [f'<a class="nav__ligacao" data-texto="Início" href="{r}./">Início</a>']
     for url, nome in MENU:
         cur = ' aria-current="page"' if url == activo else ""
-        itens.append(f'<a class="nav__ligacao" href="{r}{url}"{cur}>{nome}</a>')
+        itens.append(f'<a class="nav__ligacao" data-texto="{nome}" href="{r}{url}"{cur}>{nome}</a>')
     return f'''  <header class="site-header barra">
     <div class="site-header__bar">
       <a class="brand" href="{r}./" aria-label="Incubadora TIS — início">
@@ -140,10 +140,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     interior = classe != "ip"  # todas menos a Incubadora: interiores.css leva-lhes o mesmo desenho
     # scroll suave como na Incubadora, menos onde há formulários (prenderia o scroll das caixas de texto)
     suave = ("assets/vendor/lenis.min.js",) if interior and not scripts else ()
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", *scripts, *(("interiores.js?v=1",) if interior else ())))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=4", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=61">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=63">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -154,10 +154,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=302">
+  <link rel="stylesheet" href="{r}style.css?v=307">
   <link rel="stylesheet" href="{r}paginas.css?v=153">{estilo}
-  <link rel="stylesheet" href="{r}barra.css?v=23">
-  <link rel="stylesheet" href="{r}botoes.css?v=4">
+  <link rel="stylesheet" href="{r}barra.css?v=25">
+  <link rel="stylesheet" href="{r}botoes.css?v=12">
 </head>
 <body class="figma{' int' if interior else ''}">
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -434,7 +434,7 @@ def programas_pagina(r):
                 f'<dl>{linhas}</dl><a class="via__ir caixa" href="{r}{url}"><span class="roll"><span>{accao}</span></span>{SETA}</a></article>')
     comp = ('<section id="comparar" class="pg-sec pg-sec--claro"><div class="pg-sec__in">' + cab("Os três programas, lado a lado.", etiqueta="Comparar") +
             '<div class="vias">' + "".join(coluna(n, v) for n, v in enumerate(vias, 1)) + '</div></div></section>')
-    studio = (f'<section id="studio" class="pg-sec"><div class="pg-sec__in"><div class="fase__cartao"><div class="fase__foto"><img src="{r}assets/fotos/prog-studio.jpg?v=2" alt="Pessoa a montar um protótipo ao lado de uma impressora 3D" style="object-position:85% 50%" loading="lazy"></div>'
+    studio = (f'<section id="studio" class="pg-sec"><div class="pg-sec__in"><div class="fase__cartao"><div class="fase__foto"><img src="{r}assets/fotos/prog-studio.jpg?v=3" alt="Pessoa a medir uma peça impressa em 3D, ao lado da impressora e de cadernos com esboços" style="object-position:50% 15%" loading="lazy"></div>'
               '<div class="fase__texto"><p class="fase__passo eyebrow">Por convite ou selecção</p><h2>Studio: produtos novos, criados em conjunto.</h2>'
               '<p class="fase__lead">A TIS e uma equipa escolhida criam um produto novo. Não há candidaturas abertas: a participação é por convite ou selecção.</p>'
               f'<a class="fase__cta" href="{r}contactos/?assunto=studio">Perguntar pelo Studio</a></div></div></div></section>')
@@ -607,7 +607,7 @@ DISTINGUE = "Quer testar uma solução num piloto? Escolha «Propor um desafio»
 
 def portas(r):
     """As quatro formas de colaborar: título parado à esquerda e, à direita, a linha vertical que o scroll pinta (como em onde())."""
-    itens = [("Propor um desafio", "Diga o que trava a sua organização e que resultado espera de um piloto. A TIS avalia o pedido e procura quem o possa resolver.", f"{r}parcerias/propor/?tipo=desafio", "Preencher a proposta", "fotos/parc-desafio.jpg?v=2", "50% 50%"),
+    itens = [("Propor um desafio", "Diga o que trava a sua organização e que resultado espera de um piloto. A TIS avalia o pedido e procura quem o possa resolver.", f"{r}parcerias/propor/?tipo=desafio", "Preencher a proposta", "fotos/parc-desafio.jpg?v=3", "50% 50%"),
              ("Parceria institucional", "Contribua com talento, mentoria, conhecimento ou espaço, num formato acordado consigo.", f"{r}parcerias/propor/?tipo=institucional", "Propor uma parceria", "fotos/parc-institucional.jpg?v=2", "85% 50%"),
              ("Incubação nas suas instalações", "Acolha equipas no seu espaço, com o acompanhamento da Incubadora TIS.", "#onpremises", "Saber como funciona", "fotos/parc-espaco.jpg?v=2", "50% 50%"),
              ("Solução digital para PME", "Tem uma PME? Descreva a solução digital que procura. A equipa entra em contacto consigo para procurar quem a possa desenvolver.", f"{r}parcerias/propor/?tipo=pme", "Pedir contacto", "fotos/parc-pme.jpg?v=2", "85% 50%")]
