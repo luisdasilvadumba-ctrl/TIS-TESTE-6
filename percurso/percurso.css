@@ -129,8 +129,8 @@
   .perc__troca i { flex: none; }
 }
 @media (max-width: 480px) { .perc__troca span:first-child, .perc__troca span:last-child { flex: 1 1 0; min-width: 0; } }
-/* etiqueta "Da ideia ao cliente": #0B1F45 a 70% nas fases claras (e branco a 70% nas fases escuras, para se ler) */
-.perc__olho { color: inherit; opacity: .7; }
+/* etiquetas sempre azuis; o tom (--etiqueta-fase, em percurso.js) muda com o fundo de cada fase, para se ler */
+.perc__olho { color: var(--etiqueta-fase, var(--etiqueta)); opacity: 1; }
 
 /* Títulos das fases em maiúsculas — corpo reduzido para manter a mesma largura de linha */
 .perc__bloco h3, .perc__bloco--abre h3 { text-transform: uppercase; letter-spacing: -.02em; line-height: 1.08; overflow-wrap: break-word; }

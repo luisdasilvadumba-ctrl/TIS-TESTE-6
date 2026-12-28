@@ -30,7 +30,7 @@ const LADO = [1, -1, 1, -1, 1, -1]; // lado do objeto: 1 direita, -1 esquerda
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // Computador: em cada fase o centro da forma fica à altura do centro do texto, a meio do ecrã.
 // CENTRO é a altura do centro de cada forma, medida no ecrã, nas unidades da cena 3D.
-const CENTRO = [-0.569, -0.515, -0.421, -0.354, -0.14, 0.075];
+const CENTRO = [-0.569, -0.515, -0.421, -0.093, -0.14, 0.075];
 const MEIA = 12 * Math.tan(Math.PI / 12); // meia altura visível da cena
 const alturaDe = (u, escala, H) => {
   const k = Math.min(Math.floor(u), ULTIMA - 1), f = u - k, s = f * f * (3 - 2 * f);
@@ -128,7 +128,8 @@ if (host) {
   fundo.style.background = brilhos + faixa;
 
   const blocos = [...root.querySelectorAll('.perc__bloco')];
-  blocos.forEach((el, i) => { el.style.color = FASES[i].tinta; }); // cada texto vai preso à cor do seu fundo
+  const ETIQUETA = ['--etiqueta', '--etiqueta', '--etiqueta-escuro', '--etiqueta-azul', '--etiqueta-escuro', '--etiqueta-azul']; // fundo claro, azul-escuro ou azul
+  blocos.forEach((el, i) => { el.style.color = FASES[i].tinta; el.style.setProperty('--etiqueta-fase', `var(${ETIQUETA[i]})`); }); // cada texto vai preso à cor do seu fundo
   const botoes = [...root.querySelectorAll('[data-fase]')];
   const textos = root.querySelector('.perc__textos');
 
@@ -177,7 +178,7 @@ if (host) {
       const lugar = estreito && alturaDe.estreito(u, W, H);
       const escala = lugar ? lugar.escala : Math.min(1, (meia * W) / H / 5.2);
       const onda = Math.cos(Math.PI * u);
-      const x = onda * W * (estreito ? 0.02 : 0.23);
+      const x = estreito ? onda * W * 0.02 : (alturaDe.lado(u, escala, W, H) * H) / (2 * meia);
       const alvoY = lugar ? lugar.y : alturaDe(u, escala, H);
       const mistura = m * m * (3 - 2 * m);
       // balanço: vira-se devagar para um lado e para o outro, como o 3D; só transformações, quase sem custo
@@ -198,7 +199,7 @@ if (host) {
 
   // Telemóvel: a forma ocupa todo o espaço entre a barra, em cima, e o texto da fase, em baixo.
   // ALTO e LARGO são a altura e a largura de cada forma, nas unidades da cena 3D.
-  const ALTO = [1.85, 3.6, 3.95, 4.15, 4.45, 4.9];
+  const ALTO = [1.85, 3.6, 3.95, 4.7, 4.45, 4.9];
   const LARGO = [1.6, 2.4, 3.6, 4.1, 4, 4.9];
   const FOLGA = 26; // entre a forma e o texto
   let topos = null; // onde começa cada texto, em píxeis
@@ -222,6 +223,36 @@ if (host) {
     };
     const k = Math.min(Math.floor(u), ULTIMA - 1), f = u - k, s = f * f * (3 - 2 * f), a = fase(k), b = fase(k + 1);
     return { escala: a.escala + (b.escala - a.escala) * s, y: a.y + (b.y - a.y) * s };
+  };
+
+  // Computador: a forma e o texto ficam à mesma distância do meio do ecrã, um de cada lado.
+  // Quando a forma é larga demais para isso, afasta-se só o preciso para não tocar no texto.
+  const LARGURA = [1.6, 2.2, 4.3, 4.2, 4.4, 6.2]; // de cada forma, com as folhas todas, nas unidades da cena
+  const AR = 56; // espaço mínimo entre os dois, em píxeis
+  let meios = null; // de cada texto: a distância do meio do ecrã ao centro dele e ao lado de dentro
+  const esqueceMeios = () => { meios = null; };
+  window.addEventListener('resize', esqueceMeios);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(esqueceMeios);
+  const medeMeios = (W) => {
+    meios = blocos.map((el, i) => {
+      const caixa = el.getBoundingClientRect(), z = caixa.width / el.offsetWidth || 1;
+      let e = Infinity, d = -Infinity;
+      for (const filho of el.children) {
+        const r = document.createRange();
+        r.selectNodeContents(filho);
+        const c = r.getBoundingClientRect();
+        if (c.width) { e = Math.min(e, c.left); d = Math.max(d, c.right); }
+      }
+      e = el.offsetLeft + (e - caixa.left) / z; d = el.offsetLeft + (d - caixa.left) / z;
+      return LADO[i] > 0 ? { centro: W / 2 - (e + d) / 2, dentro: W / 2 - d } : { centro: (e + d) / 2 - W / 2, dentro: e - W / 2 };
+    });
+  };
+  alturaDe.lado = (u, escala, W, H) => { // na horizontal, nas unidades da cena
+    if (!meios) medeMeios(W);
+    const px = H / (2 * MEIA);
+    const fase = (i) => Math.min(W * 0.23, Math.max(meios[i].centro, (LARGURA[i] / 2) * escala * px + AR - meios[i].dentro));
+    const k = Math.min(Math.floor(u), ULTIMA - 1), f = u - k, s = f * f * (3 - 2 * f), a = fase(k);
+    return (Math.cos(Math.PI * u) * (a + (fase(k + 1) - a) * s)) / px;
   };
 
   let desenhar = null;
@@ -297,7 +328,7 @@ if (host) {
     if (modo === 'imagens') { desenhar = formasEmImagem(); return; } // sem 3D: nem se descarrega
     if (modo === 'pontos') {
       try {
-        const { criarPontos } = await import('./pontos3d.js?v=9');
+        const { criarPontos } = await import('./pontos3d.js?v=10');
         desenhar = criarPontos(root.querySelector('canvas'), FASES, alturaDe);
       } catch (erro) {
         console.error('[percurso] sem 3D leve:', erro);
@@ -306,7 +337,7 @@ if (host) {
       return;
     }
     try {
-      const { criarObjeto } = await import('./objeto.js?v=58');
+      const { criarObjeto } = await import('./objeto.js?v=59');
       desenhar = criarObjeto(root.querySelector('canvas'), FASES, LADO, alturaDe);
     } catch (erro) {
       console.error('[percurso] sem vista 3D:', erro);
@@ -330,7 +361,7 @@ if (host) {
     if (ver && !carregada) {
       if (!pinned) carregar();
       else if (modo3D() !== 'vivo') carregar().then(() => pintar(0, 1));
-      else import('./objeto.js?v=58').catch(() => {});
+      else import('./objeto.js?v=59').catch(() => {});
     }
     if (ver && !ligado) { ligado = true; antes = performance.now(); quadro = requestAnimationFrame(ciclo); }
     if (!ver && ligado) { ligado = false; cancelAnimationFrame(quadro); }
