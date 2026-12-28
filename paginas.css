@@ -218,8 +218,12 @@ button.btn { font-family: inherit; cursor: pointer; }
 .pg-main .lista strong { font-weight: 500; font-size: 1.2rem; letter-spacing: -.01em; }
 .pg-main .faq summary { display: flex; justify-content: space-between; gap: 1rem; padding: 1.4rem 0; list-style: none; font-weight: 500; font-size: 1.08rem; }
 .pg-main .faq summary::-webkit-details-marker { display: none; }
-.pg-main .faq summary::after { content: "+"; font-size: 1.4rem; font-weight: 300; line-height: 1; color: var(--blue-ink); }
-.pg-main .faq details[open] summary::after { content: "−"; }
+/* lista que abre: a seta aponta para baixo e vira para cima quando a resposta está aberta */
+.pg-main .faq summary { align-items: center; }
+.pg-main .faq summary::after { content: ""; flex: none; width: 20px; height: 20px; margin-right: 4px; background: var(--blue-ink); transition: transform .25s ease;
+  --v: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m4 7 6 6 6-6%22/%3E%3C/svg%3E") center / contain no-repeat; -webkit-mask: var(--v); mask: var(--v); }
+.pg-main .faq details[open] summary::after { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .pg-main .faq summary::after { transition: none; } }
 
 /* filtros e chamadas */
 .filtro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -263,7 +267,6 @@ button.btn { font-family: inherit; cursor: pointer; }
 .site-footer .banda h2 { max-width: 16em; font-weight: 500; font-size: clamp(30px, 4.2vw, 60px); line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
 .banda .acoes { justify-content: center; }
 .banda .btn { font-size: .95rem; padding: .95rem 1.4rem; }
-.btn--branco { background: #fff; color: var(--navy-950); }
 
 @media (max-width: 900px) {
   .pg-main .pg-topo__in { padding-block: 48px 56px; }
@@ -359,7 +362,7 @@ button.btn { font-family: inherit; cursor: pointer; }
 /* ---- Ligações com função de botão: maiúsculas, rolagem das letras e seta fina ---- */
 a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 /* um só formato para todos os botões sem contorno (o de «Descobrir por onde começar»): Archivo fina em maiúsculas, letras espaçadas e seta direita à frente */
-.caixa.caixa { display: inline-flex; align-items: center; gap: clamp(16px, 1.6vw, 28px); padding: 6px 0; font-family: Archivo, sans-serif; font-weight: 300; font-size: clamp(15px, 1.04vw, 18px); line-height: 1.4; text-transform: uppercase; letter-spacing: .074em; color: #0b1f45; }
+.caixa.caixa { display: inline-flex; align-items: center; gap: 12px; padding: 6px 0; font-family: Archivo, sans-serif; font-weight: 300; font-size: clamp(15px, 1.04vw, 18px); line-height: 1.4; text-transform: uppercase; letter-spacing: .074em; color: #0b1f45; }
 .path .caixa.caixa { color: #fff; }
 @media (max-width: 480px) { .caixa.caixa { gap: 12px; font-size: 14px; letter-spacing: .06em; } }
 .pg-main p > a.seta:has(.caixa) { display: flex; width: fit-content; margin-top: 6px; }
@@ -405,7 +408,7 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .ip-lista p { color: var(--muted); }
 .ip-lista--n { counter-reset: n; }
 .ip-lista--n article { counter-increment: n; }
-.ip-lista--n h3::before { content: counter(n) ". "; color: var(--blue-ink); font-variant-numeric: tabular-nums; }
+.ip-lista--n h3::before { content: counter(n) ". "; opacity: .8; font-variant-numeric: tabular-nums; }
 .ip-sub { margin-top: 2.4rem !important; font-size: 1rem !important; font-weight: 600 !important; color: var(--muted); }
 
 /* ---------- B: situações e linha do tempo ---------- */
@@ -665,13 +668,19 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   background: radial-gradient(closest-side, rgba(190,219,255,.4), rgba(48,140,255,.26) 50%, rgba(48,140,255,0)); }
 .pr__painel::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: url(assets/card-figma/pontos-dir.png) 100% 100% / 78% auto no-repeat; }
 .pr__pontos { position: absolute; z-index: -1; left: 0; bottom: 0; width: 78%; transform: scaleX(-1); pointer-events: none; }
-.pg-main .pr .pr__painel .pr__frase { margin: auto 0 32px; padding-top: 48px; max-width: 15em; font-family: Outfit, sans-serif !important; font-weight: 600; font-size: 26px; line-height: 1.25; letter-spacing: -.37px; text-transform: uppercase; text-wrap: balance; color: #fff; }
-.pg-main .pr .pr__btn { border: 1px solid rgba(255,255,255,.7); background: none; box-shadow: none; color: #fff; }
-.pg-main .pr .pr__btn:hover { background: #fff; color: #0a1630; }
-.pg-main .pr .pr__btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+/* frase grande em dois tons em cima; descrição e botão sem contorno em baixo, todos na mesma margem */
+.pr__frase span { display: block; color: rgba(255,255,255,.62); }
+.pg-main .pr .pr__painel .pr__frase { margin: 0; font-family: Outfit, sans-serif !important; font-weight: 600; font-size: clamp(32px, 2.7vw, 52px); line-height: 1.12; letter-spacing: -.37px; text-transform: uppercase; text-wrap: balance; color: #fff; }
+.pg-main .pr .pr__painel .pr__sobre { margin: auto 0 24px; padding-top: 40px; max-width: 26em; font-size: 16px; line-height: 1.5; color: rgba(255,255,255,.82); }
+.pg-main .pr .pr__btn .caixa.caixa { font-weight: 600; color: #fff; }
+/* em vez do painel, uma fotografia da altura da coluna da direita; o botão principal fica por baixo da lista */
+.pr__foto { display: block; width: 100%; height: 100%; min-height: 420px; border-radius: 6px; object-fit: cover; object-position: 84% 50%; }
+.pr__lado { display: flex; flex-direction: column; align-items: flex-start; }
+.pr__lado .pr__lista { flex: 1; width: 100%; }
+.pr__lado .btn { margin-top: 32px; }
 .pr__lista { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.pr__lista li { flex: 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; padding: 26px 0; border-bottom: 1px solid rgba(10,22,48,.18); }
-.pr__n { font-family: "JetBrains Mono", monospace; font-size: 14px; line-height: 1.3; color: #1a5fd4; }
+.pr__lista li { flex: 1; display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; padding: 26px 0; border-bottom: 1px solid rgba(10,22,48,.18); }
+.pr__n { font-family: Outfit, sans-serif; font-weight: 500; font-size: 32px; line-height: 1.25; letter-spacing: -.37px; opacity: .8; } /* cor do texto a 80%, nunca azul */
 .pg-main .pr.pr .pr__lista h3 { margin: 0 0 8px; font-family: Outfit, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.2; letter-spacing: -.37px; text-transform: uppercase; color: #0a1630; }
 .pg-main .pr.pr .pr__lista p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(10,22,48,.7); }
 @media (min-width: 1001px) and (max-width: 1799px) { .pg-main .pg-sec__in.pr { max-width: calc(var(--util) + 48px); } .pg-main .pr__cab h2 { font-size: clamp(30px, 2.8vw, 40px); } }
@@ -679,9 +688,11 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 @media (max-width: 900px) {
   .pr__cab { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; }
   .pr__corpo { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .pr__painel { min-height: 320px; padding: 28px 24px; }
+  .pr__painel { min-height: 340px; padding: 28px 24px; }
+  .pr__foto { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .pg-main .pr .pr__btn .caixa.caixa { gap: 10px; font-size: clamp(12px, 3.6vw, 14px); letter-spacing: .03em; }
   .pr__lista li { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
-  .pr__n { padding-top: 7px; }
+  .pr__n { font-size: 20px; line-height: 1.5; }
   .pg-main .pr.pr .pr__lista h3 { font-size: clamp(20px, 6vw, 26px); }
 }
 /* Incubadora: as prioridades continuam o azul do percurso, como uma só secção */
@@ -689,21 +700,22 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 
 /* BOTÕES SEM CONTORNO: ao passar o rato (ou com o foco do teclado) ficam no azul vibrante.
    Os de texto mudam a letra e a seta; os cheios mudam o fundo. */
-:root { --vivo: #0f62ff; --vivo-escuro: #308cff; } /* o segundo é para fundos escuros */
+:root { --vivo: #0f62ff; }
 .caixa.caixa, .perc__mais, .pn__ir { transition: color .2s ease; }
 @media (hover: hover) {
   :is(a.link, a.seta, .ln__item a, a.hero__bilhete):hover .caixa.caixa, .via__ir.caixa:hover, .perc .perc__mais:hover { color: var(--vivo) !important; }
-  .path .link:hover .caixa.caixa, .pn__item a:hover .pn__ir { color: var(--vivo-escuro) !important; }
-  :is(.btn--blue, .fase__cta, .btn--branco, .hero__cta:not(.hero__cta--sec)):is(a, button):not(:disabled):hover { background: var(--vivo) !important; color: #fff !important; filter: none; }
+  :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)):is(a, button):not(:disabled):hover { background: var(--vivo) !important; color: #fff !important; filter: none; }
 }
 :is(a.link, a.seta, .ln__item a, a.hero__bilhete):focus-visible .caixa.caixa, .via__ir.caixa:focus-visible, .perc .perc__mais:focus-visible { color: var(--vivo) !important; }
-.path .link:focus-visible .caixa.caixa, .pn__item a:focus-visible .pn__ir { color: var(--vivo-escuro) !important; }
-/* o terceiro cartão já é azul: ali a letra fica branca, com um traço por baixo */
-.path.path--3 .link:is(:hover, :focus-visible) .caixa.caixa { color: #fff !important; box-shadow: 0 1px 0 #fff; }
+/* Sobre fundo azul não mudam de cor: ficam brancos e só as letras rolam e a seta anda. Com o teclado ganham um traço por baixo.
+   São os cartões de «Por onde quer começar?», as fases do percurso a partir da Incubação, os painéis com fotografia e os quadros com gradiente. */
+.path .link:is(:hover, :focus-visible) .caixa.caixa, .pn__item a:is(:hover, :focus-visible) .pn__ir, .pr__painel .pr__btn:is(:hover, :focus-visible) .caixa.caixa,
+.perc .perc__bloco:nth-of-type(n+3) .perc__mais:is(:hover, :focus-visible) { color: #fff !important; }
+.path .link:focus-visible .caixa.caixa, .pr__painel .pr__btn:focus-visible .caixa.caixa, .perc .perc__bloco:nth-of-type(n+3) .perc__mais:focus-visible { box-shadow: 0 1px 0 #fff; }
 
 /* Projectos e impacto · o que vamos medir: números como os de «Como avaliamos um piloto»;
    a descrição começa à altura da primeira linha do título e na coluna da lista */
-.pr--medir .pr__n { padding-top: 0; font-family: Outfit, sans-serif; font-weight: 500; font-size: 28px; line-height: 1.2; color: #1a63dc; }
+.pr--medir .pr__n { padding-top: 0; font-family: Outfit, sans-serif; font-weight: 500; font-size: 28px; line-height: 1.2; }
 @media (max-width: 1000px) { .pr--medir .pr__n { font-size: 22px; line-height: 1.4; } }
 @media (min-width: 1001px) {
   .pr--medir .pr__lista li { grid-template-columns: 76px minmax(0, 1fr); }

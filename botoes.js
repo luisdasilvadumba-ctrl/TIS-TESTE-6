@@ -1,11 +1,11 @@
-// Botões principais: ao passar o rato, uma onda abre a partir do cursor, como uma pedra na água: um anel de
+// Todos os botões com caixa: ao passar o rato, uma onda abre a partir do cursor, como uma pedra na água: um anel de
 // caracteres mais claros à frente, os caracteres ténues e o azul vibrante atrás. Ao sair, a onda recolhe-se. Tudo por baixo do texto.
 // O botão nunca se mexe. Só em computadores com rato e sem "reduzir movimento".
 // Para retirar o efeito basta tirar este ficheiro das páginas.
 (() => {
   if (!matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
   document.documentElement.classList.add("onda"); // o azul vibrante passa a ser desenhado aqui
-  const ALVO = ".btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)";
+  const ALVO = ".btn--blue, .fase__cta, .hero__cta, .btn--outline, .btn--linha";
   const SINAIS = "01<>{}[]()/=+-*;:.,$#_!|", CW = 7, CH = 9, LARG = 20;
   const sinal = () => SINAIS[(Math.random() * SINAIS.length) | 0];
 
@@ -17,14 +17,15 @@
     g.font = "600 8px ui-monospace, Menlo, monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
     // zona do texto, onde os caracteres quase se apagam
     const faixa = document.createRange(); faixa.selectNodeContents(b); const t = faixa.getBoundingClientRect();
-    const tx0 = t.left - r.left - 4, tx1 = t.right - r.left + 4, ty0 = t.top - r.top, ty1 = t.bottom - r.top;
+    const tx0 = t.left - r.left - 4 - (parseFloat(getComputedStyle(b).getPropertyValue("--recuo")) || 0), tx1 = t.right - r.left + 4, ty0 = t.top - r.top, ty1 = t.bottom - r.top;
     b.append(tela);
     const cols = Math.ceil(w / CW), lins = Math.ceil(h / CH), dx = (w - cols * CW) / 2, dy = (h - lins * CH) / 2, cels = [];
     for (let l = 0; l < lins; l++) for (let c = 0; c < cols; c++) {
       const x = dx + (c + .5) * CW, y = dy + (l + .5) * CH, noTexto = x > tx0 && x < tx1 && y > ty0 && y < ty1;
       cels.push({ x, y, s: sinal(), base: .06 + Math.random() * .24, crista: .35 + Math.random() * .4, texto: noTexto ? .16 : 1, passou: false, troca: Math.random() * 1600, ruido: Math.random() * 12 });
     }
-    const vivo = getComputedStyle(document.documentElement).getPropertyValue("--vivo").trim() || "#0f62ff";
+    const est = getComputedStyle(b), vivo = est.getPropertyValue("--onda-cor").trim() || est.getPropertyValue("--vivo").trim() || "#0f62ff", letra = est.getPropertyValue("--onda-letra").trim() || "#fff";
+    const forca = parseFloat(est.getPropertyValue("--onda-forca")) || 1; // menos de 1: um azul mais suave
     const e = { r, dentro: true, x: w / 2, y: h / 2, raio: 0 };
     let antes = performance.now();
     const passo = (agora) => {
@@ -36,7 +37,7 @@
       if (e.raio > 0) {
         const luz = g.createRadialGradient(e.x, e.y, Math.max(0, e.raio - LARG * 2), e.x, e.y, e.raio);
         luz.addColorStop(0, vivo); luz.addColorStop(1, vivo + "00");
-        g.globalAlpha = Math.min(1, e.raio / 40); g.fillStyle = luz; g.fillRect(0, 0, w, h); g.fillStyle = "#fff";
+        g.globalAlpha = Math.min(1, e.raio / 40) * forca; g.fillStyle = luz; g.fillRect(0, 0, w, h); g.fillStyle = letra;
       }
       for (const c of cels) {
         const atras = e.raio - Math.hypot(c.x - e.x, c.y - e.y) - c.ruido; // > 0: a onda já passou por aqui

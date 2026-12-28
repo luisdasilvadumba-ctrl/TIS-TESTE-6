@@ -1,5 +1,5 @@
 /* BOTÕES COM CAIXA: um só formato em todo o site. Carrega depois de todas as outras folhas.
-   Muda só a cor, conforme o papel e o fundo: azul cheio (principal), contorno (secundário) e branco (sobre faixas azuis).
+   Muda só a cor, conforme o papel e o fundo: azul cheio (principal) e contorno (secundário).
    O da barra é igual, com a letra a 12px e menos altura, para caber nela. */
 :root:root:root :is(.btn, .fase__cta, .pilula) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 13px 20px;
@@ -17,7 +17,7 @@
 :root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) {
   position: relative; isolation: isolate; }
 /* seta em pontos, num quadrado branco à direita; ao passar o rato os pontos acendem em sequência */
-:root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) { --seta: 36px; justify-content: space-between; gap: 16px; padding-right: 5px; }
+:root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) { --seta: 36px; justify-content: space-between; gap: 10px; padding-right: 5px; }
 :root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec))::after {
   content: ""; flex: none; width: var(--seta); height: var(--seta); margin-block: -8px; border-radius: 3px !important;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20.2 20.2%22 fill=%22%231259d9%22%3E%3Crect x=%220%22 y=%2218%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%223%22 y=%2215%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%226%22 y=%2212%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%229%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%229%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3C/svg%3E") center / 44% no-repeat; }
@@ -31,8 +31,7 @@
 :root:root:root .barra .nav .btn--blue { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); } /* na barra, sem brilho por baixo: não cabe */
 /* secundário: contorno escuro em fundo claro, contorno branco em fundo escuro */
 :root:root:root :is(.btn--linha, .pilula) { border-color: rgba(10,22,48,.4); background: transparent; color: #0a1630; }
-:root:root:root :is(.btn--outline, .hero__cta--sec, .pr__btn) { border-color: rgba(255,255,255,.7); background: rgba(10,22,48,.3); color: #fff; }
-:root:root:root .btn--branco { background: #fff; color: #0a1630; }
+:root:root:root :is(.btn--outline, .hero__cta--sec) { border-color: rgba(255,255,255,.7); background: rgba(10,22,48,.3); color: #fff; }
 :root:root:root .pilula[aria-pressed="true"] { border-color: #1a62e0; background: #1a62e0; color: #fff; }
 
 /* rato e teclado: o mesmo azul vibrante em todos */
@@ -40,6 +39,29 @@
   :root:root:root :is(.btn, .fase__cta, .pilula):not(:disabled):hover { background: var(--vivo); color: #fff; }
   :root:root:root :is(.btn--linha, .pilula):not(:disabled):hover { border-color: var(--vivo); }
 }
+
+/* CONTORNO: a mesma onda dos botões azuis, num azul mais suave. Sobre azul fica translúcida; em fundo claro fica azul-claro com a letra escura. */
+:root:root:root :is(:is(.hero__cta--sec, .btn--outline), .btn--linha) { position: relative; isolation: isolate; }
+:root:root:root :is(.hero__cta--sec, .btn--outline) { --onda-forca: .38; }
+:root:root:root .btn--linha { --onda-cor: #d3e4ff; --onda-letra: #1259d9; }
+@media (hover: hover) {
+  :root:root:root :is(.hero__cta--sec, .btn--outline):not(:disabled):hover { background: rgba(38,88,170,.55); }
+  :root:root:root .btn--linha:not(:disabled):hover { background: #d3e4ff; color: #0a1630; }
+  :root:root:root.onda :is(.hero__cta--sec, .btn--outline):not(:disabled):hover { background: rgba(10,22,48,.3); } /* com botoes.js a cor vem da onda */
+  :root:root:root.onda .btn--linha:not(:disabled):hover { background: transparent; }
+}
+/* SETA SÓ AO PASSAR O RATO: nos de contorno, em todo o site. Os azuis têm-na sempre. O botão não muda de tamanho: o texto está ao centro
+   e chega-se à esquerda para dar lugar à seta. Em ecrãs de toque não há seta. */
+:root:root:root :is(.hero__cta--sec, .btn--outline, a.btn--linha)::after { display: none; }
+@media (hover: hover) and (min-width: 600px) {
+  :root:root:root :is(.hero__cta--sec, .btn--outline, a.btn--linha) { --recuo: 16; justify-content: flex-start; gap: 0; padding-inline: 35.5px; transition: background-color .2s, border-color .2s, color .2s, padding .25s ease; }
+  :root:root:root :is(.hero__cta--sec, .btn--outline, a.btn--linha)::after { content: ""; display: block; position: absolute; top: 50%; right: 5px; width: 36px; height: 36px; margin: -18px 0 0; border-radius: 3px !important; opacity: 0; transition: opacity .2s ease;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20.2 20.2%22 fill=%22%231259d9%22%3E%3Crect x=%220%22 y=%2218%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%223%22 y=%2215%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%226%22 y=%2212%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%229%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%229%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3C/svg%3E") center / 44% no-repeat; }
+  :root:root:root :is(.hero__cta--sec, .btn--outline, a.btn--linha):is(:hover, :focus-visible) { padding-left: 20px; padding-right: 51px; }
+  :root:root:root :is(.hero__cta--sec, .btn--outline, a.btn--linha):is(:hover, :focus-visible)::after { opacity: 1; }
+  :root:root:root :is(.hero__cta--sec, .btn--outline, a.btn--linha):hover::after { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20.2 20.2%22 fill=%22%231259d9%22%3E%3Cstyle%3E@media(prefers-reduced-motion:no-preference){rect{animation:p 1.1s infinite}}@keyframes p{0%25,55%25,100%25{opacity:1}25%25{opacity:.15}}%3C/style%3E%3Crect x=%220%22 y=%2218%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.00s%22/%3E%3Crect x=%223%22 y=%2215%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.10s%22/%3E%3Crect x=%226%22 y=%2212%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.20s%22/%3E%3Crect x=%229%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.30s%22/%3E%3Crect x=%2212%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.40s%22/%3E%3Crect x=%2215%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.50s%22/%3E%3Crect x=%229%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.45s%22/%3E%3Crect x=%2212%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.50s%22/%3E%3Crect x=%2215%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.55s%22/%3E%3Crect x=%2218%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.60s%22/%3E%3Crect x=%2212%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.45s%22/%3E%3Crect x=%2218%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.55s%22/%3E%3Crect x=%2215%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.45s%22/%3E%3Crect x=%2218%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.50s%22/%3E%3Crect x=%2218%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.45s%22/%3E%3C/svg%3E"); }
+}
+@media (prefers-reduced-motion: reduce) { :root:root:root :is(.hero__cta--sec, .btn--outline, a.btn--linha), :root:root:root :is(.hero__cta--sec, .btn--outline, a.btn--linha)::after { transition: none; } }
 
 /* barra de cima, no computador: tudo a 12px */
 @media (min-width: 1001px) {
