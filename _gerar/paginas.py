@@ -6,8 +6,12 @@ As páginas geradas são reescritas: alterar os textos aqui, não no HTML.
 A página inicial (index.html) NÃO é gerada.
 """
 import re
+import sys
 from html import escape
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+import etiquetas
 
 RAIZ = Path(__file__).resolve().parent.parent
 INICIO = (RAIZ / "index.html").read_text(encoding="utf-8")
@@ -140,10 +144,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     interior = classe != "ip"  # todas menos a Incubadora: interiores.css leva-lhes o mesmo desenho
     # scroll suave como na Incubadora, menos onde há formulários (prenderia o scroll das caixas de texto)
     suave = ("assets/vendor/lenis.min.js",) if interior and not scripts else ()
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=7", *scripts, *(("interiores.js?v=1",) if interior else ())))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=9", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=64">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=65">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -154,10 +158,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=309">
-  <link rel="stylesheet" href="{r}paginas.css?v=161">{estilo}
+  <link rel="stylesheet" href="{r}style.css?v=314">
+  <link rel="stylesheet" href="{r}paginas.css?v=168">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=25">
-  <link rel="stylesheet" href="{r}botoes.css?v=19">
+  <link rel="stylesheet" href="{r}botoes.css?v=22">
 </head>
 <body class="figma{' int' if interior else ''}">
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -171,7 +175,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
 '''
     destino = RAIZ / (caminho if caminho.endswith(".html") else caminho + "index.html")
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(html, encoding="utf-8")
+    destino.write_text(etiquetas.aplicar(html), encoding="utf-8")
 
 
 def caminho_nav(r, aqui, migalhas=()):
@@ -233,8 +237,10 @@ def painel(r, titulo, texto, itens, frase, sobre, botao, etiqueta="", tom="", cl
         bloco = f'<img class="pr__foto" src="{r}assets/fotos/{foto}.jpg" alt="" width="2400" height="1340" loading="lazy">'
         ol = f'<div class="pr__lado">{ol}<a class="btn btn--blue" href="{u}">{l}</a></div>'
     else:
-        forte, leve = frase.split("|")
-        bloco = f'<div class="pr__painel"><img class="pr__pontos" src="{r}assets/card-figma/pontos-esq.png" alt="" loading="lazy"><p class="pr__frase">{forte} <span>{leve}</span></p><p class="pr__sobre">{sobre}</p><a class="seta pr__btn" href="{u}">{l} →</a></div>'
+        # só uma frase (sem | nem descrição): fica mais pequena, em baixo, junto ao botão
+        forte, _, leve = frase.partition("|")
+        letras = f'<p class="pr__frase">{forte} <span>{leve}</span></p><p class="pr__sobre">{sobre}</p>' if leve else f'<p class="pr__frase pr__frase--baixo">{frase}</p>'
+        bloco = f'<div class="pr__painel"><img class="pr__pontos" src="{r}assets/card-figma/pontos-esq.png" alt="" loading="lazy">{letras}<a class="seta pr__btn" href="{u}">{l} →</a></div>'
     return sec(f'<div class="pr__cab"><div>{e}<h2>{titulo}</h2></div>{f"<p>{texto}</p>" if texto else ""}</div>'
                f'<div class="pr__corpo">{bloco}{ol}</div>', tom).replace('class="pg-sec__in"', f'class="pg-sec__in pr{" " + classe if classe else ""}"', 1)
 
@@ -458,12 +464,26 @@ def programas_pagina(r):
 pagina("programas/", "Programas", "Compare a Incubação, o Fast Track e o Studio: com que pode entrar, que apoio recebe e quais são as condições de cada programa.", programas_pagina, activo="programas/", classe="pp")
 
 
+def candidatar_topo(r, via):
+    """Acção no topo do programa, conforme o estado da chamada. site.js mostra uma só (data-bilhetes): a aberta que fecha
+    primeiro; sem abertas, a próxima a abrir; sem nenhuma (ou sem JavaScript), a ligação para Oportunidades.
+    Leva à ficha e não ao formulário: os critérios vêm antes da candidatura."""
+    def uma(c):
+        ficha = f'{r}oportunidades/{c["slug"]}/'
+        nota = lambda rotulo, quando: f'<p class="topo-accao__nota"><strong>{rotulo} {hora(quando)}</strong><span>Chamada fictícia, para demonstração</span></p>'
+        return (f'<div class="topo-accao" {datas(c)} hidden>'
+                f'<div data-quando="aberta" hidden><a class="btn btn--blue" href="{ficha}">Candidatar a minha equipa</a>{nota("Prazo:", c["fecha_txt"])}</div>'
+                f'<div data-quando="anunciada" hidden><a class="btn btn--blue" href="{ficha}">Ver a próxima chamada</a>{nota("Abre a", c["abre_txt"])}</div></div>')
+    return ('<div class="topo-accoes" data-bilhetes>' + "".join(uma(c) for c in CHAMADAS if c["via"] == via)
+            + f'<div class="topo-accao" data-sem-chamada><div><a class="btn btn--blue" href="{r}oportunidades/">Ver oportunidades</a></div></div></div>')
+
+
 def programa(slug, nome, lead, para, apoio, condicoes, passos, via, fase="", meta=""):
     pagina(f"programas/{slug}/", nome, meta or lead, lambda r:
-        topo(r, "Programa", nome, lead, migalhas=[("programas/", "Programas")], foto=slug, aqui=nome)
-        + sec(duas('<p class="eyebrow">Para quem é</p><h2>' + para + '</h2>' + (fase and f'<p>{fase}</p><a class="seta" href="{r}incubadora/#percurso">Ver o percurso inteiro →</a>') + (f'<p>Só tem uma ideia ou um protótipo? <a class="seta" href="{r}programas/incubacao/">Conhecer a incubação</a></p>' if slug == "fast-track" else ""), lista(apoio)), "claro")
+        topo(r, "Programa", nome, lead, migalhas=[("programas/", "Programas")], foto=slug, aqui=nome, extra=candidatar_topo(r, via))
+        + sec(duas('<p class="eyebrow">Para quem é</p><h2>' + para + '</h2>' + (fase and f'<p>{fase}</p>') + (f'<p>Só tem uma ideia ou um protótipo? <a class="seta" href="{r}programas/incubacao/">Conhecer a incubação</a></p>' if slug == "fast-track" else ""), lista(apoio)), "claro")
         + sec(duas('<p class="eyebrow">Condições</p><h2>O que precisa de saber para entrar.</h2>', lista(condicoes)))
-        + sec(cab("Como decorre", etiqueta="Etapas") + numeradas(passos), "claro")
+        + sec(cab("Como decorre", etiqueta="Etapas") + numeradas(passos) + f'<p class="etapas-percurso">{seta(f"{r}incubadora/#percurso", "Ver o percurso inteiro")}</p>', "claro")
         + sec(cab("Veja o estado e o prazo de cada uma.", etiqueta="Chamadas deste programa") + lista_chamadas(r, via)
               + '<p class="aviso" data-sem-abertas="anunciada" hidden>As candidaturas a este programa ainda não abriram. Consulte a chamada anunciada: a ficha indica a data de abertura e a informação a preparar.</p>'
               f'<p class="aviso" data-sem-abertas="encerrada" hidden>De momento, não há candidaturas abertas nem anunciadas para este programa. As novas chamadas são publicadas em <a class="seta" href="{r}oportunidades/">Oportunidades</a>.</p>'),
@@ -635,7 +655,7 @@ pagina("parcerias/", "Empresas e parceiros", "Para empresas, PME e instituiçõe
           [("Quem acolhe as equipas", "A instituição parceira, com o local e os recursos que disponibiliza."),
                    ("Quem acompanha o programa", "A equipa da Incubadora TIS, com uma pessoa de contacto indicada pelo parceiro."),
                    ("Como começar", "Peça uma conversa e indique o local e os recursos de que dispõe.")],
-          "O espaço é seu,|o apoio é nosso.", "O programa decorre nas suas instalações. A conversa serve para conhecer o local e os recursos disponíveis.", (f"{r}parcerias/propor/?tipo=onpremises", "Pedir uma conversa"), "Incubação nas suas instalações").replace('<section ', '<section id="onpremises" ', 1),
+          "Tem espaço e quer acolher equipas?", "", (f"{r}parcerias/propor/?tipo=onpremises", "Pedir uma conversa"), "Incubação nas suas instalações", classe="pr--alinha").replace('<section ', '<section id="onpremises" ', 1),
     activo="parcerias/")
 
 TIPOS = [("desafio", "Propor um desafio"), ("institucional", "Parceria institucional"), ("onpremises", "Incubação nas suas instalações"),
@@ -671,7 +691,7 @@ pagina("impacto/", "Projectos e impacto", "Saiba como a Incubadora TIS vai avali
                    ("Soluções testadas", "Que pilotos se realizaram e o que se testou em cada um."),
                    ("Capacidade desenvolvida", "Quantas pessoas participaram na mentoria e no trabalho de engenharia."),
                    ("Ligações activadas", "Quantas apresentações entre equipas e organizações deram origem a trabalho conjunto.")],
-          "", "", ("#avaliacao", "Ver como avaliamos um piloto"), "Resultados a acompanhar", "claro", "pr--medir", foto="pi-problema")
+          "", "", ("#avaliacao", "Ver como avaliamos um piloto"), "Resultados a acompanhar", "claro", "pr--medir pr--alinha", foto="pi-problema")
     + sec(cab("Como avaliamos um piloto.", etiqueta="Em três passos")
           + numeradas([("Acordar", "Antes de começar: o problema, o que se espera, o prazo e como medir."),
                        ("Testar", "O cliente usa a solução no seu trabalho, não numa demonstração."),
@@ -724,4 +744,5 @@ def nao_encontrada(r):
 
 # A 404 é servida em qualquer profundidade, por isso usa caminhos a partir da raiz do GitHub Pages.
 pagina("404.html", "Página não encontrada", "Página não encontrada.", nao_encontrada, base="/TIS-TESTE-6/")
+etiquetas.gravar_css(RAIZ / "paginas.css")
 print("Páginas geradas.")
