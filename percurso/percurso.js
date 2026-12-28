@@ -86,7 +86,7 @@ if (host) {
     <div class="perc__textos">
       <article class="perc__bloco perc__bloco--abre">
         <p class="perc__olho i-arvore">Da ideia ao cliente</p>
-        <h3>Da primeira ideia ao <br>primeiro cliente.</h3>
+        <h3>Da primeira ideia ao <br>primeiro cliente</h3>
         <p class="perc__gancho perc__gancho--min">Toda a árvore começa numa semente</p>
         <p>Veja a sua ideia crescer em cinco fases, de suposição a prova. Não precisa de começar do zero: entre onde a sua solução já está.</p>
         <a class="btn btn--blue perc__btn" href="incubadora/#onde">Descobrir por onde começar</a>

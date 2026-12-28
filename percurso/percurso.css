@@ -19,7 +19,7 @@
 .perc__gancho { margin: -6px 0 12px; font-size: 1.3rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
 .perc__troca { display: flex; align-items: center; gap: 14px; margin: 22px 0 0; font-size: .92rem; font-weight: 600; }
 .perc__troca span { display: grid; gap: 2px; padding: 9px 14px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); border-radius: 10px; }
-.perc__troca small { font: 500 .62rem var(--mono); letter-spacing: .14em; text-transform: uppercase; opacity: .65; }
+.perc__troca small { font: 500 .8125rem Archivo, sans-serif; opacity: .65; }
 .perc__troca i { font-style: normal; opacity: .6; }
 .perc__trilho { position: absolute; z-index: 4; left: 7%; right: 7%; bottom: 22px; display: grid; grid-template-columns: repeat(5, 1fr); color: var(--tinta-baixo); transition: color .25s; }
 .perc__trilho > i { position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: currentColor; opacity: .3; }
@@ -63,12 +63,12 @@
 .perc__olho { display: flex; align-items: center; gap: 1.6em; margin: 0 0 15px; font: 500 clamp(.875rem, .97vw, 1.15rem) "Archivo", sans-serif; letter-spacing: .075em; text-transform: uppercase; color: #939393; opacity: 1; }
 .perc__olho img { width: 50px; height: 11px; flex: none; }
 .perc__bloco h3 { margin: 0 0 12px; font-family: "Archivo", sans-serif; font-weight: 600; letter-spacing: -.012em; line-height: 1.05; color: #0b1f45; }
-.perc__gancho { margin: 0 0 16px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: clamp(1rem, 1.04vw, 1.25rem); letter-spacing: .06em; line-height: 1.3; }
+.perc__gancho { margin: 0 0 16px; font-family: "Archivo", sans-serif; font-weight: 600; font-size: clamp(1rem, 1.04vw, 1.25rem); letter-spacing: .01em; line-height: 1.3; }
 .perc__gancho--min { text-transform: lowercase; }
-.perc__bloco > p:not([class]) { max-width: 476px; font-family: "Archivo", sans-serif; font-weight: 300; font-size: clamp(.9rem, .83vw, 1rem); letter-spacing: .075em; line-height: 1.3; opacity: 1; color: rgba(11, 31, 69, .9); }
-.perc__troca { gap: 0; margin: 22px 0 0; font-weight: 600; letter-spacing: .075em; }
+.perc__bloco > p:not([class]) { max-width: 476px; font-family: "Archivo", sans-serif; font-weight: 300; font-size: clamp(.9rem, .83vw, 1rem); letter-spacing: .01em; line-height: 1.3; opacity: 1; color: rgba(11, 31, 69, .9); }
+.perc__troca { gap: 0; margin: 22px 0 0; font-weight: 600; letter-spacing: 0; }
 .perc__troca span { position: relative; padding: 9px 16px 9px 18px; border: 1px solid #2f7bf0; border-radius: 3px; font-size: .875rem; line-height: 1.3; }
-.perc__troca small { font: 300 .75rem "Archivo", sans-serif; letter-spacing: .1em; color: rgba(0, 0, 0, .6); opacity: 1; }
+.perc__troca small { font: 400 .8125rem "Archivo", sans-serif; letter-spacing: 0; color: rgba(0, 0, 0, .6); opacity: 1; }
 .perc__troca span:first-child::before, .perc__troca span:last-child::after { content: ""; position: absolute; width: 7px; height: 7px; background: #2f7bf0; transform: rotate(45deg); }
 .perc__troca span:first-child::before { left: -5px; top: 9px; }
 .perc__troca span:last-child::after { right: -5px; top: 21px; }
@@ -169,7 +169,7 @@
   .perc__bloco h3, .perc__bloco--abre h3 { font-size: clamp(2rem, 3vw, 3.75rem); margin-bottom: 14px; }
   .perc__bloco .perc__olho, .perc__bloco--abre .perc__olho { font-size: clamp(.875rem, .97vw, 1.15rem); margin-bottom: 18px; }
   .perc__gancho { font-size: clamp(1.125rem, 1.25vw, 1.45rem); margin-bottom: 18px; }
-  .perc__bloco--abre > p:not([class]), .perc__bloco > p:not([class]) { max-width: 34em; font-size: clamp(1rem, 1.15vw, 1.2rem); line-height: 1.38; letter-spacing: .06em; }
+  .perc__bloco--abre > p:not([class]), .perc__bloco > p:not([class]) { max-width: 34em; font-size: clamp(1rem, 1.15vw, 1.2rem); line-height: 1.38; letter-spacing: .01em; }
   .perc__troca { margin-top: 26px; }
   .perc__troca span, .perc__troca span:last-child { height: 66px; padding: 12px 20px 0; font-size: 1rem; }
   .perc__troca small { font-size: .8125rem; }
