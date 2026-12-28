@@ -66,11 +66,55 @@ const carimbo = (x, y, z) => {
   const d = Math.min(punho, haste, corpo, borracha);
   return [d, d === borracha || d === punho ? 1 : 0];
 };
-const CONJUNTOS = { mesa: [bussola, engrenagem, pessoa], missao: [lupa, prancheta, carimbo] };
+// Fast Track: elos (ligação ao cliente), frasco de ensaio (piloto), folha com lápis (candidatura) e peças que encaixam (enquadramento)
+const elos = (x, y, z) => {
+  const u = (x + y) * Math.SQRT1_2, v = (y - x) * Math.SQRT1_2, c = Math.cos(0.7), s = Math.sin(0.7);
+  const elo = (a, b, w) => Math.hypot(Math.hypot(a - Math.max(-0.4, Math.min(0.4, a)), b) - 0.46, w) - 0.17;
+  const um = elo(u + 0.62, c * v + s * z, -s * v + c * z), dois = elo(u - 0.62, c * v - s * z, s * v + c * z);
+  const d = Math.min(um, dois);
+  return [d, d === dois ? 1 : 0];
+};
+const frasco = (x, y, z) => {
+  const r = Math.hypot(x, z), perfil = y > 0.4 ? 0.3 : 0.3 + (0.4 - y) * 0.5;
+  const corpo = Math.max((r - perfil) * (y > 0.4 ? 1 : 0.89), y - 1.2, -1.2 - y);
+  const boca = toro(x, z, y - 1.2, 0.32, 0.1);
+  const bolha = Math.min(Math.hypot(x - 0.62, y - 0.62, z) - 0.15, Math.hypot(x - 0.86, y - 1.1, z) - 0.1);
+  const d = Math.min(corpo, boca, bolha);
+  return [d, d === bolha || (d === corpo && y < -0.25) ? 1 : 0];
+};
+const folha = (x, y, z) => {
+  const papel = bloco(x + 0.25, y, z, 0.95, 1.28, 0.09, 0.07);
+  const linhas = Math.min(capsula(x, y, z - 0.1, -0.85, 0.78, 0.3, 0.78, 0.08), capsula(x, y, z - 0.1, -0.85, 0.36, 0.3, 0.36, 0.08), capsula(x, y, z - 0.1, -0.85, -0.06, -0.15, -0.06, 0.08));
+  const X = x + 0.1, Y = y + 0.85, u = X * 0.64 + Y * 0.768, v = -X * 0.768 + Y * 0.64; // lápis inclinado, com o bico na folha
+  const lapis = Math.max(Math.hypot(v, z - 0.34) - Math.min(0.19, 0.03 + Math.max(0, u) * 0.4), -u, u - 1.9) * 0.9;
+  const d = Math.min(papel, linhas, lapis);
+  return [d, d === linhas || (d === lapis && u > 0.42) ? 1 : 0];
+};
+const encaixe = (x, y, z) => {
+  const quad = (a, b) => caixa2(Math.abs(a) - 0.6, Math.abs(b) - 0.6), disco = (a, b, r) => Math.hypot(a, b) - r;
+  const esq = Math.max(Math.min(quad(x + 0.7, y), disco(x - 0.08, y, 0.25), disco(x + 0.7, y - 0.76, 0.25)), -disco(x + 0.7, y + 0.44, 0.27));
+  const dir = Math.max(Math.min(quad(x - 0.7, y), disco(x - 0.7, y + 0.76, 0.25)), -disco(x - 0.08, y, 0.35), -disco(x - 0.7, y - 0.44, 0.27));
+  const a = extrude(esq, z, 0.2), b = extrude(dir, z, 0.2), d = Math.min(a, b);
+  return [d, d === b ? 1 : 0];
+};
+// Incubação: um rebento, como na segunda fase da árvore do percurso
+const rebento = (x, y, z) => {
+  const folhinha = (lado) => {
+    const X = x * lado - 0.66, Y = y - 0.72, u = X * 0.8 + Y * 0.6, v = -X * 0.6 + Y * 0.8;
+    const a = Math.hypot(u / 0.8, v / 0.4, z / 0.16), b = Math.hypot(u / 0.64, v / 0.16, z / 0.0256);
+    return a * (a - 1) / Math.max(b, 1e-4);
+  };
+  const folhas = Math.min(folhinha(1), folhinha(-1));
+  const caule = capsula(x, y, z, 0, -1, 0, 0.3, 0.13);
+  const k = Math.hypot(x / 0.95, (y + 1.2) / 0.38, z / 0.6), terra = Math.max((k - 1) * 0.38, -1.2 - y);
+  const d = Math.min(folhas, caule, terra);
+  return [d, d === folhas ? 1 : 0];
+};
+const CONJUNTOS = { mesa: [bussola, engrenagem, pessoa], missao: [lupa, prancheta, carimbo], incubacao: [bussola, engrenagem], 'incubacao-etapas': [folha, lupa, rebento], fasttrack: [elos, frasco], 'fasttrack-etapas': [folha, encaixe, frasco] };
 
 // superfície quase coberta, com pequenos intervalos, como na semente e na árvore do percurso; as maiores levam mais grãos
 const N = 54000;
-const GRAOS = new Map([[bussola, 14000], [engrenagem, 46000], [pessoa, 22000], [lupa, 14000], [prancheta, 54000], [carimbo, 23000]]);
+const GRAOS = new Map([[bussola, 14000], [engrenagem, 46000], [pessoa, 22000], [lupa, 14000], [prancheta, 54000], [carimbo, 23000], [elos, 26000], [frasco, 40000], [folha, 52000], [encaixe, 44000], [rebento, 30000]]);
 const TAM = 120, GRAO_TOM = 0.12; // tamanho do grão (canvas / TAM) e variação de tom
 function semear(campo, total) {
   const pos = new Float32Array(N * 3), dado = new Float32Array(N * 2); // luz, tom

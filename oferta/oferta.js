@@ -68,7 +68,7 @@ new IntersectionObserver(async (es, obs) => {
   if (!es.some((e) => e.isIntersecting)) return;
   obs.disconnect();
   try {
-    const { criar } = await import('./objetos3d.js?v=11');
+    const { criar } = await import('./objetos3d.js?v=15');
     objecto = criar(caixa.querySelector('canvas'), caixa.dataset.formas);
     objecto.forma(actual);
   } catch (erro) { caixa.hidden = true; console.warn('3D indisponível', erro); }

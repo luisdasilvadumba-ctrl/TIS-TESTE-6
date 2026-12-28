@@ -64,3 +64,33 @@
   .of--papel .of__linha p { margin-top: 2px; }
 }
 @media (min-width: 901px) and (max-width: 1280px) { .pg-main .of--papel .of__linha h3 { margin-top: 2px; } }
+
+/* Fast Track, «Para quem é»: a mesma organização; por baixo do título, a fase */
+.of__texto { max-width: 509px; }
+.of__cab .of__texto p + p { margin-top: 4px; }
+/* páginas dos programas: o título usa a largura toda, com a descrição por baixo, e «Ligação ao cliente» cabe numa só linha */
+@media (min-width: 901px) {
+  .of--programa .of__linha h3 { white-space: nowrap; }
+  .of--programa .of__linha { grid-template-columns: 48px 280px minmax(0, 1fr) 160px; column-gap: 24px; }
+}
+@media (min-width: 1281px) { .of--programa .of__linha { grid-template-columns: 48px 340px minmax(0, 1fr) 170px; column-gap: 32px; } }
+@media (min-width: 1001px) { .figma .pg-main .of--programa.of--programa h2 { font-size: clamp(32px, 3vw, 40px); } }
+@media (min-width: 1537px) {
+  .figma .pg-main .of--programa.of--programa h2 { font-size: 44px; }
+}
+@media (min-width: 1800px) {
+  .figma .pg-main .of--programa.of--programa h2 { font-size: 52px; }
+  .of--programa .of__linha { grid-template-columns: 48px 360px minmax(0, 440px) 1fr; column-gap: 72px; }
+}
+.of--programa .etapas-percurso { margin: 40px 0 0; }
+.of--anima .etapas-percurso.etapas-percurso { opacity: 1; translate: none; } /* o botão não espera pelo surgimento */
+@media (min-width: 360px) and (max-width: 560px) {
+  .of--programa .of__linha { grid-template-columns: 32px minmax(0, 1fr) 84px; column-gap: 8px; }
+  .of--programa .of__linha h3 { font-size: 1.125rem !important; white-space: nowrap; }
+  .of--programa .of__objecto { right: 0; }
+}
+/* Nos dois, o botão para o outro programa vem depois da lista. Fast Track: descrição por baixo do título. Incubação (.of--lado): título à esquerda e descrição à direita, como na Incubadora */
+.pg-main #para-quem:not(.of--lado) .of__cab.of__cab { display: grid; grid-template-columns: minmax(0, 1fr); }
+#para-quem:not(.of--lado) .of__cab .of__texto { max-width: 640px; margin-top: 24px; }
+#para-quem:not(.of--lado) .of__cab .of__texto p:first-child { margin-top: 0; }
+.etapas-percurso span:not(.btn *) { display: block; margin-bottom: 14px; }
