@@ -147,7 +147,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=9", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=66">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=68">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -245,8 +245,12 @@ def painel(r, titulo, texto, itens, frase, sobre, botao, etiqueta="", tom="", cl
                f'<div class="pr__corpo">{bloco}{ol}</div>', tom).replace('class="pg-sec__in"', f'class="pg-sec__in pr{" " + classe if classe else ""}"', 1)
 
 
-def zona_form(lado, form):
-    """Formulários: avisos e progresso à esquerda, formulário à direita."""
+def zona_form(lado, form, fases=()):
+    """Formulários: avisos à esquerda e formulário à direita. Com fases: avisos, barra das fases e formulário, uns por baixo dos outros."""
+    if fases:
+        lis = "".join(f'<li><span class="passos__n">{i}</span><span>{x}</span></li>' for i, x in enumerate(fases, 1))
+        return (f'<div class="i-form i-form--fases"><div class="i-form__avisos">{lado}</div>'
+                f'<ol class="passos" aria-label="Fases do formulário">{lis}</ol><div class="i-form__corpo">{form}</div></div>')
     return f'<div class="i-form"><div class="i-form__lado">{lado}</div><div class="i-form__corpo">{form}</div></div>'
 
 
@@ -481,7 +485,7 @@ def candidatar_topo(r, via):
 def programa(slug, nome, lead, para, apoio, condicoes, passos, via, fase="", meta=""):
     pagina(f"programas/{slug}/", nome, meta or lead, lambda r:
         topo(r, "Programa", nome, lead, migalhas=[("programas/", "Programas")], foto=slug, aqui=nome, extra=candidatar_topo(r, via))
-        + sec(duas('<p class="eyebrow">Para quem é</p><h2>' + para + '</h2>' + (fase and f'<p>{fase}</p>') + (f'<p>Só tem uma ideia ou um protótipo? <a class="seta" href="{r}programas/incubacao/">Conhecer a incubação</a></p>' if slug == "fast-track" else ""), lista(apoio)), "claro")
+        + sec(duas('<p class="eyebrow">Para quem é</p><h2>' + para + '</h2>' + (fase and f'<p>{fase}</p>') + (f'<p>Só tem uma ideia ou um protótipo? <a class="seta" href="{r}programas/incubacao/">Conhecer a incubação →</a></p>' if slug == "fast-track" else ""), lista(apoio)), "claro")
         + sec(duas('<p class="eyebrow">Condições</p><h2>O que precisa de saber para entrar.</h2>', lista(condicoes)))
         + sec(cab("Como decorre", etiqueta="Etapas") + numeradas(passos) + f'<p class="etapas-percurso">{seta(f"{r}incubadora/#percurso", "Ver o percurso inteiro")}</p>', "claro")
         + sec(cab("Veja o estado e o prazo de cada uma.", etiqueta="Chamadas deste programa") + lista_chamadas(r, via)
@@ -545,7 +549,7 @@ for c in CHAMADAS:
                extra=f'<span class="estado" data-estado-texto></span><dl class="factos"><div><dt>Abertura</dt><dd>{hora(c["abre_txt"])}</dd></div><div><dt>Prazo</dt><dd>{hora(c["fecha_txt"])}</dd></div></dl>')
         + sec(f'''<p class="aviso">Chamada fictícia, para demonstração.</p>
       <div class="ficha"><div class="ficha__corpo">
-        <section><h2>Para quem é</h2><p>{c["publico"]}. {seta(f"{r}programas/{v}/", "Conhecer o Fast Track" if v == "fast-track" else "Conhecer a incubação")}</p>{f'<p>Só tem uma ideia ou um protótipo? <a class="seta" href="{r}programas/incubacao/">Conhecer a incubação</a></p>' if v == "fast-track" else ""}</section>
+        <section><h2>Para quem é</h2><p>{c["publico"]}. {seta(f"{r}programas/{v}/", "Conhecer o Fast Track" if v == "fast-track" else "Conhecer a incubação")}</p>{f'<p>Só tem uma ideia ou um protótipo? <a class="seta" href="{r}programas/incubacao/">Conhecer a incubação →</a></p>' if v == "fast-track" else ""}</section>
         <section><h2>Desafio e objectivo</h2><p>{c["objectivo"]}</p></section>
         <section><h2>Critérios</h2>{ul(c["criterios"])}<div class="so-movel">{accao(r, c)}</div></section>
         <section><h2>Apoio e compromissos</h2><h3>O que recebe</h3>{ul(c["apoio"])}<h3>O que se compromete a fazer</h3>{ul(c["compromissos"])}</section>
@@ -602,8 +606,7 @@ for c in CHAMADAS:
         f'<div {datas(c)}>'
         + topo(r, "Candidatura", c["nome"], f'Prazo: {hora(c["fecha_txt"])}.', migalhas=[("oportunidades/", "Oportunidades"), (f'oportunidades/{c["slug"]}/', c["nome"])], aqui="Candidatura",
                extra='<span class="estado" data-estado-texto></span>')
-        + sec(zona_form(DEMO + SEM_JS
-          + '<ol class="passos" aria-label="Progresso"><li>1 · Equipa</li><li>2 · Solução</li><li>3 · Revisão</li></ol>',
+        + sec(zona_form(fases=("Equipa", "Solução", "Revisão"), lado=DEMO + SEM_JS, form=
           f'<form class="form" data-form="candidatura-{c["slug"]}" data-prefixo="CAND" method="post" novalidate>'
           + '<fieldset data-passo><legend>1 · Equipa</legend>'
           + campo("projecto", "Nome do projecto") + campo("contacto_nome", "Nome do contacto", extra='autocomplete="name"')
@@ -666,7 +669,7 @@ def quando(t, html):
 
 pagina("parcerias/propor/", "Propor colaboração", "Para empresas, PME e instituições: um só formulário para propor um desafio, uma parceria ou um patrocínio, ou descrever uma necessidade de PME.", lambda r:
     topo(r, "Propor colaboração", "Conte-nos o que tem em mente.", "Escolha ou confirme o tipo de pedido: o formulário mostra só os campos necessários.", migalhas=[("parcerias/", "Empresas e parceiros")])
-    + sec(zona_form(DEMO + SEM_JS + '<ol class="passos" aria-label="Progresso"><li>1 · Pedido</li><li>2 · Revisão</li></ol>',
+    + sec(zona_form(fases=("Pedido", "Revisão"), lado=DEMO + SEM_JS, form=
       '<form class="form" data-form="proposta" data-prefixo="PROP" method="post" novalidate><fieldset data-passo><legend>1 · Pedido</legend>'
       + campo("tipo", "Tipo de pedido", "select", opcoes=TIPOS, ajuda=DISTINGUE)
       + campo("organizacao", "Organização", extra='autocomplete="organization"') + campo("nome", "Nome do contacto", extra='autocomplete="name"')
