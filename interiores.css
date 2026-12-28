@@ -57,8 +57,8 @@
 .int .pg-main .btn--linha { background: transparent; border: 1px solid rgba(10,22,48,.3); color: var(--tinta); }
 .int .pg-main .btn--linha:hover { border-color: #1a63dc; color: #1a63dc; }
 .int .pg-main .seta { font-weight: 600; color: #1a5fd4; }
-.int .pg-main .aviso { max-width: 46rem; padding: 2px 0 2px 16px; border-left: 3px solid #4e9dff; font-size: 14px; line-height: 1.5; color: var(--suave); }
-.int .pg-main .aviso--erro { padding: 12px 16px; border-color: #b3261e; color: #8c1d18; }
+.int .pg-main .aviso { max-width: 46rem; padding: 0; font-size: 14px; line-height: 1.5; color: var(--suave); }
+.int .pg-main .aviso--erro { padding: 12px 16px; color: #8c1d18; }
 .int .pg-main .nota { color: var(--suave); }
 
 /* ---------- topo: igual ao da Incubadora ---------- */
@@ -95,7 +95,7 @@
 .via dl { display: contents; }
 .via dl > div { display: grid; align-content: start; gap: 6px; padding: 18px 0 20px; border-bottom: 1px solid var(--fio); }
 .via dl > div:first-child { border-top: 1px solid var(--fio); }
-.via dt { margin: 0; font-weight: 400; font-size: 11px; line-height: 1.4; letter-spacing: .06em; text-transform: uppercase; color: #5c6880; }
+.via dt { margin: 0; font-weight: 400; font-size: 13px; line-height: 1.4; color: #5c6880; }
 .via dd { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.4; text-wrap: balance; color: var(--tinta); }
 .via__ir { justify-self: start; margin-top: 28px; text-decoration: none; }
 .via__ir:focus-visible { outline: 2px solid #308cff; outline-offset: 6px; }
@@ -148,7 +148,7 @@
 @media (min-width: 1001px) { .int .pg-main .chamada { min-height: 224px; } }
 .int .pg-main :is(.chamada__meta dt, .factos dt) { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--suave); }
 .int .pg-main .chamada__meta dd { font-weight: 500; font-size: var(--txt); line-height: 1.4; }
-.int .pg-main .estado { padding: 5px 12px; font-weight: 600; font-size: 12px; letter-spacing: .02em; text-transform: none; }
+.int .pg-main .estado { padding: 0; font-weight: 600; font-size: 13px; letter-spacing: 0; text-transform: none; }
 .int .pg-main .filtro { padding-bottom: 24px; border-bottom: 1px solid var(--fio); }
 .int .pg-main .pg-sec .filtro .filtro__titulo { font-size: clamp(22px, 1.9vw, 30px); line-height: 1.25; }
 .int .pg-main .filtro + .grelha { margin-top: 24px; }
