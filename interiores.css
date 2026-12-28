@@ -157,7 +157,7 @@
 .int .pg-main .pilula[aria-pressed="true"] { background: #1a63dc; border-color: #1a63dc; color: #fff; }
 
 /* ---------- Ficha de uma chamada ---------- */
-.int .pg-main .ficha { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px 64px; }
+.int .pg-main .ficha { grid-template-columns: minmax(0, 1fr) clamp(368px, 25vw, 396px); gap: 40px 64px; } /* 368px: menos do que isto e «Ver a informação a preparar» sai do cartão */
 .int .pg-main .ficha__corpo > section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 32px; margin: 0; padding: 32px 0; border-top: 1px solid var(--fio); }
 .int .pg-main .ficha__corpo > section > * { grid-column: 2; margin: 0; }
 .int .pg-main .ficha__corpo > section > * + * + * { margin-top: 12px; }
@@ -180,7 +180,11 @@
 .int .pg-main .ficha__lado > .estado { justify-self: start; }
 .int .pg-main .ficha__lado p { margin: 0; line-height: 1.5; }
 .int .pg-main .ficha__lado .btn { width: 100%; padding-inline: 12px; justify-content: center; text-align: center; }
-.int .pg-main .ficha__lado [data-quando] { display: grid; gap: 14px; }
+.int .pg-main .ficha__lado [data-quando]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.int .pg-main .ficha__lado .btn { min-width: 0; }
+.int .pg-main .ficha__lado > p { font-size: calc(var(--txt) + 2px); }
+.int .pg-main .ficha__lado .nota { margin-bottom: 6px; font-size: 15px; }
+@media (min-width: 901px) and (max-width: 1180px) { .int .pg-main .ficha { column-gap: 40px; } .int .pg-main .ficha__corpo > section { grid-template-columns: 150px minmax(0, 1fr); gap: 0 20px; } }
 
 /* ---------- Formulários ---------- */
 .i-form { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 32px clamp(40px, 5vw, 88px); align-items: start; }
