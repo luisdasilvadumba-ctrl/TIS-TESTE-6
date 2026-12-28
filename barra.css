@@ -24,7 +24,10 @@
   .barra .nav.nav { flex: 1; gap: 2px; padding: 0; position: relative; }
   .barra .nav::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: rgba(10,22,48,.2); }
   .barra .nav a.nav__ligacao:not(.btn):not(.btn) { margin: 0; padding: 10px 8px; border-radius: 4px; font: 500 13px/20px "Archivo", sans-serif; letter-spacing: 0; white-space: nowrap; text-transform: uppercase; color: rgba(10,22,48,.86); transition: color .2s, background-color .25s; }
-  .barra .nav a.nav__ligacao[aria-current]:not(.btn):not(.btn) { font-weight: 500; color: #0a1630; background: rgba(10,22,48,.1); }
+  /* página actual: azul e a negrito. O ::after, invisível, reserva a largura do negrito: os links não saltam */
+  .barra .nav a.nav__ligacao:not(.btn):not(.btn) { display: inline-flex; flex-direction: column; align-items: center; }
+  .barra .nav a.nav__ligacao:not(.btn):not(.btn)::after { content: attr(data-texto); position: static; width: auto; height: 0; overflow: hidden; visibility: hidden; background: none; font-weight: 700; }
+  .barra .nav a.nav__ligacao[aria-current]:not(.btn):not(.btn) { font-weight: 700; color: #1a62e0; background: none; }
   /* os links ficam ao centro do espaço entre o traço do logótipo e o botão */
   .barra .nav a.nav__ligacao:not(.btn):not(.btn):first-of-type { margin-left: auto; }
   .barra .nav .btn.btn--blue.btn { margin-left: auto; }
@@ -33,8 +36,7 @@
 @media (min-width: 1537px) and (max-width: 1799px) { .barra .nav a.nav__ligacao:not(.btn):not(.btn) { padding-inline: 12px; font-size: 14px; } }
 @media (min-width: 1800px) { .barra .nav a.nav__ligacao:not(.btn):not(.btn) { padding-inline: 16px; font-size: 14px; } }
 @media (min-width: 1001px) and (hover: hover) {
-  .barra .nav a.nav__ligacao:not(.btn):not(.btn):hover { color: #0a1630; background: rgba(10,22,48,.05); }
-  .barra .nav a.nav__ligacao[aria-current]:not(.btn):not(.btn):hover { background: rgba(10,22,48,.1); }
+  .barra .nav a.nav__ligacao:not(.btn):not(.btn):hover { font-weight: 700; color: #1a62e0; background: none; }
   .barra .nav .btn.btn--blue.btn:hover { background: #124cb8; }
 }
 /* em maiúsculas os nomes ocupam mais: nos ecrãs estreitos, letra e espaços um pouco menores */
@@ -57,7 +59,7 @@
   .barra .nav-toggle.nav-toggle { margin-left: auto; border: 0; border-radius: 4px !important; color: #0a1630; background: rgba(10,22,48,.08); }
   .barra.menu-aberto .nav.nav { left: 0; right: 0; top: calc(100% + 8px); gap: 0; padding: 8px; border: 0; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(4,12,29,.1), 0 24px 48px -16px rgba(4,12,29,.4); max-height: calc(100dvh - 84px); }
   .barra.menu-aberto .nav a.nav__ligacao:not(.btn):not(.btn) { padding: 13px 14px; border: 0; border-radius: 4px; font: 500 16px/20px "Archivo", sans-serif; letter-spacing: 0; text-transform: uppercase; color: rgba(10,22,48,.86); }
-  .barra.menu-aberto .nav a.nav__ligacao[aria-current]:not(.btn):not(.btn) { font-weight: 500; color: #0a1630; background: rgba(10,22,48,.1); }
+  .barra.menu-aberto .nav a.nav__ligacao[aria-current]:not(.btn):not(.btn) { font-weight: 700; color: #1a62e0; background: none; }
   .barra.menu-aberto .nav a[aria-current]::after { content: none; }
   .barra.menu-aberto .nav .btn.btn--blue.btn { margin-top: 8px; min-height: 48px; font-size: 16px; }
 }

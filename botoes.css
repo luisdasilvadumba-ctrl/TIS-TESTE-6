@@ -11,8 +11,24 @@
 
 /* principal */
 :root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) {
-  /* gradiente da marca; o azul claro fica no canto, para a letra branca assentar sempre na parte mais escura */
-  background: linear-gradient(162deg, #5ca6ff 0%, #1f6fe6 26%, #1259d9 62%, #0f4cbd 100%) border-box; color: #fff; }
+  /* o primeiro botão do site: gradiente vibrante, fio de luz em cima e brilho azul por baixo */
+  background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%) border-box; color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 17px rgba(48,140,255,.7); }
+:root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) {
+  position: relative; isolation: isolate; }
+/* seta em pontos, num quadrado branco à direita; ao passar o rato os pontos acendem em sequência */
+:root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) { --seta: 36px; justify-content: space-between; gap: 16px; padding-right: 5px; }
+:root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec))::after {
+  content: ""; flex: none; width: var(--seta); height: var(--seta); margin-block: -8px; border-radius: 3px !important;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20.2 20.2%22 fill=%22%231259d9%22%3E%3Crect x=%220%22 y=%2218%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%223%22 y=%2215%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%226%22 y=%2212%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%229%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%229%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2212%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2215%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3Crect x=%2218%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22/%3E%3C/svg%3E") center / 44% no-repeat; }
+@media (hover: hover) {
+  :root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)):not(:disabled):hover::after { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20.2 20.2%22 fill=%22%231259d9%22%3E%3Cstyle%3E@media(prefers-reduced-motion:no-preference){rect{animation:p 1.1s infinite}}@keyframes p{0%25,55%25,100%25{opacity:1}25%25{opacity:.15}}%3C/style%3E%3Crect x=%220%22 y=%2218%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.00s%22/%3E%3Crect x=%223%22 y=%2215%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.10s%22/%3E%3Crect x=%226%22 y=%2212%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.20s%22/%3E%3Crect x=%229%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.30s%22/%3E%3Crect x=%2212%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.40s%22/%3E%3Crect x=%2215%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.50s%22/%3E%3Crect x=%229%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.45s%22/%3E%3Crect x=%2212%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.50s%22/%3E%3Crect x=%2215%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.55s%22/%3E%3Crect x=%2218%22 y=%220%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.60s%22/%3E%3Crect x=%2212%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.45s%22/%3E%3Crect x=%2218%22 y=%223%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.55s%22/%3E%3Crect x=%2215%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.45s%22/%3E%3Crect x=%2218%22 y=%226%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.50s%22/%3E%3Crect x=%2218%22 y=%229%22 width=%222.2%22 height=%222.2%22 rx=%22.5%22 style=%22animation-delay:0.45s%22/%3E%3C/svg%3E"); }
+}
+/* com botoes.js, o azul vibrante abre em onda; o fundo por baixo continua a ser o gradiente */
+:root:root:root.onda :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)):not(:disabled):hover {
+  background: linear-gradient(162deg, #5ca6ff 0%, #308cff 42%, #1259d9 100%) border-box !important; }
+.btn__codigo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; } /* botoes.js */
+:root:root:root .barra .nav .btn--blue { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); } /* na barra, sem brilho por baixo: não cabe */
 /* secundário: contorno escuro em fundo claro, contorno branco em fundo escuro */
 :root:root:root :is(.btn--linha, .pilula) { border-color: rgba(10,22,48,.4); background: transparent; color: #0a1630; }
 :root:root:root :is(.btn--outline, .hero__cta--sec, .pr__btn) { border-color: rgba(255,255,255,.7); background: rgba(10,22,48,.3); color: #fff; }
@@ -29,13 +45,17 @@
 @media (min-width: 1001px) {
   :root:root:root .barra .nav a.nav__ligacao { font-size: 12px; }
   :root:root:root .barra .nav .btn { min-height: 40px; padding: 9px 16px; font-size: 12px; }
+  :root:root:root .barra .nav .btn--blue { --seta: 28px; gap: 12px; padding: 9px 5px 9px 14px; }
 }
-@media (min-width: 1001px) and (max-width: 1140px) { :root:root:root .barra .nav .btn { padding-inline: 12px; } }
+@media (min-width: 1001px) and (max-width: 1140px) { :root:root:root .barra .nav .btn { padding-inline: 12px; } :root:root:root .barra .nav .btn::after { display: none; } }
 @media (max-width: 1000px) { :root:root:root .barra.menu-aberto .nav .btn { font-size: 16px; } }
 @media (max-width: 599px) {
   :root:root:root :is(.btn, .fase__cta, .pilula) { max-width: 100%; font-size: 13px; }
   /* Hero: os dois lado a lado, à largura do texto */
   .hero__accoes.hero__accoes { flex-wrap: nowrap; align-self: stretch; width: 100%; margin-right: 0; }
   :root:root:root .hero__accoes .hero__cta { flex: 1 1 auto; padding-inline: 4px; white-space: nowrap; }
+  /* os dois botões lado a lado não deixam espaço para a seta */
+  :root:root:root .hero__accoes .hero__cta { justify-content: center; }
+  :root:root:root .hero__accoes .hero__cta::after { display: none; }
 }
-@media (max-width: 374px) { :root:root:root .hero__accoes .hero__cta { font-size: 12px; } }
+@media (max-width: 374px) { :root:root:root :is(.btn--blue, .fase__cta) { gap: 8px; padding-left: 12px; font-size: 12px; } :root:root:root .hero__accoes .hero__cta { font-size: 12px; } }
