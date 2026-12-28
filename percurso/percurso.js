@@ -85,7 +85,7 @@ if (host) {
     <canvas class="perc__canvas" aria-hidden="true"></canvas>
     <div class="perc__textos">
       <article class="perc__bloco perc__bloco--abre">
-        <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt="">Da ideia ao cliente</p>
+        <p class="perc__olho i-arvore">Da ideia ao cliente</p>
         <h3>Da primeira ideia ao <br>primeiro cliente.</h3>
         <p class="perc__gancho perc__gancho--min">Toda a árvore começa numa semente</p>
         <p>Veja a sua ideia crescer em cinco fases, de suposição a prova. Não precisa de começar do zero: entre onde a sua solução já está.</p>
@@ -93,7 +93,7 @@ if (host) {
       </article>
       ${FASES.slice(1).map((f, i) => `
       <article class="perc__bloco">
-        <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt=""><span>0${i + 1} · <a class="perc__tag" href="${f.atalho}">${f.etiqueta}</a></span></p>
+        <p class="perc__olho i-${['descoberta', 'incubacao', 'visto', 'aceleracao', 'escala'][i]}"><span>0${i + 1} · <a class="perc__tag" href="${f.atalho}">${f.etiqueta}</a></span></p>
         <h3>${f.nome.replace(" com ", " com<br>")}</h3>
         <p class="perc__gancho">${f.gancho}</p>
         <p>${f.texto}</p>

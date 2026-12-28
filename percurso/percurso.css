@@ -93,7 +93,7 @@
 /* as cores seguem a cor da fase (claro nas fases escuras, azul-marinho nas claras) */
 .perc__olho { color: inherit; opacity: .6; }
 .perc__olho img { display: none; }
-.perc__olho::before { content: ""; width: 50px; height: 11px; flex: none; background: currentColor; -webkit-mask: url("../assets/percurso-figma/marca.svg") no-repeat center / 100% 100%; mask: url("../assets/percurso-figma/marca.svg") no-repeat center / 100% 100%; }
+.perc__olho::before { content: ""; width: 19px; height: 19px; flex: none; background: currentColor; -webkit-mask: var(--ico, url("../assets/etiqueta.svg?v=2")) no-repeat center / 100% 100%; mask: var(--ico, url("../assets/etiqueta.svg?v=2")) no-repeat center / 100% 100%; }
 .perc__bloco h3, .perc__mais { color: inherit; }
 .perc__bloco > p:not([class]) { color: inherit; opacity: .9; }
 .perc__mais img { display: none; }
