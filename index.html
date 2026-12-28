@@ -17,11 +17,11 @@
   <script>try{if(sessionStorage.getItem("tis-volta-go")){var g=JSON.parse(sessionStorage.getItem("tis-volta")),r=document.documentElement,s=r.style;if(g&&g.rect){r.classList.add("volta");s.setProperty("--v-l",g.rect[0]+"px");s.setProperty("--v-t",g.rect[1]+"px");s.setProperty("--v-w",g.rect[2]+"px");s.setProperty("--v-h",g.rect[3]+"px");s.setProperty("--v-bg",g.bg);s.setProperty("--v-pos",g.pos);s.setProperty("--v-sombra",g.sombra?"linear-gradient(180deg,rgba(30,44,64,0) 37.6%,rgba(29,45,69,.634) 61.4%,#081c46 94.75%)":"linear-gradient(transparent,transparent)")}}}catch(e){}</script>
   <script>/* Todos os computadores recebem a página completa. Só para testar: ?qualidade=leve ou ?qualidade=minimo */(function(){var n="normal",q=new URLSearchParams(location.search).get("qualidade");if(q==="leve"||q==="minimo")n=q;window.__nivel=n;document.documentElement.classList.add("q-"+n);document.documentElement.classList.toggle("parado",n==="minimo"||matchMedia("(prefers-reduced-motion: reduce)").matches)/* sem JavaScript fica "parado" */})()</script>
     <script>/* Hero: até o JS preparar a abertura, o título e a barra ficam escondidos, para a página nunca mostrar a cápsula já aberta antes de a animação começar fechada */(function(){try{var r=document.documentElement;if(window.__nivel!=="minimo"&&!r.classList.contains("volta")&&matchMedia("(prefers-reduced-motion:no-preference)").matches){r.classList.add("hero-prep");setTimeout(function(){r.classList.remove("hero-prep")},4000)}}catch(e){}})()</script>
-<link rel="stylesheet" href="style.css?v=309">
-  <link rel="stylesheet" href="percurso/percurso.css?v=65">
-  <link rel="stylesheet" href="paginas.css?v=161">
+<link rel="stylesheet" href="style.css?v=314">
+  <link rel="stylesheet" href="percurso/percurso.css?v=68">
+  <link rel="stylesheet" href="paginas.css?v=168">
   <link rel="stylesheet" href="barra.css?v=25">
-  <link rel="stylesheet" href="botoes.css?v=19">
+  <link rel="stylesheet" href="botoes.css?v=22">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -58,7 +58,7 @@
         <canvas class="hero__viva" data-foto="assets/hero-figma/hero-escritorio.jpg?v=3" width="1920" height="944" aria-hidden="true"></canvas>
         <!-- Textos de impacto: aparecem por cima da foto quando ela acaba de abrir -->
         <div class="hero__impact">
-          <p class="eyebrow hero__olho">Incubadora TIS</p>
+          <p class="eyebrow hero__olho i-tis">Incubadora TIS</p>
           <h2 class="hero__impact-title"><span>Startups angolanas,</span> <span>desafios <em>reais</em></span></h2>
           <div class="hero__impact-lead">
             <p>Quem cria soluções encontra quem tem o problema, com mentoria e engenharia da TIS e um teste com o cliente.</p>
@@ -125,7 +125,7 @@
           <div class="card__shade"></div>
           <span class="card__deco" aria-hidden="true"><span class="deco deco--pe"><img src="assets/card-figma/pontos-esq.png" alt=""></span><span class="deco deco--pd"><img src="assets/card-figma/pontos-dir.png" alt=""></span><span class="deco deco--a"><img src="assets/card-figma/forma-a.svg" alt=""></span></span>
           <div class="card__body">
-            <span class="card__n">A Incubadora</span>
+            <span class="card__n i-tis">A Incubadora</span>
             <h3>Quem apoia <br>a sua startup</h3>
             <p>Conheça a missão, as prioridades e os três <br>apoios: mentoria, engenharia e acesso a clientes.</p>
           </div>
@@ -136,7 +136,7 @@
           <div class="card__shade"></div>
           <span class="card__deco" aria-hidden="true"><span class="deco deco--pe"><img src="assets/card-figma/pontos-esq.png" alt=""></span><span class="deco deco--pd"><img src="assets/card-figma/pontos-dir.png" alt=""></span><span class="deco deco--a"><img src="assets/card-figma/forma-a.svg" alt=""></span></span>
           <div class="card__body">
-            <span class="card__n">Programas</span>
+            <span class="card__n i-programas">Programas</span>
             <h3>Em que fase está <br>a sua ideia?</h3>
             <p>Compare a Incubação, o Fast Track e o Studio <br>e veja com que pode entrar em cada um.</p>
           </div>
@@ -147,7 +147,7 @@
           <div class="card__shade"></div>
           <span class="card__deco" aria-hidden="true"><span class="deco deco--pe"><img src="assets/card-figma/pontos-esq.png" alt=""></span><span class="deco deco--pd"><img src="assets/card-figma/pontos-dir.png" alt=""></span><span class="deco deco--a"><img src="assets/card-figma/forma-a.svg" alt=""></span></span>
           <div class="card__body">
-            <span class="card__n">Oportunidades</span>
+            <span class="card__n i-oportunidades">Oportunidades</span>
             <h3>Há uma chamada <br>para si?</h3>
             <p>Veja os critérios e o prazo de cada chamada <br>e candidate a sua equipa sem criar conta.</p>
           </div>
@@ -157,7 +157,7 @@
           <svg class="card__mark" viewBox="470 314 452 452" aria-hidden="true"><g><path d="M874.24 501.8C858.05 500.99 843.93 510.26 837.59 523.87C835.9 527.51 832.24 529.82 828.23 529.82L828.16 529.82C824.18 529.82 820.5 527.58 818.83 523.97C815.02 515.72 808.35 509.06 800.1 505.26C796.49 503.6 794.24 499.91 794.24 495.94L794.24 495.9C794.24 491.88 796.56 488.22 800.2 486.53C813.83 480.2 823.11 466.08 822.31 449.88C821.33 430.35 805.46 414.54 785.93 413.63C763.98 412.62 745.86 430.11 745.86 451.84C745.86 467.25 754.98 480.53 768.11 486.58C771.72 488.24 773.98 491.92 773.98 495.9L773.98 495.94C773.98 499.96 771.66 503.61 768.02 505.3C754.38 511.64 745.1 525.76 745.91 541.96C746.88 561.44 762.68 577.23 782.16 578.2C798.37 579.0 812.5 569.71 818.82 556.06C820.51 552.41 824.17 550.09 828.19 550.09L828.19 550.09C832.17 550.09 835.85 552.35 837.51 555.96C843.56 569.11 856.85 578.25 872.27 578.25C894.0 578.25 911.49 560.13 910.47 538.18C909.57 518.65 893.76 502.78 874.24 501.8Z"/><path d="M646.07 538.04C645.1 518.57 629.32 502.78 609.85 501.8C593.54 500.98 579.33 510.39 573.06 524.16C571.48 527.64 567.97 529.82 564.15 529.82L563.43 529.82C559.61 529.82 556.1 527.64 554.52 524.16C548.25 510.39 534.04 500.98 517.74 501.8C498.27 502.78 482.49 518.57 481.51 538.04C480.7 554.23 489.98 568.35 503.6 574.69C507.25 576.39 509.58 580.05 509.58 584.08L509.58 584.08C509.58 588.11 507.25 591.78 503.6 593.47C489.98 599.81 480.71 613.93 481.51 630.12C482.48 649.65 498.36 665.46 517.89 666.37C539.84 667.38 557.96 649.89 557.96 628.16C557.96 612.76 548.85 599.49 535.72 593.43C532.1 591.76 529.84 588.07 529.84 584.08C529.84 580.1 532.1 576.41 535.72 574.74C543.99 570.92 550.66 564.24 554.47 555.96C556.1 552.42 559.57 550.09 563.47 550.09L564.11 550.09C568.01 550.09 571.49 552.42 573.12 555.96C576.92 564.24 583.6 570.92 591.87 574.74C595.48 576.41 597.74 580.1 597.74 584.08L597.74 584.08C597.74 588.11 595.41 591.78 591.76 593.47C578.14 599.81 568.87 613.93 569.67 630.12C570.65 649.65 586.52 665.46 606.05 666.37C628.0 667.38 646.12 649.89 646.12 628.16C646.12 612.76 637.01 599.49 623.88 593.43C620.26 591.76 618.01 588.07 618.01 584.08L618.01 584.08C618.01 580.05 620.33 576.39 623.98 574.69C637.61 568.35 646.88 554.23 646.07 538.04Z"/><path d="M734.19 363.68C734.19 341.95 716.08 324.45 694.13 325.47C674.59 326.38 658.72 342.19 657.75 361.72C656.94 377.92 666.22 392.04 679.85 398.37C683.49 400.06 685.81 403.72 685.81 407.73L685.81 407.78C685.81 411.75 683.56 415.43 679.95 417.1C666.82 423.15 657.7 436.43 657.7 451.84C657.7 467.25 666.82 480.52 679.95 486.58C683.56 488.24 685.81 491.93 685.81 495.9L685.81 495.94C685.81 499.91 683.56 503.59 679.95 505.26C666.82 511.31 657.7 524.59 657.7 540.0C657.7 555.41 666.82 568.69 679.95 574.74C683.56 576.41 685.81 580.09 685.81 584.06L685.81 584.1C685.81 588.07 683.56 591.76 679.95 593.42C666.82 599.48 657.7 612.75 657.7 628.16C657.7 643.57 666.82 656.85 679.95 662.9C683.56 664.57 685.81 668.25 685.81 672.22L685.81 672.26C685.81 676.28 683.49 679.94 679.85 681.63C666.22 687.96 656.94 702.08 657.75 718.28C658.72 737.81 674.59 753.62 694.13 754.53C716.08 755.55 734.19 738.05 734.19 716.32C734.19 700.91 725.08 687.64 711.94 681.58C708.33 679.92 706.08 676.24 706.08 672.26L706.08 672.22C706.08 668.25 708.33 664.57 711.94 662.9C725.08 656.85 734.19 643.57 734.19 628.16C734.19 612.75 725.08 599.48 711.94 593.42C708.33 591.76 706.08 588.07 706.08 584.1L706.08 584.06C706.08 580.09 708.33 576.4 711.94 574.74C725.08 568.69 734.19 555.41 734.19 540.0C734.19 524.59 725.08 511.31 711.94 505.26C708.33 503.59 706.08 499.91 706.08 495.94L706.08 495.9C706.08 491.92 708.33 488.24 711.94 486.58C725.08 480.52 734.19 467.25 734.19 451.84C734.19 436.43 725.08 423.15 711.94 417.1C708.33 415.43 706.08 411.75 706.08 407.78L706.08 407.74C706.08 403.76 708.33 400.08 711.94 398.42C725.08 392.36 734.19 379.09 734.19 363.68Z"/></g></svg>
           <span class="card__deco" aria-hidden="true"><span class="deco deco--pe"><img src="assets/card-figma/pontos-esq.png" alt=""></span><span class="deco deco--pd"><img src="assets/card-figma/pontos-dir.png" alt=""></span><span class="deco deco--a"><img src="assets/card-figma/forma-a.svg" alt=""></span></span>
           <div class="card__body">
-            <span class="card__n">Empresas e parceiros</span>
+            <span class="card__n i-parceiros">Empresas e parceiros</span>
             <h3>Tem um problema <br>por resolver?</h3>
             <p>É uma empresa ou uma PME? Conte-nos o que a trava e procuramos quem o resolva.</p>
           </div>
@@ -171,7 +171,7 @@
       <div class="paths__inner">
         <header class="paths__head">
           <div>
-            <p class="eyebrow">Comece por aqui</p>
+            <p class="eyebrow i-local">Comece por aqui</p>
             <h2 id="paths-title"><span class="line"><span>Por onde quer</span></span> <span class="line"><span>começar?</span></span></h2>
           </div>
           <p class="paths__intro">Tem uma startup, um problema ou vontade de apoiar? Escolha a entrada.</p>
@@ -183,7 +183,7 @@
         <article class="path path--1">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><span class="path__n">01</span></div>
+            <div class="path__top"><svg class="path__ico" viewBox="0 0 29 29" aria-hidden="true"><path d="M0 0h5v5h-5zM24 0h5v5h-5zM0 6h5v5h-5zM6 6h5v5h-5zM18 6h5v5h-5zM24 6h5v5h-5zM12 12h5v5h-5zM12 18h5v5h-5zM6 24h5v5h-5zM12 24h5v5h-5zM18 24h5v5h-5z"/></svg><span class="path__n">01</span></div>
             <h3>Tenho uma startup</h3>
             <p>Tem uma ideia ou já um produto? Veja em que programa pode entrar.</p>
             <a class="link" href="programas/">Comparar os programas <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -192,7 +192,7 @@
         <article class="path path--2">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><span class="path__n">02</span></div>
+            <div class="path__top"><svg class="path__ico" viewBox="0 0 29 29" aria-hidden="true"><path d="M6 0h5v5h-5zM12 0h5v5h-5zM18 0h5v5h-5zM0 6h5v5h-5zM24 6h5v5h-5zM0 12h5v5h-5zM12 12h5v5h-5zM24 12h5v5h-5zM0 18h5v5h-5zM24 18h5v5h-5zM6 24h5v5h-5zM12 24h5v5h-5zM18 24h5v5h-5z"/></svg><span class="path__n">02</span></div>
             <h3>Tenho um desafio</h3>
             <p>Há um problema que lhe custa tempo ou dinheiro? Conte-o e procuramos quem o resolva. É uma PME? <a href="parcerias/propor/?tipo=pme">Peça uma solução digital</a>.</p>
             <a class="link" href="parcerias/propor/?tipo=desafio">Propor um desafio <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -201,7 +201,7 @@
         <article class="path path--3">
           <div class="path__photo" aria-hidden="true"><i></i></div>
           <div class="path__body">
-            <div class="path__top"><span class="path__n">03</span></div>
+            <div class="path__top"><svg class="path__ico" viewBox="0 0 29 29" aria-hidden="true"><path d="M6 0h5v5h-5zM18 0h5v5h-5zM0 6h5v5h-5zM6 6h5v5h-5zM12 6h5v5h-5zM18 6h5v5h-5zM24 6h5v5h-5zM0 12h5v5h-5zM6 12h5v5h-5zM12 12h5v5h-5zM18 12h5v5h-5zM24 12h5v5h-5zM6 18h5v5h-5zM12 18h5v5h-5zM18 18h5v5h-5zM12 24h5v5h-5z"/></svg><span class="path__n">03</span></div>
             <h3>Quero apoiar</h3>
             <p>Partilhe talento, mentoria ou patrocínio, ou acolha uma incubação nas suas instalações.</p>
             <a class="link" href="parcerias/">Escolher como apoiar <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -210,7 +210,7 @@
 
         <!-- O scroll horizontal continua até este texto, que introduz a secção seguinte -->
         <header class="paths__outro">
-          <p class="eyebrow">O processo</p>
+          <p class="eyebrow i-etapas">O processo</p>
           <h2 id="reveal-title"><span class="line"><span>De uma semente</span></span> <span class="line"><span>a uma floresta.</span></span></h2>
           <p class="paths__outro-text">Nenhuma solução nasce feita. Veja-a crescer em cinco fases, da primeira pergunta até chegar a muitos clientes.</p>
         </header>
@@ -231,7 +231,7 @@
       <div class="programs__inner">
         <header class="programs__head">
           <div>
-            <p class="eyebrow">Programas</p>
+            <p class="eyebrow i-programas">Programas</p>
             <h2 id="programs-title">Três programas. Qual é o seu?</h2>
           </div>
         </header>
@@ -279,7 +279,7 @@
     <section class="call" id="chamada" aria-labelledby="call-title">
       <div class="call__inner">
         <div class="call__copy" data-reveal>
-          <p class="eyebrow">Chamada em destaque</p>
+          <p class="eyebrow i-chamada">Chamada em destaque</p>
           <h2 id="call-title">Uma chamada para quem já tem produto.</h2>
           <div data-chamada="desafio-piloto-pme" data-abre="2026-12-01T09:00:00+01:00" data-fecha="2027-02-28T17:00:00+01:00">
             <p class="call__text" data-quando="">Encontre a chamada que encaixa na sua equipa, veja os critérios e o prazo e candidate-se sem criar conta.</p>
@@ -308,7 +308,7 @@
     <div class="site-footer__inner">
       <div class="site-footer__top">
         <div class="site-footer__lead">
-          <p class="eyebrow eyebrow--light">Contactos</p>
+          <p class="eyebrow eyebrow--light i-contactos">Contactos</p>
           <h2 id="footer-title">Vamos <br>conversar?</h2>
           <p>Escreva à equipa. Para candidaturas e propostas de colaboração há formulários próprios. Não envie dados sensíveis.</p>
           <a class="btn btn--blue" href="contactos/">Falar com a equipa</a>
@@ -329,11 +329,11 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script type="module" src="percurso/percurso.js?v=125"></script>
+  <script type="module" src="percurso/percurso.js?v=126"></script>
   <script src="hero-viva.js?v=5" defer></script>
   <script src="main.js?v=232" defer></script>
   <script src="site.js?v=57" defer></script>
-  <script src="botoes.js?v=7" defer></script>
+  <script src="botoes.js?v=9" defer></script>
   <script src="fundos.js?v=3" defer></script>
 </body>
 </html>

@@ -350,3 +350,10 @@
   #studio .fase__cartao { grid-template-columns: minmax(0, 1fr); }
   #studio .fase__texto { grid-column: 1; }
 }
+
+/* ---- Programas: candidatura no topo, conforme o estado da chamada (candidatar_topo em _gerar/paginas.py) ---- */
+.int .topo-accoes { margin-top: 30px; }
+.topo-accao > div:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.int .pg-main .topo-accao__nota { display: grid; gap: 2px; margin: 0; font: 400 14px/1.45 Inter, sans-serif; color: #d5e0f5; }
+.topo-accao__nota strong { font-weight: 600; color: #fff; }
+.int .pg-main .etapas-percurso { margin: 32px 0 0; }
