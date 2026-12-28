@@ -36,7 +36,7 @@ DESENHOS = {
     "descoberta": ".##.. #..#. #..#. .###. ....#",
     "incubacao": "#...# ##.## ..#.. ..#.. .###.",
     "aceleracao": "#.#.. .#.#. ..#.# .#.#. #.#..",
-    "escala": "##.## #...# ..... #...# ##.##",
+    "escala": "##.## #...# ..#.. #...# ##.##",
 }
 TEMAS = {  # texto da etiqueta (ou o seu começo) -> desenho
     "Incubadora TIS": "tis", "A Incubadora": "tis", "Quem somos": "pessoas", "Para quem é": "pessoa",

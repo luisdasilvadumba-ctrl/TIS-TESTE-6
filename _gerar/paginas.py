@@ -147,7 +147,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=9", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=68">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=80">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -158,10 +158,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=314">
-  <link rel="stylesheet" href="{r}paginas.css?v=168">{estilo}
+  <link rel="stylesheet" href="{r}style.css?v=319">
+  <link rel="stylesheet" href="{r}paginas.css?v=171">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=25">
-  <link rel="stylesheet" href="{r}botoes.css?v=22">
+  <link rel="stylesheet" href="{r}botoes.css?v=26">
 </head>
 <body class="figma{' int' if interior else ''}">
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -256,6 +256,11 @@ def zona_form(lado, form, fases=()):
 
 def seta(url, texto):
     return f'<a class="seta" href="{url}">{texto} →</a>'
+
+
+def blocos(itens):
+    """Blocos lado a lado, separados por um fio tracejado: número, título e texto (como em «Os três programas, lado a lado»)."""
+    return '<div class="vias vias--duas">' + "".join(f'<article class="via"><span class="via__n" aria-hidden="true">{n:02d}</span><header><h3>{a}</h3><p>{b}</p></header></article>' for n, (a, b) in enumerate(itens, 1)) + "</div>"
 
 
 def lista(itens):
@@ -372,9 +377,26 @@ def of_linhas(itens):
 def missao(r, titulo, texto, itens):
     """«A missão e o papel da TIS»: a mesma organização de «O que a TIS põe na mesa», com outros objectos 3D. Traz a folha de estilos das duas."""
     return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">'
-            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=16">'
+            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=31">'
             f'\n    <section id="missao" class="of of--papel"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">Quem somos</p><h2>{titulo}</h2></div><p>{texto}</p></div>'
             f'<ol class="of__lista">{of_linhas(itens)}<li class="of__objecto" data-formas="missao" aria-hidden="true"><canvas></canvas></li></ol></div></section>')
+
+
+def para_quem(r, titulo, texto, itens, formas, outro):
+    """«Para quem é» de um programa, com a organização de «A missão e o papel da TIS»."""
+    lado = formas == "incubacao"  # título à esquerda e descrição à direita; no Fast Track, a descrição fica por baixo do título
+    botao = f'<a class="btn btn--blue" href="{r}programas/{outro[1]}/">{outro[2]}</a>'
+    depois = f'<p class="etapas-percurso"><span>{outro[0]}</span>{botao}</p>'
+    return (missao(r, titulo, "", itens).replace('id="missao" class="of of--papel"', 'id="para-quem" class="of of--papel of--programa' + (' of--lado"' if lado else '"')).replace('Quem somos', 'Para quem é').replace('data-formas="missao"', f'data-formas="{formas}"')
+            .replace('</h2></div><p></p></div>', f'</h2></div><div class="of__texto">{texto}</div></div>')
+            .replace('</ol>', f'</ol>{depois}')
+            + f'<script type="module" src="{r}oferta/oferta.js?v=16"></script>')
+
+
+def como_decorre(r, passos, formas, depois):
+    """«Como decorre» de um programa, com a organização da página Incubadora. Vem depois de para_quem(), que já traz a folha e o programa do 3D."""
+    return ('\n    <section id="como-decorre" class="of of--papel of--programa"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">Etapas</p><h2>Como decorre</h2></div></div>'
+            f'<ol class="of__lista">{of_linhas(passos)}<li class="of__objecto" data-formas="{formas}" aria-hidden="true"><canvas></canvas></li></ol>{depois}</div></section>')
 
 
 def oferta(r, itens):
@@ -382,7 +404,7 @@ def oferta(r, itens):
     return ('\n    <section id="oferta" class="of"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">O que oferecemos</p><h2>O que a TIS põe na mesa.</h2></div>'
             '<p>Três apoios para levar a sua ideia até um cliente: quem a questiona, quem constrói consigo e quem a põe à prova.</p></div>'
             f'<ol class="of__lista">{of_linhas(itens)}<li class="of__objecto" aria-hidden="true"><canvas></canvas></li></ol></div></section>'
-            f'<script type="module" src="{r}oferta/oferta.js?v=12"></script>')
+            f'<script type="module" src="{r}oferta/oferta.js?v=16"></script>')
 
 
 def onde(r, situacoes):
@@ -482,12 +504,24 @@ def candidatar_topo(r, via):
             + f'<div class="topo-accao" data-sem-chamada><div><a class="btn btn--blue" href="{r}oportunidades/">Ver oportunidades</a></div></div></div>')
 
 
-def programa(slug, nome, lead, para, apoio, condicoes, passos, via, fase="", meta=""):
+def inteiro(r):
+    return f'<p class="etapas-percurso"><a class="btn btn--blue" href="{r}incubadora/#percurso">Ver o percurso inteiro</a></p>'
+
+
+def condicoes_foto(r, slug, condicoes):
+    """«Condições» de um programa: título e blocos à esquerda, fotografia à direita."""
+    alt = {"incubacao": "Duas pessoas a conversar num corredor de escritório, uma delas com um caderno na mão",
+           "fast-track": "Duas pessoas a testar um protótipo ligado a um computador portátil, numa oficina"}[slug]
+    return ('<div class="cond"><div class="cond__texto"><p class="eyebrow">Condições</p><h2>O que precisa de saber para entrar.</h2>'
+            f'{blocos(condicoes)}</div><div class="cond__foto"><img src="{r}assets/fotos/cond-{slug}.jpg" alt="{alt}" loading="lazy"></div></div>')
+
+
+def programa(slug, nome, lead, para, apoio, condicoes, passos, via, formas, outro, fase="", meta=""):
     pagina(f"programas/{slug}/", nome, meta or lead, lambda r:
         topo(r, "Programa", nome, lead, migalhas=[("programas/", "Programas")], foto=slug, aqui=nome, extra=candidatar_topo(r, via))
-        + sec(duas('<p class="eyebrow">Para quem é</p><h2>' + para + '</h2>' + (fase and f'<p>{fase}</p>') + (f'<p>Só tem uma ideia ou um protótipo? <a class="seta" href="{r}programas/incubacao/">Conhecer a incubação →</a></p>' if slug == "fast-track" else ""), lista(apoio)), "claro")
-        + sec(duas('<p class="eyebrow">Condições</p><h2>O que precisa de saber para entrar.</h2>', lista(condicoes)))
-        + sec(cab("Como decorre", etiqueta="Etapas") + numeradas(passos) + f'<p class="etapas-percurso">{seta(f"{r}incubadora/#percurso", "Ver o percurso inteiro")}</p>', "claro")
+        + para_quem(r, para, f'<p>{fase}</p>', apoio, formas, outro)
+        + sec(condicoes_foto(r, slug, condicoes))
+        + como_decorre(r, passos, formas + "-etapas", inteiro(r))
         + sec(cab("Veja o estado e o prazo de cada uma.", etiqueta="Chamadas deste programa") + lista_chamadas(r, via)
               + '<p class="aviso" data-sem-abertas="anunciada" hidden>As candidaturas a este programa ainda não abriram. Consulte a chamada anunciada: a ficha indica a data de abertura e a informação a preparar.</p>'
               f'<p class="aviso" data-sem-abertas="encerrada" hidden>De momento, não há candidaturas abertas nem anunciadas para este programa. As novas chamadas são publicadas em <a class="seta" href="{r}oportunidades/">Oportunidades</a>.</p>'),
@@ -503,7 +537,8 @@ programa("incubacao", "Incubação", "Prove que o problema existe e que o seu pr
           ("Análise", "A equipa da Incubadora analisa as candidaturas segundo os critérios da ficha."),
           ("Incubação", "Trabalho com mentoria e engenharia para validar o problema e o produto.")], "Incubação",
          fase="No percurso, a incubação acompanha as fases 01 e 02: confirmar o problema e chegar a um protótipo que se possa testar.",
-         meta="Para equipas com uma ideia ou protótipo inicial: mentoria e engenharia da TIS, entrada gratuita, sem cedência de capital. Veja as chamadas.")
+         meta="Para equipas com uma ideia ou protótipo inicial: mentoria e engenharia da TIS, entrada gratuita, sem cedência de capital. Veja as chamadas.",
+         formas="incubacao", outro=("Já tem produto demonstrável?", "fast-track", "Conhecer o Fast Track"))
 
 programa("fast-track", "Fast Track", "Já tem produto demonstrável? Leve-o directamente a um cliente com um desafio.",
          "Equipas com produto demonstrável, para responder a um desafio de cliente.",
@@ -514,7 +549,7 @@ programa("fast-track", "Fast Track", "Já tem produto demonstrável? Leve-o dire
          [("Candidatura", "Em três passos, com evidência do produto."),
           ("Enquadramento", "A equipa avalia se o produto responde ao desafio."),
           ("Piloto", "Teste da solução com o cliente.")], "Fast Track",
-         fase="No percurso, o Fast Track entra na fase 03, Validação com cliente.",
+         fase="No percurso, o Fast Track entra na fase 03, Validação com cliente.", formas="fasttrack", outro=("Só tem uma ideia ou um protótipo?", "incubacao", "Conhecer a incubação"),
          meta="Para equipas com produto demonstrável e desafio de cliente: veja o apoio, as condições e as chamadas do Fast Track da Incubadora TIS.")
 
 # ================= Oportunidades =================
@@ -644,7 +679,7 @@ def portas(r):
              ("Solução digital para PME", "Tem uma PME? Descreva a solução digital que procura. A equipa entra em contacto consigo para procurar quem a possa desenvolver.", f"{r}parcerias/propor/?tipo=pme", "Pedir contacto", "fotos/parc-pme.jpg?v=2", "85% 50%")]
     lis = "".join(f'<li class="ln__item"><span class="ln__n" aria-hidden="true">0{n}</span>'
                   f'<a href="{u}"><span class="ln__foto"><img src="{r}assets/{f}" alt="" style="object-position:{foco}" loading="lazy"></span>'
-                  f'<h3>{t}</h3><p>{p}</p><span class="ln__ir caixa"><span class="roll"><span>{l}</span></span>{SETA}</span></a></li>'
+                  f'<h3>{t}</h3><p>{p}</p><span class="btn btn--blue ln__btn">{l}</span></a></li>'
                   for n, (t, p, u, l, f, foco) in enumerate(itens, 1))
     return (f'\n    <section id="formas" class="on on--linha"><div class="on__in"><div class="on__cab"><div class="com-tag"><p class="eyebrow">Comece por aqui</p><h2>Formas de <br>colaborar.</h2></div><p>{DISTINGUE}</p>'
             f'<p class="on__extra">O patrocínio tem um pedido próprio. {seta(f"{r}parcerias/propor/?tipo=patrocinio", "Propor um patrocínio")}</p></div>'
