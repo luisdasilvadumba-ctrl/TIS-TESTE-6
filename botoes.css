@@ -1,0 +1,39 @@
+/* BOTÕES COM CAIXA: um só formato em todo o site. Carrega depois de todas as outras folhas.
+   Muda só a cor, conforme o papel e o fundo: azul cheio (principal), contorno (secundário) e branco (sobre faixas azuis).
+   O da barra é igual, com a letra a 12px e menos altura, para caber nela. */
+:root:root:root :is(.btn, .fase__cta, .pilula) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 13px 20px;
+  border: 1px solid transparent; border-radius: 4px !important; box-shadow: none; filter: none;
+  font: 600 14px/20px "Archivo", sans-serif; letter-spacing: 0; text-transform: uppercase; text-align: center; text-decoration: none;
+  transition: background-color .2s, border-color .2s, color .2s; }
+:root:root:root :is(.btn, .fase__cta, .pilula)[hidden] { display: none !important; }
+:root:root:root .btn:hover { transform: none; }
+
+/* principal */
+:root:root:root :is(.btn--blue, .fase__cta, .hero__cta:not(.hero__cta--sec)) { background: #1a62e0; color: #fff; }
+/* secundário: contorno escuro em fundo claro, contorno branco em fundo escuro */
+:root:root:root :is(.btn--linha, .pilula) { border-color: rgba(10,22,48,.4); background: transparent; color: #0a1630; }
+:root:root:root :is(.btn--outline, .hero__cta--sec, .pr__btn) { border-color: rgba(255,255,255,.7); background: rgba(10,22,48,.3); color: #fff; }
+:root:root:root .btn--branco { background: #fff; color: #0a1630; }
+:root:root:root .pilula[aria-pressed="true"] { border-color: #1a62e0; background: #1a62e0; color: #fff; }
+
+/* rato e teclado: o mesmo azul vibrante em todos */
+@media (hover: hover) {
+  :root:root:root :is(.btn, .fase__cta, .pilula):not(:disabled):hover { background: var(--vivo); color: #fff; }
+  :root:root:root :is(.btn--linha, .pilula):not(:disabled):hover { border-color: var(--vivo); }
+}
+
+/* barra de cima, no computador: tudo a 12px */
+@media (min-width: 1001px) {
+  :root:root:root .barra .nav a.nav__ligacao { font-size: 12px; }
+  :root:root:root .barra .nav .btn { min-height: 40px; padding: 9px 16px; font-size: 12px; }
+}
+@media (min-width: 1001px) and (max-width: 1140px) { :root:root:root .barra .nav .btn { padding-inline: 12px; } }
+@media (max-width: 1000px) { :root:root:root .barra.menu-aberto .nav .btn { font-size: 16px; } }
+@media (max-width: 599px) {
+  :root:root:root :is(.btn, .fase__cta, .pilula) { max-width: 100%; font-size: 13px; }
+  /* Hero: os dois lado a lado, à largura do texto */
+  .hero__accoes.hero__accoes { flex-wrap: nowrap; align-self: stretch; width: 100%; margin-right: 0; }
+  :root:root:root .hero__accoes .hero__cta { flex: 1 1 auto; padding-inline: 4px; white-space: nowrap; }
+}
+@media (max-width: 374px) { :root:root:root .hero__accoes .hero__cta { font-size: 12px; } }

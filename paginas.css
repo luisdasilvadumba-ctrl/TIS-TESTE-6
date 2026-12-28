@@ -669,3 +669,17 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 }
 /* Incubadora: as prioridades continuam o azul do percurso, como uma só secção */
 .fg + .pg-sec.pg-sec { background: #edf2fa; }
+
+/* BOTÕES SEM CONTORNO: ao passar o rato (ou com o foco do teclado) ficam no azul vibrante.
+   Os de texto mudam a letra e a seta; os cheios mudam o fundo. */
+:root { --vivo: #0f62ff; --vivo-escuro: #308cff; } /* o segundo é para fundos escuros */
+.caixa.caixa, .perc__mais, .pn__ir { transition: color .2s ease; }
+@media (hover: hover) {
+  :is(a.link, a.seta, .ln__item a, a.hero__bilhete):hover .caixa.caixa, .via__ir.caixa:hover, .perc .perc__mais:hover { color: var(--vivo) !important; }
+  .path .link:hover .caixa.caixa, .pn__item a:hover .pn__ir { color: var(--vivo-escuro) !important; }
+  :is(.btn--blue, .fase__cta, .btn--branco, .hero__cta:not(.hero__cta--sec)):is(a, button):not(:disabled):hover { background: var(--vivo) !important; color: #fff !important; filter: none; }
+}
+:is(a.link, a.seta, .ln__item a, a.hero__bilhete):focus-visible .caixa.caixa, .via__ir.caixa:focus-visible, .perc .perc__mais:focus-visible { color: var(--vivo) !important; }
+.path .link:focus-visible .caixa.caixa, .pn__item a:focus-visible .pn__ir { color: var(--vivo-escuro) !important; }
+/* o terceiro cartão já é azul: ali a letra fica branca, com um traço por baixo */
+.path.path--3 .link:is(:hover, :focus-visible) .caixa.caixa { color: #fff !important; box-shadow: 0 1px 0 #fff; }
