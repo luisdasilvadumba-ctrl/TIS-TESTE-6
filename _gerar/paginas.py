@@ -81,7 +81,7 @@ def rodape(r, faixa="", nota=True):
       <div class="site-footer__top">
         <div class="site-footer__lead">
           <p class="eyebrow eyebrow--light">Contactos</p>
-          <h2>Vamos conversar?</h2>
+          <h2>Vamos <br>conversar?</h2>
           <p>Escreva à equipa. Para candidaturas e propostas de colaboração há formulários próprios. Não envie dados sensíveis.</p>
           <a class="btn btn--blue" href="{r}contactos/">Falar com a equipa</a>
         </div>
@@ -98,14 +98,14 @@ def rodape(r, faixa="", nota=True):
   </footer>'''
 
 
-FECHO_LISTA = ("Não sabe qual é a chamada certa?", ("programas/", "Comparar os programas"), ("incubadora/#percurso", "Ver o percurso inteiro"))
+FECHO_LISTA = ("Não sabe qual é <br>a chamada certa?", ("programas/", "Comparar os programas"), ("incubadora/#percurso", "Ver o percurso inteiro"))
 
 
 def faixa(r, titulo, um, dois, atributos=""):
     return f'''
     <section class="banda"{atributos}><div class="banda__in">
       <p class="eyebrow">O próximo passo</p>
-      <h2>{titulo}</h2>
+      <h2{' class="longo"' if max(map(len, titulo.split("<br>"))) > 19 else ""}>{titulo}</h2>
       <div class="acoes"><a class="btn btn--branco" href="{r}{um[0]}">{um[1]}</a><a class="btn btn--outline" href="{r}{dois[0]}">{dois[1]}</a></div>
     </div></section>'''
 
@@ -120,17 +120,17 @@ def banda(r, caminho):
         via = ("programas/fast-track/", "Conhecer o Fast Track") if chamada["via"] == "Fast Track" else ("programas/incubacao/", "Conhecer a incubação")
         # data-quando="" não corresponde a nenhum estado: é o fecho de quem não tem JavaScript, que o esconde
         return (f'<div class="bandas" {datas(chamada)}>' + faixa(r, *FECHO_LISTA, ' data-quando=""')
-                + faixa(r, "A sua equipa está pronta?", (ficha + "candidatar/", "Candidatar a minha equipa"), (ficha + "#preparar", "Ver a informação a preparar"), ' data-quando="aberta" hidden')
-                + faixa(r, "Enquanto a chamada não abre, conheça o programa.", via, outras, ' data-quando="anunciada" hidden')
-                + faixa(r, "Esta chamada terminou. Veja o que há mais.", outras, comparar, ' data-quando="encerrada" hidden') + "</div>")
+                + faixa(r, "A sua equipa <br>está pronta?", (ficha + "candidatar/", "Candidatar a minha equipa"), (ficha + "#preparar", "Ver a informação a preparar"), ' data-quando="aberta" hidden')
+                + faixa(r, "Enquanto a chamada não abre, <br>conheça o programa.", via, outras, ' data-quando="anunciada" hidden')
+                + faixa(r, "Esta chamada terminou. <br>Veja o que há mais.", outras, comparar, ' data-quando="encerrada" hidden') + "</div>")
     if caminho in ("programas/incubacao/", "programas/fast-track/"):
-        return faixa(r, "Ainda a comparar?", comparar, perguntas)
+        return faixa(r, "Ainda <br>a comparar?", comparar, perguntas)
     return faixa(r, *{
-        "incubadora/": ("Veja em que programa pode entrar.", ("programas/", "Comparar os programas"), desafio),
-        "programas/": ("Ficou com dúvidas antes de escolher?", perguntas, ("impacto/#avaliacao", "Ver como avaliamos um piloto")),
+        "incubadora/": ("Veja em que programa <br>pode entrar.", ("programas/", "Comparar os programas"), desafio),
+        "programas/": ("Ficou com dúvidas <br>antes de escolher?", perguntas, ("impacto/#avaliacao", "Ver como avaliamos um piloto")),
         "oportunidades/": FECHO_LISTA,
-        "parcerias/": ("Um bom piloto começa com um problema bem contado.", ("impacto/#avaliacao", "Ver como avaliamos um piloto"), desafio),
-        "impacto/": ("O primeiro caso a publicar pode ser o seu.", comparar, ("oportunidades/", "Ver as chamadas")),
+        "parcerias/": ("Um bom piloto começa <br>com um problema bem contado.", ("impacto/#avaliacao", "Ver como avaliamos um piloto"), desafio),
+        "impacto/": ("O primeiro caso a publicar <br>pode ser o seu.", comparar, ("oportunidades/", "Ver as chamadas")),
     }[caminho.split("/")[0] + "/"])
 
 
@@ -143,7 +143,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=60">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=61">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -154,10 +154,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=301">
-  <link rel="stylesheet" href="{r}paginas.css?v=146">{estilo}
+  <link rel="stylesheet" href="{r}style.css?v=302">
+  <link rel="stylesheet" href="{r}paginas.css?v=153">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=23">
-  <link rel="stylesheet" href="{r}botoes.css?v=3">
+  <link rel="stylesheet" href="{r}botoes.css?v=4">
 </head>
 <body class="figma{' int' if interior else ''}">
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -221,14 +221,14 @@ def atalhos(itens):
     return '<ul class="i-atalhos">' + "".join(f'<li><a href="{u}"><h3>{a}</h3><p>{b}</p>{SETA}</a></li>' for a, b, u in itens) + "</ul>"
 
 
-def painel(r, titulo, texto, itens, frase, botao, etiqueta="", tom=""):
+def painel(r, titulo, texto, itens, frase, botao, etiqueta="", tom="", classe=""):
     """Título à esquerda e texto à direita; em baixo, um painel com o gradiente do site e a lista numerada."""
     e = f'<p class="eyebrow">{etiqueta}</p>' if etiqueta else ""
     lis = "".join(f'<li><span class="pr__n" aria-hidden="true">{n:02d}</span><div><h3>{a}</h3><p>{b}</p></div></li>' for n, (a, b) in enumerate(itens, 1))
     u, l = botao
     return sec(f'<div class="pr__cab"><div>{e}<h2>{titulo}</h2></div><p>{texto}</p></div>'
                f'<div class="pr__corpo"><div class="pr__painel"><img class="pr__pontos" src="{r}assets/card-figma/pontos-esq.png" alt="" loading="lazy"><p class="pr__frase">{frase}</p><a class="btn pr__btn" href="{u}">{l}</a></div>'
-               f'<ol class="pr__lista" role="list">{lis}</ol></div>', tom).replace('class="pg-sec__in"', 'class="pg-sec__in pr"', 1)
+               f'<ol class="pr__lista" role="list">{lis}</ol></div>', tom).replace('class="pg-sec__in"', f'class="pg-sec__in pr{" " + classe if classe else ""}"', 1)
 
 
 def zona_form(lado, form):
@@ -658,12 +658,12 @@ pagina("parcerias/propor/", "Propor colaboração", "Para empresas, PME e instit
 # ================= Impacto =================
 pagina("impacto/", "Projectos e impacto", "Saiba como a Incubadora TIS vai avaliar os pilotos e que resultados vai medir, e veja um exemplo fictício de projecto.", lambda r:
     topo(r, "Projectos e impacto", "Provas, não promessas.", "Ainda não há casos autorizados para publicar. Até lá, mostramos como vamos distinguir uma promessa de um resultado.", foto="impacto")
-    + painel(r, "O que vamos medir, e&nbsp;como.", "Cada indicador publicado terá período de referência, descrição da medida e fonte.",
+    + painel(r, "O que vamos medir, <br>e&nbsp;como.", "Cada indicador publicado terá período de referência, descrição da medida e fonte.",
           [("Problemas validados", "Quantos problemas foram confirmados por quem os vive, em cada período."),
                    ("Soluções testadas", "Que pilotos se realizaram e o que se testou em cada um."),
                    ("Capacidade desenvolvida", "Quantas pessoas participaram na mentoria e no trabalho de engenharia."),
                    ("Ligações activadas", "Quantas apresentações entre equipas e organizações deram origem a trabalho conjunto.")],
-          "Distinguir uma promessa de um resultado.", ("#avaliacao", "Ver como avaliamos um piloto"), "Resultados a acompanhar", "claro")
+          "Distinguir uma promessa de um resultado.", ("#avaliacao", "Ver como avaliamos um piloto"), "Resultados a acompanhar", "claro", "pr--medir")
     + sec(cab("Como avaliamos um piloto.", etiqueta="Em três passos")
           + numeradas([("Acordar", "Antes de começar: o problema, o que se espera, o prazo e como medir."),
                        ("Testar", "O cliente usa a solução no seu trabalho, não numa demonstração."),
