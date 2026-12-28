@@ -106,7 +106,7 @@ def faixa(r, titulo, um, dois, atributos=""):
     <section class="banda"{atributos}><div class="banda__in">
       <p class="eyebrow">O próximo passo</p>
       <h2{' class="longo"' if max(map(len, titulo.split("<br>"))) > 19 else ""}>{titulo}</h2>
-      <div class="acoes"><a class="btn btn--branco" href="{r}{um[0]}">{um[1]}</a><a class="btn btn--outline" href="{r}{dois[0]}">{dois[1]}</a></div>
+      <div class="acoes"><a class="btn btn--blue" href="{r}{um[0]}">{um[1]}</a><a class="btn btn--outline" href="{r}{dois[0]}">{dois[1]}</a></div>
     </div></section>'''
 
 
@@ -140,10 +140,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     interior = classe != "ip"  # todas menos a Incubadora: interiores.css leva-lhes o mesmo desenho
     # scroll suave como na Incubadora, menos onde há formulários (prenderia o scroll das caixas de texto)
     suave = ("assets/vendor/lenis.min.js",) if interior and not scripts else ()
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=4", *scripts, *(("interiores.js?v=1",) if interior else ())))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=7", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=63">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=64">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -154,10 +154,10 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=307">
-  <link rel="stylesheet" href="{r}paginas.css?v=153">{estilo}
+  <link rel="stylesheet" href="{r}style.css?v=309">
+  <link rel="stylesheet" href="{r}paginas.css?v=161">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=25">
-  <link rel="stylesheet" href="{r}botoes.css?v=12">
+  <link rel="stylesheet" href="{r}botoes.css?v=19">
 </head>
 <body class="figma{' int' if interior else ''}">
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -221,14 +221,22 @@ def atalhos(itens):
     return '<ul class="i-atalhos">' + "".join(f'<li><a href="{u}"><h3>{a}</h3><p>{b}</p>{SETA}</a></li>' for a, b, u in itens) + "</ul>"
 
 
-def painel(r, titulo, texto, itens, frase, botao, etiqueta="", tom="", classe=""):
-    """Título à esquerda e texto à direita; em baixo, um painel com o gradiente do site e a lista numerada."""
+def painel(r, titulo, texto, itens, frase, sobre, botao, etiqueta="", tom="", classe="", foto=""):
+    """Título (e texto à direita, se houver); em baixo, um painel e a lista numerada.
+    No painel: frase grande em dois tons (separados por |) em cima, descrição e botão sem contorno em baixo.
+    Com foto, o painel é só a imagem e o botão principal passa para a direita, por baixo da lista."""
     e = f'<p class="eyebrow">{etiqueta}</p>' if etiqueta else ""
     lis = "".join(f'<li><span class="pr__n" aria-hidden="true">{n:02d}</span><div><h3>{a}</h3><p>{b}</p></div></li>' for n, (a, b) in enumerate(itens, 1))
     u, l = botao
-    return sec(f'<div class="pr__cab"><div>{e}<h2>{titulo}</h2></div><p>{texto}</p></div>'
-               f'<div class="pr__corpo"><div class="pr__painel"><img class="pr__pontos" src="{r}assets/card-figma/pontos-esq.png" alt="" loading="lazy"><p class="pr__frase">{frase}</p><a class="btn pr__btn" href="{u}">{l}</a></div>'
-               f'<ol class="pr__lista" role="list">{lis}</ol></div>', tom).replace('class="pg-sec__in"', f'class="pg-sec__in pr{" " + classe if classe else ""}"', 1)
+    ol = f'<ol class="pr__lista" role="list">{lis}</ol>'
+    if foto:
+        bloco = f'<img class="pr__foto" src="{r}assets/fotos/{foto}.jpg" alt="" width="2400" height="1340" loading="lazy">'
+        ol = f'<div class="pr__lado">{ol}<a class="btn btn--blue" href="{u}">{l}</a></div>'
+    else:
+        forte, leve = frase.split("|")
+        bloco = f'<div class="pr__painel"><img class="pr__pontos" src="{r}assets/card-figma/pontos-esq.png" alt="" loading="lazy"><p class="pr__frase">{forte} <span>{leve}</span></p><p class="pr__sobre">{sobre}</p><a class="seta pr__btn" href="{u}">{l} →</a></div>'
+    return sec(f'<div class="pr__cab"><div>{e}<h2>{titulo}</h2></div>{f"<p>{texto}</p>" if texto else ""}</div>'
+               f'<div class="pr__corpo">{bloco}{ol}</div>', tom).replace('class="pg-sec__in"', f'class="pg-sec__in pr{" " + classe if classe else ""}"', 1)
 
 
 def zona_form(lado, form):
@@ -409,8 +417,8 @@ def incubadora(r):
             + oferta(r, traz)
             + onde(r, situacoes)
             + fases_html
-            + painel(r, "As nossas prioridades, por&nbsp;ordem.", "Quando houver medições, serão publicadas com período, medida e fonte.", prioridades,
-                     "São objectivos, não resultados.", (f"{r}impacto/", "Ver projectos e impacto"), etiqueta="Objectivos")
+            + painel(r, "As nossas prioridades, por&nbsp;ordem.", "", prioridades,
+                     "São objectivos,|não resultados.", "Quando houver medições, serão publicadas com período, medida e fonte.", (f"{r}impacto/", "Ver projectos e impacto"), etiqueta="Objectivos")
             + pv("Primeiro a prova, <br>depois o crescimento.", "<p>Três valores orientam as nossas decisões, da selecção ao resultado.</p>", valores)
             + f'\n    <section id="perguntas" class="pg-sec pg-sec--claro"><div class="pg-sec__in"><div class="com-tag"><p class="eyebrow">Dúvidas</p><h2>Perguntas frequentes.</h2></div>{perguntas}</div></section>')
 
@@ -627,7 +635,7 @@ pagina("parcerias/", "Empresas e parceiros", "Para empresas, PME e instituiçõe
           [("Quem acolhe as equipas", "A instituição parceira, com o local e os recursos que disponibiliza."),
                    ("Quem acompanha o programa", "A equipa da Incubadora TIS, com uma pessoa de contacto indicada pelo parceiro."),
                    ("Como começar", "Peça uma conversa e indique o local e os recursos de que dispõe.")],
-          "Tem espaço e quer acolher equipas?", (f"{r}parcerias/propor/?tipo=onpremises", "Pedir uma conversa"), "Incubação nas suas instalações").replace('<section ', '<section id="onpremises" ', 1),
+          "O espaço é seu,|o apoio é nosso.", "O programa decorre nas suas instalações. A conversa serve para conhecer o local e os recursos disponíveis.", (f"{r}parcerias/propor/?tipo=onpremises", "Pedir uma conversa"), "Incubação nas suas instalações").replace('<section ', '<section id="onpremises" ', 1),
     activo="parcerias/")
 
 TIPOS = [("desafio", "Propor um desafio"), ("institucional", "Parceria institucional"), ("onpremises", "Incubação nas suas instalações"),
@@ -663,7 +671,7 @@ pagina("impacto/", "Projectos e impacto", "Saiba como a Incubadora TIS vai avali
                    ("Soluções testadas", "Que pilotos se realizaram e o que se testou em cada um."),
                    ("Capacidade desenvolvida", "Quantas pessoas participaram na mentoria e no trabalho de engenharia."),
                    ("Ligações activadas", "Quantas apresentações entre equipas e organizações deram origem a trabalho conjunto.")],
-          "Distinguir uma promessa de um resultado.", ("#avaliacao", "Ver como avaliamos um piloto"), "Resultados a acompanhar", "claro", "pr--medir")
+          "", "", ("#avaliacao", "Ver como avaliamos um piloto"), "Resultados a acompanhar", "claro", "pr--medir", foto="pi-problema")
     + sec(cab("Como avaliamos um piloto.", etiqueta="Em três passos")
           + numeradas([("Acordar", "Antes de começar: o problema, o que se espera, o prazo e como medir."),
                        ("Testar", "O cliente usa a solução no seu trabalho, não numa demonstração."),
