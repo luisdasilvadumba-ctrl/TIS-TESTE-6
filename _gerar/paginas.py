@@ -147,7 +147,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=9", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=65">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=66">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
