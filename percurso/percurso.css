@@ -206,8 +206,8 @@
 /* telemóvel: a ligação cabe inteira numa linha */
 @media (max-width: 480px) { .perc__mais { gap: 10px; font-size: clamp(.75rem, 3.6vw, .9375rem); letter-spacing: .04em; } }
 /* o centro de cada texto fica a meio do ecrã, na mesma linha da forma 3D (alturaDe, em percurso.js):
-   .perc__textos acaba 92px antes do fundo e desce 36px, daí os 10px */
-@media (min-width: 901px) { .perc__bloco.perc__bloco { top: calc(50% + 10px); } }
+   .perc__textos acaba 92px antes do fundo e desce 36px, daí os 10px; a «Validação com cliente» sobe 2px, como no Figma */
+@media (min-width: 901px) { .perc__bloco.perc__bloco { top: calc(50% + 10px); } .perc__bloco.perc__bloco:nth-child(4) { top: calc(50% + 8px); } }
 /* telemóvel: a forma e o texto dividem o ecrã quase ao meio. O texto é mais pequeno e desce até ao fundo;
    ao mudar de fase, desaparece na linha que o separa da forma (--corte, em percurso.js) e nunca passa por cima dela */
 @media (max-width: 900px) {

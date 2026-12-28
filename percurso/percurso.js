@@ -29,15 +29,18 @@ const ULTIMA = FASES.length - 1;
 const LADO = [1, -1, 1, -1, 1, -1]; // lado do objeto: 1 direita, -1 esquerda
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // Computador: em cada fase o centro da forma fica à altura do centro do texto, a meio do ecrã.
+// DESCE é o que cada forma desce a partir daí, como foi ajustado no Figma, fase a fase.
 // CENTRO é a altura do centro de cada forma, medida no ecrã, nas unidades da cena 3D.
-const CENTRO = [-0.569, -0.515, -0.421, -0.093, -0.14, 0.075];
+const CENTRO = [-0.547, -0.539, -0.39, -0.06, -0.145, 0.067];
+const DESCE = [0, 0.125, 0.09, 0.08, 0, 0.042]; // 0.125 são 18 px num ecrã com 924 px de altura
 const MEIA = 12 * Math.tan(Math.PI / 12); // meia altura visível da cena
 const alturaDe = (u, escala, H) => {
   const k = Math.min(Math.floor(u), ULTIMA - 1), f = u - k, s = f * f * (3 - 2 * f);
   const centro = CENTRO[k] + (CENTRO[k + 1] - CENTRO[k]) * s;
+  const desce = DESCE[k] + (DESCE[k + 1] - DESCE[k]) * s;
   // a meio da viagem a forma desce, e volta a subir com o texto que chega: encontram-se na mesma linha
   const mergulho = 0.8 * Math.sin(Math.PI * u) ** 2;
-  return (36 / (H / 2)) * MEIA - centro * escala - mergulho; // 36 px: o que a barra.css desce a tela
+  return (36 / (H / 2)) * MEIA - centro * escala - desce - mergulho; // 36 px: o que a barra.css desce a tela
 };
 const minimo = window.__nivel === 'minimo'; // sem aceleração gráfica: só os textos, sem 3D
 const reduzido = minimo || matchMedia('(prefers-reduced-motion: reduce)').matches;
