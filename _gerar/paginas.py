@@ -147,7 +147,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=9", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=80">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=81">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -158,8 +158,8 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}style.css?v=319">
-  <link rel="stylesheet" href="{r}paginas.css?v=171">{estilo}
+  <link rel="stylesheet" href="{r}style.css?v=321">
+  <link rel="stylesheet" href="{r}paginas.css?v=173">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=25">
   <link rel="stylesheet" href="{r}botoes.css?v=26">
 </head>
@@ -175,6 +175,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
 '''
     destino = RAIZ / (caminho if caminho.endswith(".html") else caminho + "index.html")
     destino.parent.mkdir(parents=True, exist_ok=True)
+    html = re.sub(r"(?<!\.)\.(\s*</h[1-3]>)", r"\1", html)  # títulos sem ponto final
     destino.write_text(etiquetas.aplicar(html), encoding="utf-8")
 
 
@@ -428,7 +429,7 @@ def incubadora(r):
     def trio(itens, cls):
         return f'<div class="{cls}">' + "".join(f"<article><h3>{t}</h3><p>{p}</p></article>" for t, p in itens) + "</div>"
     traz = [("Mentoria", "Alguém que faz as perguntas difíceis <br>antes de o mercado as fazer."), ("Engenharia", "Mãos técnicas ao seu lado para <br>construir e preparar o produto."), ("Acesso a clientes", "Ligação a quem tem o problema <br>e pode pôr a solução à prova.")]
-    valores = [("Rigor", "Uma intenção não é um resultado. Só falamos de resultados depois de os medir."), ("Proximidade", "Construímos e testamos junto de quem vive o problema."), ("Independência", "Usamos linguagem apartidária e publicamos os critérios de cada chamada, iguais para todas as equipas.")]
+    valores = [("Rigor", "Só falamos de resultados depois de os medir."), ("Proximidade", "Construímos e testamos junto de quem vive o problema."), ("Independência", "Usamos linguagem apartidária e publicamos os critérios de cada chamada, iguais para todas as equipas.")]
     perguntas = faq([("Preciso de ter uma empresa constituída?", "Depende da chamada. Consulte os critérios na ficha antes de se candidatar."),
                      ("A entrada é paga?", "Na incubação, não: a entrada é gratuita, sem cedência de capital. Para o Fast Track, consulte as condições na ficha da chamada."),
                      ("Posso candidatar-me fora de uma chamada?", "Não. As candidaturas são recebidas apenas dentro do período publicado."),
@@ -450,7 +451,7 @@ def incubadora(r):
             + onde(r, situacoes)
             + fases_html
             + painel(r, "As nossas prioridades, por&nbsp;ordem.", "", prioridades,
-                     "São objectivos,|não resultados.", "Quando houver medições, serão publicadas com período, medida e fonte.", (f"{r}impacto/", "Ver projectos e impacto"), etiqueta="Objectivos")
+                     "São objectivos|por medir", "Quando houver medições, serão publicadas com período, medida e fonte.", (f"{r}impacto/", "Ver projectos e impacto"), etiqueta="Objectivos")
             + pv("Primeiro a prova, <br>depois o crescimento.", "<p>Três valores orientam as nossas decisões, da selecção ao resultado.</p>", valores)
             + f'\n    <section id="perguntas" class="pg-sec pg-sec--claro"><div class="pg-sec__in"><div class="com-tag"><p class="eyebrow">Dúvidas</p><h2>Perguntas frequentes.</h2></div>{perguntas}</div></section>')
 
@@ -580,7 +581,7 @@ for c in CHAMADAS:
     via_slug = "fast-track" if c["via"] == "Fast Track" else "incubacao"
     pagina(f'oportunidades/{c["slug"]}/', c["nome"], c["objectivo"], lambda r, c=c, v=via_slug:
         f'<div {datas(c)}>'
-        + topo(r, f'Chamada · {c["via"]}', c["nome"], migalhas=[("oportunidades/", "Oportunidades")], aqui=c["nome"],
+        + topo(r, f'Chamada {"da" if c["via"] == "Incubação" else "do"} {c["via"]}', c["nome"], migalhas=[("oportunidades/", "Oportunidades")], aqui=c["nome"],
                extra=f'<span class="estado" data-estado-texto></span><dl class="factos"><div><dt>Abertura</dt><dd>{hora(c["abre_txt"])}</dd></div><div><dt>Prazo</dt><dd>{hora(c["fecha_txt"])}</dd></div></dl>')
         + sec(f'''<p class="aviso">Chamada fictícia, para demonstração.</p>
       <div class="ficha"><div class="ficha__corpo">
@@ -723,7 +724,7 @@ pagina("parcerias/propor/", "Propor colaboração", "Para empresas, PME e instit
 
 # ================= Impacto =================
 pagina("impacto/", "Projectos e impacto", "Saiba como a Incubadora TIS vai avaliar os pilotos e que resultados vai medir, e veja um exemplo fictício de projecto.", lambda r:
-    topo(r, "Projectos e impacto", "Provas, não promessas.", "Ainda não há casos autorizados para publicar. Até lá, mostramos como vamos distinguir uma promessa de um resultado.", foto="impacto")
+    topo(r, "Projectos e impacto", "Resultados com data e&nbsp;fonte", "Ainda não há casos autorizados para publicar. Até lá, explicamos como um piloto é medido e registado.", foto="impacto")
     + painel(r, "O que vamos medir, <br>e&nbsp;como.", "Cada indicador publicado terá período de referência, descrição da medida e fonte.",
           [("Problemas validados", "Quantos problemas foram confirmados por quem os vive, em cada período."),
                    ("Soluções testadas", "Que pilotos se realizaram e o que se testou em cada um."),
@@ -732,7 +733,7 @@ pagina("impacto/", "Projectos e impacto", "Saiba como a Incubadora TIS vai avali
           "", "", ("#avaliacao", "Ver como avaliamos um piloto"), "Resultados a acompanhar", "claro", "pr--medir pr--alinha", foto="pi-problema")
     + sec(cab("Como avaliamos um piloto.", etiqueta="Em três passos")
           + numeradas([("Acordar", "Antes de começar: o problema, o que se espera, o prazo e como medir."),
-                       ("Testar", "O cliente usa a solução no seu trabalho, não numa demonstração."),
+                       ("Testar", "O cliente usa a solução no seu trabalho do dia-a-dia."),
                        ("Registar", "O que aconteceu, com data e fonte. Publica-se apenas com autorização.")])
           + f'<div class="acoes"><a class="btn btn--blue" href="{r}parcerias/propor/?tipo=desafio">Propor um desafio</a>'
           f'<a class="btn btn--linha" href="{r}impacto/projecto-exemplo/">Ver um exemplo fictício de projecto</a></div>').replace('<section ', '<section id="avaliacao" ', 1),
