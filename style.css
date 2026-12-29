@@ -87,6 +87,10 @@ h1, h2, h3, p { margin: 0; }
 /* Hero do Figma ("IMITAR"): só um degradê azul a 40%, mais forte em baixo à esquerda (sem camada preta) */
 .hero__impact::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: calc(var(--shade, 0) * .4);
   background: linear-gradient(242deg, rgba(30,44,64,0) 3.8%, rgba(29,45,69,.634) 51.85%, #132546 57.56%, rgba(13,32,70,.917) 67.23%, #081c46 91.74%); }
+/* desfoque só atrás das informações, como na coluna aberta de «Onde está a sua solução hoje?» (.cl__veu, em paginas.css): nasce no canto de baixo à esquerda e desfaz-se antes das caras. Aparece com o degradê */
+.hero__impact::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--shade, 0); background: rgba(6,18,48,.55);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: var(--zona); mask: var(--zona); --zona: radial-gradient(72% 74% at 0 100%, #000 56%, transparent); }
+@media (max-width: 1000px) { .hero__impact::after { --zona: linear-gradient(transparent 34%, #000 62%); } }
 .hero__impact { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; overflow: hidden; padding: 24px 24px clamp(32px, 6.4vh, 72px) clamp(20px, 13.5vw, 260px); font-family: "Archivo", sans-serif; }
 .hero__impact > * { opacity: 0; will-change: opacity, transform, filter; }
 .hero__impact-title span { display: block; will-change: opacity, transform, filter; opacity: 0; }
@@ -556,6 +560,8 @@ html.a-voltar .pg-topo__in { opacity: 0; transition: opacity .2s ease; }
 .parado .hero__media { display: block; position: static; pointer-events: auto; }
 .parado .hero__media > canvas { display: none; }
 .parado .hero__impact { position: relative; visibility: visible; background: #081c46; }
+:is(.q-leve, .q-minimo) .hero__impact::after { -webkit-backdrop-filter: none; backdrop-filter: none; } /* nos computadores mais lentos fica só o escurecido */
+.parado .hero__impact::after { display: none; }
 .parado .hero__impact > *, .parado .hero__impact-title span { opacity: 1; }
 /* No modo mínimo as regras de "reduzir movimento" não se activam sozinhas: repetem-se aqui */
 .q-minimo .paths, .q-minimo .paths__inner { height: auto; }
