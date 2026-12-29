@@ -751,8 +751,16 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .prio summary:focus-visible { outline: 2px solid #308cff; outline-offset: 2px; }
 .prio__n { font-family: Outfit, sans-serif; font-weight: 500; font-size: 26px; line-height: 1.2; letter-spacing: -.37px; opacity: .8; } /* cor do texto a 80%, nunca azul */
 .pg-main .pg-sec .cond--prio.cond--prio h3 { margin: 0; font-family: Outfit, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.2; letter-spacing: -.37px; text-transform: uppercase; color: #0a1630; }
-.pg-main .cond--prio.cond--prio .prio p { margin: -8px 0 0; padding: 0 40px 36px 56px; font-size: 14px; line-height: 1.55; color: rgba(10,22,48,.7); text-wrap: pretty; }
-@media (prefers-reduced-motion: reduce) { .prio summary::after { transition: none; } }
+.pg-main .cond--prio.cond--prio .prio p { margin: 0; padding: 0 40px 36px 56px; font-size: 14px; line-height: 1.55; color: rgba(10,22,48,.7); text-wrap: pretty; }
+/* Abertura suave: a altura cresce e a descrição aparece aos poucos; a linha que fecha recolhe ao mesmo tempo. Num navegador sem ::details-content, abre logo */
+.prio { --abre: .55s cubic-bezier(.4, 0, .2, 1); }
+.prio__c { min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--abre); }
+.prio details[open] .prio__c { opacity: 1; }
+.prio details::details-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--abre), content-visibility .55s allow-discrete; }
+.prio details[open]::details-content { grid-template-rows: 1fr; }
+.prio :is(.prio__n, h3) { transition: color var(--abre), opacity var(--abre); }
+.prio summary::after { transition: transform var(--abre), background-color var(--abre); }
+@media (prefers-reduced-motion: reduce) { .prio :is(.prio__n, h3, .prio__c), .prio summary::after, .prio details::details-content { transition: none; } }
 .pg-main .cond--prio.cond--prio .cond__nota { margin: 40px 0 32px; text-wrap: balance; max-width: 34em; font-size: 16px; line-height: 1.5; color: rgba(10,22,48,.7); }
 .cond--prio.cond--prio .cond__foto { overflow: hidden; aspect-ratio: 4 / 3; background: #dfe8f6; }
 .cond--prio.cond--prio .cond__foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 84% 50%; }
@@ -766,9 +774,85 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   .pg-main .pg-sec .cond--prio.cond--prio h2 { font-size: clamp(30px, 2.8vw, 42px); }
 }
 @media (min-width: 1537px) and (max-width: 1799px) { .pg-main .pg-sec .cond--prio.cond--prio h2 { font-size: 45px; } }
-@media (min-width: 1001px) { .prio { min-height: calc(var(--n) * 97px + 73px); } } /* com tudo fechado, a fotografia mantém a altura */
+@media (min-width: 1001px) { .prio { min-height: calc(var(--n) * 97px + 81px); } } /* com tudo fechado, a fotografia mantém a altura */
 @media (min-width: 1537px) { .cond--prio.cond--prio { grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 72px; } }
-@media (max-width: 700px) { .prio summary { box-sizing: border-box; padding: 20px 0; } .pg-main .cond--prio .prio p { margin-top: 0; padding-right: 0; } }
+@media (max-width: 700px) { .prio summary { box-sizing: border-box; padding: 20px 0; } .pg-main .cond--prio .prio p { padding-right: 0; } }
 /* Linha aberta: número, título e seta no azul vibrante da paleta */
 .pg-main .pg-sec .cond--prio .prio details[open] :is(.prio__n, h3) { color: var(--blue); opacity: 1; }
 .prio details[open] summary::after { background: var(--blue); }
+/* A fotografia começa à altura das letras do título, não da etiqueta: 21px da etiqueta + 18px de espaço + a folga por cima das maiúsculas (--t é o corpo do título) */
+@media (min-width: 1001px) { .cond--prio { --t: clamp(30px, 2.8vw, 42px); } .cond--prio .cond__foto { margin-top: calc(39px + var(--t) * .277); } }
+@media (min-width: 1537px) { .cond--prio { --t: 45px; } }
+@media (min-width: 1800px) { .cond--prio { --t: 49px; } }
+
+/* «Onde está a sua solução hoje?» em colunas: quatro fotografias encostadas, de margem a margem. A escolhida alarga, descobre mais da sua fotografia e mostra a descrição e o botão (site.js). Tudo se move com a mesma duração e a mesma curva.
+   Em todas, a fotografia desfoca aos poucos na parte de baixo, por trás do texto. As fechadas têm sempre a mesma largura, por isso a que abre nunca foge de debaixo do rato. */
+.on--colunas { --mov: .9s cubic-bezier(.5, 0, .1, 1); container-type: inline-size; }
+.on--colunas .on__in { padding-block: 96px 48px; }
+.on--colunas .on__cab { padding-bottom: 0; border: 0; }
+.pg-main .on--colunas .on__cab h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.16; }
+.on--colunas .on__cab p br { display: none; }
+.cl { display: grid; margin: 0; padding: 0; list-style: none; transition: grid-template-columns var(--mov), grid-template-rows var(--mov); }
+.cl__item { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #0a1630; color: #fff; cursor: pointer; }
+.cl__foto, .cl__veu, :is(.cl__foto, .cl__veu)::before, :is(.cl__foto, .cl__veu)::after { position: absolute; inset: 0; }
+/* o desfoque fica só atrás do texto, em duas camadas para a passagem ser gradual. .cl__foto tem o da coluna fechada e .cl__veu o da aberta; ao abrir, um dá lugar ao outro.
+   Na aberta também se desfaz para a direita, para não tapar as pessoas */
+:is(.cl__foto, .cl__veu)::before, :is(.cl__foto, .cl__veu)::after { content: ""; z-index: 1; pointer-events: none; transition: opacity var(--mov); }
+.activa .cl__foto::before, .activa .cl__foto::after, .cl__item:not(.activa) .cl__veu::before, .cl__item:not(.activa) .cl__veu::after { opacity: 0; }
+.cl__foto::before { background: linear-gradient(rgba(6,18,48,.34) 55%, rgba(6,18,48,.72)); }
+.cl__foto::after { top: 68%; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask: linear-gradient(transparent, #000 55%); mask: linear-gradient(transparent, #000 55%); }
+.cl__veu::before { top: 58%; background: linear-gradient(90deg, rgba(6,18,48,.5), rgba(6,18,48,.12)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); -webkit-mask: linear-gradient(transparent, #000 70%); mask: linear-gradient(transparent, #000 70%); }
+.cl__veu::after { top: 48%; right: 28%; background: rgba(6,18,48,.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: radial-gradient(100% 100% at 0 100%, #000 58%, transparent); mask: radial-gradient(100% 100% at 0 100%, #000 58%, transparent); }
+/* sombra leve em cima, para as luzes do tecto não apagarem o número */
+.cl__item::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 140px; pointer-events: none; background: linear-gradient(rgba(6,18,48,.6), rgba(6,18,48,.42) 50%, transparent); }
+/* ponto da fotografia que fica ao centro da coluna: a cara quando fechada, o grupo quando aberta */
+@property --centro { syntax: "<number>"; inherits: false; initial-value: .6; }
+.cl__item img { --centro: var(--rosto); position: absolute; bottom: 0; left: clamp(100% - var(--larga), 50% - var(--centro) * var(--larga), 0px); width: var(--larga); max-width: none; height: auto; aspect-ratio: 2400 / 1340; transition: --centro var(--mov), bottom var(--mov); }
+.cl .activa img { --centro: var(--par); }
+.cl__n { position: absolute; z-index: 2; font-family: Outfit, sans-serif; font-weight: 500; font-size: 26px; line-height: 1.2; letter-spacing: -.37px; opacity: .8; transition: left var(--mov); }
+.cl__txt { position: absolute; z-index: 2; transition: left var(--mov), bottom var(--mov), transform var(--mov); }
+.pg-main .cl h3 { margin: 0; font-family: Outfit, sans-serif; font-weight: 600; font-size: clamp(20px, 5.6vw, 26px); line-height: 1.2; letter-spacing: -.37px; text-transform: uppercase; color: #fff; transition: font-size var(--mov); }
+/* a descrição e o botão abrem espaço por baixo do título, que sobe com eles */
+.cl__mais { display: grid; grid-template-rows: 0fr; opacity: 0; pointer-events: none; transition: grid-template-rows var(--mov), opacity .25s ease; }
+.cl__mais > div { min-height: 0; }
+.activa .cl__mais { grid-template-rows: 1fr; opacity: 1; pointer-events: auto; transition: grid-template-rows var(--mov), opacity .5s ease .25s; }
+.pg-main .cl__mais p { margin: 12px 0 22px; max-width: 460px; font-size: 14px; line-height: 1.6; color: #fff; text-wrap: balance; }
+.cl__mais .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (min-width: 1136px) {
+  .cl { --alto: clamp(480px, 68vh, 760px); --m: clamp(24px, 1.9vw, 36px); --dentro: clamp(40px, 3.4vw, 64px); grid-template-columns: 44.5fr 18.5fr 18.5fr 18.5fr; grid-template-rows: var(--alto); }
+  .cl[data-activa="2"] { grid-template-columns: 18.5fr 44.5fr 18.5fr 18.5fr; }
+  .cl[data-activa="3"] { grid-template-columns: 18.5fr 18.5fr 44.5fr 18.5fr; }
+  .cl[data-activa="4"] { grid-template-columns: 18.5fr 18.5fr 18.5fr 44.5fr; }
+  .cl__item { --larga: max(46cqw, var(--alto) * var(--zoom, 2.04)); }
+  .cl__item + .cl__item { box-shadow: -1px 0 0 rgba(255,255,255,.3); }
+  .cl__n { top: 40px; left: var(--m); }
+  .activa .cl__n { left: var(--dentro); }
+  .cl__txt { bottom: 40px; left: var(--m); width: calc(44.5cqw - 2 * var(--dentro)); }
+  .activa .cl__txt { left: var(--dentro); }
+  /* fechado ou aberto, o título parte sempre nos mesmos sítios: em duas linhas no máximo, sem atravessar a fotografia */
+  .pg-main .cl h3 { max-width: 12.4em; font-size: clamp(15px, 1.28vw, 26px); }
+  .pg-main .cl .activa h3 { font-size: 26px; }
+}
+@media (max-width: 1135px) {
+  .on--colunas .on__in { padding-block: 64px 40px; }
+  .cl { --m: 24px; --linha: 104px; --alta: 500px; grid-template-rows: var(--alta) var(--linha) var(--linha) var(--linha); }
+  .cl[data-activa="2"] { grid-template-rows: var(--linha) var(--alta) var(--linha) var(--linha); }
+  .cl[data-activa="3"] { grid-template-rows: var(--linha) var(--linha) var(--alta) var(--linha); }
+  .cl[data-activa="4"] { grid-template-rows: var(--linha) var(--linha) var(--linha) var(--alta); }
+  .cl__item { --larga: max(100cqw, var(--alta) * var(--zoom, 2)); }
+  .cl .activa img { --centro: var(--par-t, var(--par)); }
+  .cl__item + .cl__item { box-shadow: 0 -1px 0 rgba(255,255,255,.3); }
+  .cl__n { top: 0; left: var(--m); height: var(--linha); display: grid; align-items: center; }
+  /* fechada: título ao lado do número, por isso o desfoque cobre a linha toda; aberta: título em baixo, com o texto */
+  .cl__txt { bottom: calc(var(--linha) / 2); left: calc(var(--m) + 52px); right: var(--m); transform: translateY(50%); }
+  .activa .cl__txt { bottom: 36px; left: var(--m); transform: none; }
+  .cl__mais { width: calc(100cqw - 2 * var(--m)); }
+  .cl__item:not(.activa) img { bottom: calc((var(--linha) - var(--alta)) * .42); }
+  .cl__item::before { transition: opacity var(--mov); }
+  .cl__item:not(.activa)::before { opacity: 0; }
+  .cl__foto::before { background: rgba(6,18,48,.5); }
+  .cl__foto::after { top: 0; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask: none; mask: none; }
+  .cl__veu::after { right: 0; -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
+}
+@media (max-width: 520px) { .cl__mais p br { display: none; } .pg-main .cl__mais p { text-wrap: pretty; } }
+@media (prefers-reduced-motion: reduce) { .cl, .cl *, .cl *::before, .cl *::after { transition: none !important; } }

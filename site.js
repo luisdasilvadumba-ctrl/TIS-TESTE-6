@@ -252,6 +252,44 @@
   });
 })();
 
+/* «Onde está a sua solução hoje?» em colunas: a escolhida (rato, toque ou teclado) alarga e mostra o texto; a anterior fecha. O movimento é todo do CSS. */
+(() => {
+  const lista = document.querySelector('.cl');
+  if (!lista) return;
+  const itens = [...lista.children];
+  // as fotografias carregam todas quando a secção se aproxima
+  const perto = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    lista.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+    perto.disconnect();
+  }, { rootMargin: '900px' });
+  perto.observe(lista);
+  const abre = (el) => {
+    const antes = lista.querySelector('.activa');
+    if (antes === el) return;
+    antes?.classList.remove('activa');
+    el.classList.add('activa');
+    lista.dataset.activa = itens.indexOf(el) + 1;
+  };
+  // só conta o rato que se mexeu: parado, não abre nada quando a página desliza por baixo dele
+  let onde = '';
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const agora = `${e.screenX},${e.screenY}`, mexeu = onde && onde !== agora;
+    onde = agora;
+    const el = mexeu && e.target.closest?.('.cl__item');
+    if (el) abre(el);
+  }, { passive: true });
+  itens.forEach((el) => {
+    el.addEventListener('focusin', () => abre(el));
+    // toque: abre a coluna; com o rato, que já a abriu ao passar, o clique segue a ligação do botão
+    el.addEventListener('click', (e) => {
+      if (!el.classList.contains('activa')) abre(el);
+      else if (e.pointerType === 'mouse' && !e.target.closest('a')) el.querySelector('a').click();
+    });
+  });
+})();
+
 /* «Onde está…» em linha: a parte azul da linha chega sempre a 52% da altura do ecrã; cada número acende quando ela lhe toca. */
 (() => {
   const lista = document.querySelector('.ln');
