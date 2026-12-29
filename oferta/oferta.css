@@ -94,3 +94,25 @@
 #para-quem:not(.of--lado) .of__cab .of__texto { max-width: 640px; margin-top: 24px; }
 #para-quem:not(.of--lado) .of__cab .of__texto p:first-child { margin-top: 0; }
 .etapas-percurso span:not(.btn *) { display: block; margin-bottom: 14px; }
+
+/* Programas, «Para onde quer ir agora?»: a mesma organização, sem objecto 3D. Cada linha é uma ligação, com a seta à direita */
+.pg-main .of--ir .of__linha { grid-template-columns: 48px 400px minmax(0, 1fr) 28px; color: var(--of-tinta); text-decoration: none; cursor: pointer; }
+.of--ir .of__n { opacity: .8; }
+.of--ir .of__linha h3 { white-space: nowrap; }
+.of--ir .of__linha p { max-width: 400px; color: rgba(10,22,48,.7); }
+.of--ir .of__linha .ico { align-self: center; justify-self: end; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+@media (hover: hover) { .pg-main .of--ir .of__linha:hover :is(.of__n, h3, .ico) { color: #308cff; opacity: 1; } }
+.pg-main .of--ir .of__linha:focus-visible :is(.of__n, h3, .ico) { color: #308cff; opacity: 1; }
+@media (max-width: 1280px) { .pg-main .of--ir .of__linha { grid-template-columns: 48px 320px minmax(0, 1fr) 28px; } }
+@media (max-width: 900px) {
+  .pg-main .of--ir .of__linha { grid-template-columns: 40px minmax(0, 1fr) 28px; }
+  .of--ir .of__linha h3 { white-space: normal; }
+  .of--ir .of__linha .ico { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 560px) { .of--ir .of__linha { min-height: 0; padding-block: 24px; grid-template-rows: auto auto; } .of--ir .of__linha p { max-width: none; } }
+@media (min-width: 901px) {
+  .pg-main .of--ir .of__cab.of__cab { grid-template-columns: minmax(0, 1fr); }
+  .pg-main .of--ir .of__linha { align-items: center; }
+  .pg-main .of--ir .of__linha :is(h3, p) { margin-top: 0; }
+}
+@media (min-width: 360px) and (max-width: 560px) { .pg-main .of--ir .of__linha { grid-template-columns: 32px minmax(0, 1fr) 24px; column-gap: 8px; } .of--ir .of__linha h3 { font-size: 1.125rem !important; } .of--ir .of__linha .ico { width: 24px; height: 24px; } }
