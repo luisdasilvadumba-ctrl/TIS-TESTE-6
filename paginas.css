@@ -792,6 +792,20 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .on--colunas .on__cab { padding-bottom: 0; border: 0; }
 .pg-main .on--colunas .on__cab h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.16; }
 .on--colunas .on__cab p br { display: none; }
+/* «Formas de colaborar»: título e descrição com as medidas de «A missão e o papel da TIS» (etiqueta em cima; título numa linha; descrição de 509px à direita, à altura do título) */
+.pg-main #formas .on__cab h2 { line-height: 1.15; }
+.pg-main #formas .on__cab h2 br { display: none; }
+.pg-main #formas .on__cab p:not(.eyebrow) { max-width: 509px; margin: 0; font-size: 16px; line-height: 1.5; color: rgba(10,22,48,.7); text-wrap: pretty; }
+.pg-main #formas .on__cab .on__extra.on__extra { margin-top: 4px; }
+@media (min-width: 901px) {
+  #formas .on__cab { grid-template-columns: minmax(0, 1fr) minmax(0, 509px); gap: 0 64px; align-items: start; }
+  #formas .on__cab .com-tag { display: contents; }
+  #formas .on__cab .eyebrow { grid-column: 1 / -1; }
+  #formas .on__cab > div:last-child { grid-column: 2; margin-top: 3.5px; }
+  .pg-main #formas .on__cab p br { display: inline; }
+  .pg-main #formas .on__in { padding-bottom: 64px; }
+}
+@media (min-width: 1800px) { .pg-main #formas .on__cab h2 { font-size: 56px; } }
 .cl { display: grid; margin: 0; padding: 0; list-style: none; transition: grid-template-columns var(--mov), grid-template-rows var(--mov); }
 .cl__item { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #0a1630; color: #fff; cursor: pointer; }
 .cl__foto, .cl__veu, :is(.cl__foto, .cl__veu)::before, :is(.cl__foto, .cl__veu)::after { position: absolute; inset: 0; }
@@ -799,7 +813,7 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
    Na aberta também se desfaz para a direita, para não tapar as pessoas */
 :is(.cl__foto, .cl__veu)::before, :is(.cl__foto, .cl__veu)::after { content: ""; z-index: 1; pointer-events: none; transition: opacity var(--mov); }
 .activa .cl__foto::before, .activa .cl__foto::after, .cl__item:not(.activa) .cl__veu::before, .cl__item:not(.activa) .cl__veu::after { opacity: 0; }
-.cl__foto::before { background: linear-gradient(rgba(6,18,48,.34) 55%, rgba(6,18,48,.72)); }
+.cl__foto::before { background: linear-gradient(rgba(6,18,48,.5) 55%, rgba(6,18,48,.8)); }
 .cl__foto::after { top: 68%; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask: linear-gradient(transparent, #000 55%); mask: linear-gradient(transparent, #000 55%); }
 .cl__veu::before { top: 58%; background: linear-gradient(90deg, rgba(6,18,48,.5), rgba(6,18,48,.12)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); -webkit-mask: linear-gradient(transparent, #000 70%); mask: linear-gradient(transparent, #000 70%); }
 .cl__veu::after { top: 48%; right: 28%; background: rgba(6,18,48,.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: radial-gradient(100% 100% at 0 100%, #000 58%, transparent); mask: radial-gradient(100% 100% at 0 100%, #000 58%, transparent); }
@@ -850,7 +864,7 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
   .cl__item:not(.activa) img { bottom: calc((var(--linha) - var(--alta)) * .42); }
   .cl__item::before { transition: opacity var(--mov); }
   .cl__item:not(.activa)::before { opacity: 0; }
-  .cl__foto::before { background: rgba(6,18,48,.5); }
+  .cl__foto::before { background: rgba(6,18,48,.62); }
   .cl__foto::after { top: 0; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask: none; mask: none; }
   .cl__veu::after { right: 0; -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
 }

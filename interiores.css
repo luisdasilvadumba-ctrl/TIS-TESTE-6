@@ -213,7 +213,7 @@
 
 /* ---------- Empresas e parceiros: as quatro portas ---------- */
 .int .pg-main .on__in { max-width: var(--largura); }
-.int .pg-main .on:not(.on--linha) .on__in { padding-block: var(--passo); }
+.int .pg-main .on:not(.on--linha, .on--colunas) .on__in { padding-block: var(--passo); }
 .int .pg-main .on--linha .on__cab h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.16; }
 .int .pg-main .on--linha .on__cab .on__extra { font-size: 16px; color: var(--suave); }
 
