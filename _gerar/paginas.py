@@ -144,7 +144,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     interior = classe != "ip"  # todas menos a Incubadora: interiores.css leva-lhes o mesmo desenho
     # scroll suave como na Incubadora, menos onde há formulários (prenderia o scroll das caixas de texto)
     suave = ("assets/vendor/lenis.min.js",) if interior and not scripts else ()
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=57", "botoes.js?v=9", *scripts, *(("interiores.js?v=1",) if interior else ())))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=58", "botoes.js?v=9", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}interiores.css?v=81">''' if interior else "")
@@ -159,7 +159,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=321">
-  <link rel="stylesheet" href="{r}paginas.css?v=181">{estilo}
+  <link rel="stylesheet" href="{r}paginas.css?v=184">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=25">
   <link rel="stylesheet" href="{r}botoes.css?v=26">
 </head>
@@ -274,7 +274,7 @@ def abre_foto(etiqueta, titulo, itens, nota, botao, foto, alt, foco="", tom=""):
     """A organização de «Condições» dos programas: tudo à esquerda, fotografia à direita e o botão principal.
     Os pontos são linhas que abrem e fecham (uma de cada vez, a primeira já aberta), como nas perguntas frequentes.
     Usada em «As nossas prioridades» (Incubadora) e «O que vamos medir» (Projectos e impacto)."""
-    linhas = "".join(f'<details name="abre"{" open" if n == 1 else ""}><summary><span class="prio__n" aria-hidden="true">{n:02d}</span><h3>{a}</h3></summary><p>{b}</p></details>' for n, (a, b) in enumerate(itens, 1))
+    linhas = "".join(f'<details name="abre"{" open" if n == 1 else ""}><summary><span class="prio__n" aria-hidden="true">{n:02d}</span><h3>{a}</h3></summary><div class="prio__c"><p>{b}</p></div></details>' for n, (a, b) in enumerate(itens, 1))
     estilo = f' style="object-position:{foco}"' if foco else ""
     return sec(f'<div class="cond cond--prio"><div class="cond__texto"><p class="eyebrow">{etiqueta}</p><h2>{titulo}</h2>'
                f'<div class="prio" style="--n:{len(itens)}">{linhas}</div><p class="cond__nota">{nota}</p>'
@@ -426,22 +426,24 @@ def oferta(r, itens):
 
 
 def onde(r, situacoes):
-    """«Onde está a sua solução hoje?»: título parado à esquerda; à direita, quatro situações numa linha vertical que o scroll pinta (site.js)."""
-    fotos = [("fotos/onde-ideia.jpg?v=2", "50% 50%"), ("fotos/onde-prototipo.jpg?v=2", "50% 50%"), ("fotos/onde-produto.jpg?v=2", "50% 50%"), ("fotos/onde-organizacao.jpg?v=2", "50% 50%")]
-    itens = "".join(f'<li class="ln__item"><span class="ln__n" aria-hidden="true">0{n}</span>'
-                    f'<a href="{u}"><span class="ln__foto"><img src="{r}assets/{f}" alt="" style="object-position:{foco}" loading="lazy"></span>'
-                    f'<h3>{t}</h3><p>{p}</p><span class="ln__ir caixa"><span class="roll"><span>{l}</span></span>{SETA}</span></a></li>'
-                    for n, ((t, p, u, l), (f, foco)) in enumerate(zip(situacoes, fotos), 1))
-    return ('\n    <section id="onde" class="on on--linha"><div class="on__in"><div class="on__cab"><div class="com-tag"><p class="eyebrow">Por onde começar</p><h2>Onde está a <br>sua solução hoje?</h2></div>'
-            '<p>Escolha a frase que podia <br>ser sua. Levamo-lo directamente ao passo certo.</p></div>'
-            f'<ol class="ln">{itens}</ol></div></section>')
+    """«Onde está a sua solução hoje?»: quatro colunas de margem a margem, cada uma com a sua fotografia. A escolhida alarga e mostra o texto (site.js).
+    Abaixo de 1136px passam a linhas, que abrem com um toque. Em cada foto, o primeiro número é onde está o rosto principal (fechada); o segundo, o centro do grupo (aberta).
+    A do produto tem quatro pessoas: fica mais afastada (--zoom) e, em linhas, centra-se nas duas da direita (--par-t). A da organização, em linhas, centra-se em quem está à mesa."""
+    fotos = [("onde-ideia", .55, .66), ("onde-prototipo", .74, .75), ("onde-produto", .78, ".54;--par-t:.78;--zoom:1.8"), ("onde-organizacao", .57, ".7;--par-t:.58")]
+    itens = "".join(f'<li class="cl__item{" activa" if n == 1 else ""}" style="--rosto:{a};--par:{b}"><span class="cl__foto"><img src="{r}assets/fotos/{f}.jpg?v=6" alt="" loading="lazy"></span><span class="cl__veu"></span>'
+                    f'<span class="cl__n" aria-hidden="true">0{n}</span><div class="cl__txt"><h3>{t}</h3>'
+                    f'<div class="cl__mais"><div><p>{p}</p><a class="btn btn--blue" href="{u}">{l}</a></div></div></div></li>'
+                    for n, ((t, p, u, l), (f, a, b)) in enumerate(zip(situacoes, fotos), 1))
+    return ('\n    <section id="onde" class="on on--colunas"><div class="on__in"><div class="on__cab"><div class="com-tag"><p class="eyebrow">Por onde começar</p><h2>Onde está a <br>sua solução hoje?</h2></div>'
+            '<p>Escolha a frase que podia <br>ser sua. Levamo-lo directamente ao passo certo.</p></div></div>'
+            f'<ol class="cl" role="list" data-activa="1">{itens}</ol></section>')
 
 
 def incubadora(r):
-    situacoes = [("Tenho uma ideia", "Ainda sem código? Óptimo. Comece por saber quem sofre com o problema.", "#descoberta", "Plantar a ideia"),
-                 ("Tenho um protótipo", "Confirme que o problema existe e que o seu produto o resolve, com o apoio da incubação.", f"{r}programas/incubacao/", "Conhecer a incubação"),
-                 ("Tenho um produto demonstrável", "O Fast Track pressupõe produto demonstrável e desafio de cliente. Veja as condições.", f"{r}programas/fast-track/", "Conhecer o Fast Track"),
-                 ("Sou uma organização com um problema", "Não precisa de startup. Traga o problema e procuramos quem o resolva.", f"{r}parcerias/propor/?tipo=desafio", "Propor um desafio")]
+    situacoes = [("Tenho uma ideia", "Ainda sem código? Óptimo. Comece por saber <br>quem sofre com o problema.", "#descoberta", "Plantar a ideia"),
+                 ("Tenho um protótipo", "Confirme que o problema existe e que o seu produto o resolve, <br>com o apoio da incubação.", f"{r}programas/incubacao/", "Conhecer a incubação"),
+                 ("Tenho um produto demonstrável", "O Fast Track pressupõe produto demonstrável e desafio <br>de cliente. Veja as condições.", f"{r}programas/fast-track/", "Conhecer o Fast Track"),
+                 ("Sou uma organização com um problema", "Não precisa de startup. Traga o problema <br>e procuramos quem o resolva.", f"{r}parcerias/propor/?tipo=desafio", "Propor um desafio")]
     fases_html = percurso_fases(r)
     def trio(itens, cls):
         return f'<div class="{cls}">' + "".join(f"<article><h3>{t}</h3><p>{p}</p></article>" for t, p in itens) + "</div>"
