@@ -159,7 +159,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=321">
-  <link rel="stylesheet" href="{r}paginas.css?v=173">{estilo}
+  <link rel="stylesheet" href="{r}paginas.css?v=181">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=25">
   <link rel="stylesheet" href="{r}botoes.css?v=26">
 </head>
@@ -221,9 +221,15 @@ def numeradas(itens):
     return '<ol class="i-num">' + "".join(f'<li><span class="i-num__n" aria-hidden="true">{n:02d}</span><h3>{a}</h3><p>{b}</p></li>' for n, (a, b) in enumerate(itens, 1)) + "</ol>"
 
 
-def atalhos(itens):
-    """Ligações em linhas, com a barra azul e a seta (como na lista de «Onde está a sua solução»)."""
-    return '<ul class="i-atalhos">' + "".join(f'<li><a href="{u}"><h3>{a}</h3><p>{b}</p>{SETA}</a></li>' for a, b, u in itens) + "</ul>"
+OF_ESTILOS = ('<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">'
+              '<link rel="stylesheet" href="{r}oferta/oferta.css?v=32">')
+
+
+def atalhos(r, titulo, etiqueta, itens):
+    """Secção de ligações com a organização de «A missão e o papel da TIS» (números, tamanhos e espaços), sem o objecto 3D. Cada linha é uma ligação."""
+    lis = "".join(f'<li><a class="of__linha" href="{u}"><span class="of__n" aria-hidden="true">{n:02d}</span><h3>{a}</h3><p>{b}</p>{SETA}</a></li>' for n, (a, b, u) in enumerate(itens, 1))
+    return (OF_ESTILOS.format(r=r) + f'\n    <section class="of of--papel of--ir"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">{etiqueta}</p><h2>{titulo}</h2></div></div>'
+            f'<ol class="of__lista" role="list">{lis}</ol></div></section>')
 
 
 def painel(r, titulo, texto, itens, frase, sobre, botao, etiqueta="", tom="", classe="", foto=""):
@@ -262,6 +268,18 @@ def seta(url, texto):
 def blocos(itens):
     """Blocos lado a lado, separados por um fio tracejado: número, título e texto (como em «Os três programas, lado a lado»)."""
     return '<div class="vias vias--duas">' + "".join(f'<article class="via"><span class="via__n" aria-hidden="true">{n:02d}</span><header><h3>{a}</h3><p>{b}</p></header></article>' for n, (a, b) in enumerate(itens, 1)) + "</div>"
+
+
+def abre_foto(etiqueta, titulo, itens, nota, botao, foto, alt, foco="", tom=""):
+    """A organização de «Condições» dos programas: tudo à esquerda, fotografia à direita e o botão principal.
+    Os pontos são linhas que abrem e fecham (uma de cada vez, a primeira já aberta), como nas perguntas frequentes.
+    Usada em «As nossas prioridades» (Incubadora) e «O que vamos medir» (Projectos e impacto)."""
+    linhas = "".join(f'<details name="abre"{" open" if n == 1 else ""}><summary><span class="prio__n" aria-hidden="true">{n:02d}</span><h3>{a}</h3></summary><p>{b}</p></details>' for n, (a, b) in enumerate(itens, 1))
+    estilo = f' style="object-position:{foco}"' if foco else ""
+    return sec(f'<div class="cond cond--prio"><div class="cond__texto"><p class="eyebrow">{etiqueta}</p><h2>{titulo}</h2>'
+               f'<div class="prio" style="--n:{len(itens)}">{linhas}</div><p class="cond__nota">{nota}</p>'
+               f'<a class="btn btn--blue" href="{botao[0]}">{botao[1]}</a></div>'
+               f'<div class="cond__foto"><img src="{foto}" alt="{alt}"{estilo} loading="lazy"></div></div>', tom)
 
 
 def lista(itens):
@@ -377,8 +395,7 @@ def of_linhas(itens):
 
 def missao(r, titulo, texto, itens):
     """«A missão e o papel da TIS»: a mesma organização de «O que a TIS põe na mesa», com outros objectos 3D. Traz a folha de estilos das duas."""
-    return (f'\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">'
-            f'<link rel="stylesheet" href="{r}oferta/oferta.css?v=31">'
+    return ("\n    " + OF_ESTILOS.format(r=r) +
             f'\n    <section id="missao" class="of of--papel"><div class="of__in"><div class="of__cab"><div class="com-tag"><p class="eyebrow">Quem somos</p><h2>{titulo}</h2></div><p>{texto}</p></div>'
             f'<ol class="of__lista">{of_linhas(itens)}<li class="of__objecto" data-formas="missao" aria-hidden="true"><canvas></canvas></li></ol></div></section>')
 
@@ -450,8 +467,9 @@ def incubadora(r):
             + oferta(r, traz)
             + onde(r, situacoes)
             + fases_html
-            + painel(r, "As nossas prioridades, por&nbsp;ordem.", "", prioridades,
-                     "São objectivos|por medir", "Quando houver medições, serão publicadas com período, medida e fonte.", (f"{r}impacto/", "Ver projectos e impacto"), etiqueta="Objectivos")
+            + abre_foto("Objectivos", "As nossas prioridades, por&nbsp;ordem.", prioridades,
+                        "São objectivos por medir. Quando houver medições, serão publicadas com período, medida e fonte.",
+                        (f"{r}impacto/", "Ver projectos e impacto"), f"{r}assets/fotos/inc-prioridades.jpg", "Duas pessoas a conversar diante de um ecrã com um gráfico de barras")
             + pv("Primeiro a prova, <br>depois o crescimento.", "<p>Três valores orientam as nossas decisões, da selecção ao resultado.</p>", valores)
             + f'\n    <section id="perguntas" class="pg-sec pg-sec--claro"><div class="pg-sec__in"><div class="com-tag"><p class="eyebrow">Dúvidas</p><h2>Perguntas frequentes.</h2></div>{perguntas}</div></section>')
 
@@ -479,11 +497,10 @@ def programas_pagina(r):
               '<div class="fase__texto"><p class="fase__passo eyebrow">Por convite ou selecção</p><h2>Studio: produtos novos, criados em conjunto.</h2>'
               '<p class="fase__lead">A TIS e uma equipa escolhida criam um produto novo. Não há candidaturas abertas: a participação é por convite ou selecção.</p>'
               f'<a class="fase__cta" href="{r}contactos/?assunto=studio">Perguntar pelo Studio</a></div></div></div></section>')
-    pontes = ('<section class="pg-sec pg-sec--claro"><div class="pg-sec__in">' + cab("Para onde quer ir agora?", etiqueta="Continuar")
-              + atalhos([("Ver o percurso inteiro", "Da semente à floresta, fase a fase.", f"{r}incubadora/#percurso"),
+    pontes = atalhos(r, "Para onde quer ir agora?", "Continuar",
+                     [("Ver o percurso inteiro", "Da semente à floresta, fase a fase.", f"{r}incubadora/#percurso"),
                          ("Ver as chamadas", "Só se recebem candidaturas com uma chamada aberta.", f"{r}oportunidades/"),
                          ("Propor um desafio", "Tem uma organização, não uma startup? Traga o problema e procuramos quem o resolva.", f"{r}parcerias/propor/?tipo=desafio")])
-              + '</div></section>')
     return (topo(r, "Programas", "Que programa serve a sua fase?", "Compare a entrada, o apoio e as condições, e escolha pela fase em que a sua solução está.", foto="programas")
             + "\n    " + comp + "\n    " + studio + "\n    " + pontes)
 
@@ -725,12 +742,13 @@ pagina("parcerias/propor/", "Propor colaboração", "Para empresas, PME e instit
 # ================= Impacto =================
 pagina("impacto/", "Projectos e impacto", "Saiba como a Incubadora TIS vai avaliar os pilotos e que resultados vai medir, e veja um exemplo fictício de projecto.", lambda r:
     topo(r, "Projectos e impacto", "Resultados com data e&nbsp;fonte", "Ainda não há casos autorizados para publicar. Até lá, explicamos como um piloto é medido e registado.", foto="impacto")
-    + painel(r, "O que vamos medir, <br>e&nbsp;como.", "Cada indicador publicado terá período de referência, descrição da medida e fonte.",
+    + abre_foto("Resultados a acompanhar", "O que vamos medir, <br>e&nbsp;como.",
           [("Problemas validados", "Quantos problemas foram confirmados por quem os vive, em cada período."),
                    ("Soluções testadas", "Que pilotos se realizaram e o que se testou em cada um."),
                    ("Capacidade desenvolvida", "Quantas pessoas participaram na mentoria e no trabalho de engenharia."),
                    ("Ligações activadas", "Quantas apresentações entre equipas e organizações deram origem a trabalho conjunto.")],
-          "", "", ("#avaliacao", "Ver como avaliamos um piloto"), "Resultados a acompanhar", "claro", "pr--medir pr--alinha", foto="pi-problema")
+          "Cada indicador publicado terá período de referência, descrição da medida e fonte.", ("#avaliacao", "Ver como avaliamos um piloto"),
+          f"{r}assets/fotos/pi-problema.jpg", "Duas pessoas diante de uma máquina industrial, uma delas com um tablet na mão", tom="claro")
     + sec(cab("Como avaliamos um piloto.", etiqueta="Em três passos")
           + numeradas([("Acordar", "Antes de começar: o problema, o que se espera, o prazo e como medir."),
                        ("Testar", "O cliente usa a solução no seu trabalho do dia-a-dia."),
