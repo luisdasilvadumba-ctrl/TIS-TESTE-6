@@ -147,7 +147,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
     extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in (*suave, "site.js?v=58", "botoes.js?v=9", *scripts, *(("interiores.js?v=1",) if interior else ())))
     estilo = (f'''
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{r}interiores.css?v=81">''' if interior else "")
+  <link rel="stylesheet" href="{r}interiores.css?v=82">''' if interior else "")
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -159,7 +159,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=321">
-  <link rel="stylesheet" href="{r}paginas.css?v=184">{estilo}
+  <link rel="stylesheet" href="{r}paginas.css?v=187">{estilo}
   <link rel="stylesheet" href="{r}barra.css?v=25">
   <link rel="stylesheet" href="{r}botoes.css?v=26">
 </head>
@@ -273,7 +273,7 @@ def blocos(itens):
 def abre_foto(etiqueta, titulo, itens, nota, botao, foto, alt, foco="", tom=""):
     """A organização de «Condições» dos programas: tudo à esquerda, fotografia à direita e o botão principal.
     Os pontos são linhas que abrem e fecham (uma de cada vez, a primeira já aberta), como nas perguntas frequentes.
-    Usada em «As nossas prioridades» (Incubadora) e «O que vamos medir» (Projectos e impacto)."""
+    Usada em «As nossas prioridades» (Incubadora), «O que vamos medir» (Projectos e impacto) e «Como acolher equipas no seu espaço» (Empresas e parceiros)."""
     linhas = "".join(f'<details name="abre"{" open" if n == 1 else ""}><summary><span class="prio__n" aria-hidden="true">{n:02d}</span><h3>{a}</h3></summary><div class="prio__c"><p>{b}</p></div></details>' for n, (a, b) in enumerate(itens, 1))
     estilo = f' style="object-position:{foco}"' if foco else ""
     return sec(f'<div class="cond cond--prio"><div class="cond__texto"><p class="eyebrow">{etiqueta}</p><h2>{titulo}</h2>'
@@ -425,18 +425,23 @@ def oferta(r, itens):
             f'<script type="module" src="{r}oferta/oferta.js?v=16"></script>')
 
 
-def onde(r, situacoes):
-    """«Onde está a sua solução hoje?»: quatro colunas de margem a margem, cada uma com a sua fotografia. A escolhida alarga e mostra o texto (site.js).
+def colunas(r, itens, fotos):
+    """Quatro colunas de margem a margem, cada uma com a sua fotografia. A escolhida alarga e mostra o texto (site.js).
     Abaixo de 1136px passam a linhas, que abrem com um toque. Em cada foto, o primeiro número é onde está o rosto principal (fechada); o segundo, o centro do grupo (aberta).
-    A do produto tem quatro pessoas: fica mais afastada (--zoom) e, em linhas, centra-se nas duas da direita (--par-t). A da organização, em linhas, centra-se em quem está à mesa."""
-    fotos = [("onde-ideia", .55, .66), ("onde-prototipo", .74, .75), ("onde-produto", .78, ".54;--par-t:.78;--zoom:1.8"), ("onde-organizacao", .57, ".7;--par-t:.58")]
-    itens = "".join(f'<li class="cl__item{" activa" if n == 1 else ""}" style="--rosto:{a};--par:{b}"><span class="cl__foto"><img src="{r}assets/fotos/{f}.jpg?v=6" alt="" loading="lazy"></span><span class="cl__veu"></span>'
-                    f'<span class="cl__n" aria-hidden="true">0{n}</span><div class="cl__txt"><h3>{t}</h3>'
-                    f'<div class="cl__mais"><div><p>{p}</p><a class="btn btn--blue" href="{u}">{l}</a></div></div></div></li>'
-                    for n, ((t, p, u, l), (f, a, b)) in enumerate(zip(situacoes, fotos), 1))
+    --zoom afasta a fotografia; --par-t é o centro da aberta quando está em linhas."""
+    lis = "".join(f'<li class="cl__item{" activa" if n == 1 else ""}" style="--rosto:{a};--par:{b}"><span class="cl__foto"><img src="{r}assets/fotos/{f}" alt="" loading="lazy"></span><span class="cl__veu"></span>'
+                  f'<span class="cl__n" aria-hidden="true">0{n}</span><div class="cl__txt"><h3>{t}</h3>'
+                  f'<div class="cl__mais"><div><p>{p}</p><a class="btn btn--blue" href="{u}">{l}</a></div></div></div></li>'
+                  for n, ((t, p, u, l), (f, a, b)) in enumerate(zip(itens, fotos), 1))
+    return f'<ol class="cl" role="list" data-activa="1">{lis}</ol>'
+
+
+def onde(r, situacoes):
+    """«Onde está a sua solução hoje?». A do produto tem quatro pessoas: fica mais afastada e, em linhas, centra-se nas duas da direita. A da organização, em linhas, centra-se em quem está à mesa."""
+    fotos = [("onde-ideia.jpg?v=6", .55, .66), ("onde-prototipo.jpg?v=6", .74, .75), ("onde-produto.jpg?v=6", .78, ".54;--par-t:.78;--zoom:1.8"), ("onde-organizacao.jpg?v=6", .57, ".7;--par-t:.58")]
     return ('\n    <section id="onde" class="on on--colunas"><div class="on__in"><div class="on__cab"><div class="com-tag"><p class="eyebrow">Por onde começar</p><h2>Onde está a <br>sua solução hoje?</h2></div>'
             '<p>Escolha a frase que podia <br>ser sua. Levamo-lo directamente ao passo certo.</p></div></div>'
-            f'<ol class="cl" role="list" data-activa="1">{itens}</ol></section>')
+            f'{colunas(r, situacoes, fotos)}</section>')
 
 
 def incubadora(r):
@@ -688,32 +693,30 @@ for c in CHAMADAS:
         + '</div>', activo="oportunidades/", scripts=["formularios.js?v=6"])
 
 # ================= Empresas e parceiros =================
-DISTINGUE = "Quer testar uma solução num piloto? Escolha «Propor um desafio». É uma PME à procura de quem lhe faça uma? Escolha «Solução digital para PME»."
+DISTINGUE = "Quer testar uma solução num piloto? Escolha «Propor um desafio». <br>É uma PME à procura de quem lhe faça uma? Escolha «Solução digital para PME»."
 
 
 def portas(r):
-    """As quatro formas de colaborar: título parado à esquerda e, à direita, a linha vertical que o scroll pinta (como em onde())."""
-    itens = [("Propor um desafio", "Diga o que trava a sua organização e que resultado espera de um piloto. A TIS avalia o pedido e procura quem o possa resolver.", f"{r}parcerias/propor/?tipo=desafio", "Preencher a proposta", "fotos/parc-desafio.jpg?v=3", "50% 50%"),
-             ("Parceria institucional", "Contribua com talento, mentoria, conhecimento ou espaço, num formato acordado consigo.", f"{r}parcerias/propor/?tipo=institucional", "Propor uma parceria", "fotos/parc-institucional.jpg?v=2", "85% 50%"),
-             ("Incubação nas suas instalações", "Acolha equipas no seu espaço, com o acompanhamento da Incubadora TIS.", "#onpremises", "Saber como funciona", "fotos/parc-espaco.jpg?v=2", "50% 50%"),
-             ("Solução digital para PME", "Tem uma PME? Descreva a solução digital que procura. A equipa entra em contacto consigo para procurar quem a possa desenvolver.", f"{r}parcerias/propor/?tipo=pme", "Pedir contacto", "fotos/parc-pme.jpg?v=2", "85% 50%")]
-    lis = "".join(f'<li class="ln__item"><span class="ln__n" aria-hidden="true">0{n}</span>'
-                  f'<a href="{u}"><span class="ln__foto"><img src="{r}assets/{f}" alt="" style="object-position:{foco}" loading="lazy"></span>'
-                  f'<h3>{t}</h3><p>{p}</p><span class="btn btn--blue ln__btn">{l}</span></a></li>'
-                  for n, (t, p, u, l, f, foco) in enumerate(itens, 1))
-    return (f'\n    <section id="formas" class="on on--linha"><div class="on__in"><div class="on__cab"><div class="com-tag"><p class="eyebrow">Comece por aqui</p><h2>Formas de <br>colaborar.</h2></div><p>{DISTINGUE}</p>'
-            f'<p class="on__extra">O patrocínio tem um pedido próprio. {seta(f"{r}parcerias/propor/?tipo=patrocinio", "Propor um patrocínio")}</p></div>'
-            f'<ol class="ln" role="list">{lis}</ol></div></section>')
+    """As quatro formas de colaborar, em colunas como em onde()."""
+    itens = [("Propor um desafio", "Diga o que trava a sua organização e que resultado espera de um piloto. <br>A TIS avalia o pedido e procura quem o possa resolver.", f"{r}parcerias/propor/?tipo=desafio", "Preencher a proposta"),
+             ("Parceria institucional", "Contribua com talento, mentoria, conhecimento <br>ou espaço, num formato acordado consigo.", f"{r}parcerias/propor/?tipo=institucional", "Propor uma parceria"),
+             ("Incubação nas suas instalações", "Acolha equipas no seu espaço, com o <br>acompanhamento da Incubadora TIS.", "#onpremises", "Saber como funciona"),
+             ("Solução digital <br>para PME", "Tem uma PME? Descreva a solução digital que procura. A equipa entra <br>em contacto consigo para procurar quem a possa desenvolver.", f"{r}parcerias/propor/?tipo=pme", "Pedir contacto")]
+    fotos = [("parc-desafio.jpg?v=3", .42, ".38;--par-t:.5"), ("parc-institucional.jpg?v=2", .7, ".64;--par-t:.69"), ("parc-espaco.jpg?v=2", .6, .5), ("parc-pme.jpg?v=2", .74, ".64;--par-t:.74")]
+    return (f'\n    <section id="formas" class="on on--colunas"><div class="on__in"><div class="on__cab"><div class="com-tag"><p class="eyebrow">Comece por aqui</p><h2>Formas de <br>colaborar.</h2></div><div><p>{DISTINGUE}</p>'
+            f'<p class="on__extra">O patrocínio tem um pedido próprio. {seta(f"{r}parcerias/propor/?tipo=patrocinio", "Propor um patrocínio")}</p></div></div></div>'
+            f'{colunas(r, itens, fotos)}</section>')
 
 
 pagina("parcerias/", "Empresas e parceiros", "Para empresas, PME e instituições: proponha um desafio, uma parceria ou incubação nas suas instalações, ou descreva uma necessidade de PME.", lambda r:
     topo(r, "Empresas e parceiros", "Traga um problema ou apoie quem o resolve.", "Escolha a forma de colaborar que corresponde ao seu caso. Enviar um pedido não garante um piloto.", foto="parcerias")
     + portas(r)
-    + painel(r, "Como acolher equipas no&nbsp;seu&nbsp;espaço.", "Para universidades, incubadoras e organizações que têm espaço e querem acolher equipas.",
+    + abre_foto("Incubação nas suas instalações", "Como acolher equipas no&nbsp;seu&nbsp;espaço.",
           [("Quem acolhe as equipas", "A instituição parceira, com o local e os recursos que disponibiliza."),
                    ("Quem acompanha o programa", "A equipa da Incubadora TIS, com uma pessoa de contacto indicada pelo parceiro."),
                    ("Como começar", "Peça uma conversa e indique o local e os recursos de que dispõe.")],
-          "Tem espaço e quer acolher equipas?", "", (f"{r}parcerias/propor/?tipo=onpremises", "Pedir uma conversa"), "Incubação nas suas instalações", classe="pr--alinha").replace('<section ', '<section id="onpremises" ', 1),
+          "Para universidades, incubadoras e organizações que têm espaço e querem acolher equipas.", (f"{r}parcerias/propor/?tipo=onpremises", "Pedir uma conversa"),
+          f"{r}assets/fotos/parc-equipas.jpg", "Três pessoas à conversa junto a um computador, num escritório com várias mesas de trabalho", foco="88% 50%").replace('<section ', '<section id="onpremises" ', 1),
     activo="parcerias/")
 
 TIPOS = [("desafio", "Propor um desafio"), ("institucional", "Parceria institucional"), ("onpremises", "Incubação nas suas instalações"),
