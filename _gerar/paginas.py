@@ -472,7 +472,7 @@ def programas_pagina(r):
         linhas = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in
                          (("Entra com", entra), ("Apoio", apoio), ("Condições", condicoes), ("Candidatura", cand)))
         return (f'<article class="via"><span class="via__n">{n:02d}</span><header><h3>{nome}</h3><p>{frase}</p></header>'
-                f'<dl>{linhas}</dl><a class="via__ir caixa" href="{r}{url}"><span class="roll"><span>{accao}</span></span>{SETA}</a></article>')
+                f'<dl>{linhas}</dl><a class="btn btn--blue via__ir" href="{r}{url}">{accao}</a></article>')
     comp = ('<section id="comparar" class="pg-sec pg-sec--claro"><div class="pg-sec__in">' + cab("Os três programas, lado a lado.", etiqueta="Comparar") +
             '<div class="vias">' + "".join(coluna(n, v) for n, v in enumerate(vias, 1)) + '</div></div></section>')
     studio = (f'<section id="studio" class="pg-sec"><div class="pg-sec__in"><div class="fase__cartao"><div class="fase__foto"><img src="{r}assets/fotos/prog-studio.jpg?v=3" alt="Pessoa a medir uma peça impressa em 3D, ao lado da impressora e de cadernos com esboços" style="object-position:50% 15%" loading="lazy"></div>'
